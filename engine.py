@@ -7,6 +7,7 @@ import library as L
 import stadium as S
 from stadium import floor_z, heightfield
 import launcher as LA
+import gimmicks as GM
 
 G = 9.81
 CACHE = Path(os.environ.get('BEYSIM_CACHE', Path.home() / '.beysim' / 'cache'))
@@ -146,6 +147,7 @@ def load_bey(src, folder=None):
         cfg, folder = copy.deepcopy(src), Path(folder or '.')
     resolve_vars(cfg)
     mode = cfg.pop('mode', None)
+    raw = copy.deepcopy(cfg) if cfg.get('triggers') else None
     if mode:
         if mode not in cfg.get('modes', {}):
             raise ValueError(f'{cfg.get("name")} has no mode "{mode}". Modes: {", ".join(cfg.get("modes", {})) or "none"}')
@@ -180,8 +182,10 @@ def load_bey(src, folder=None):
         elif 'template' in p:
             m = L.make(p['template'], p.get('params'))
             tdef = L.TEMPLATES[p['template']]
+        elif p.get('features'):
+            m, tdef = trimesh.Trimesh(), {}
         else:
-            raise ValueError(f'part "{name}" needs a file or a template')
+            raise ValueError(f'part "{name}" needs a file, a template or features')
         mat = material(p.get('material', tdef.get('material', 'steel')))
         parts.append(dict(name=name, mesh=m, spec=p, mat=mat, tdef=tdef))
     if files:
@@ -189,6 +193,12 @@ def load_bey(src, folder=None):
         scale = {'mm': 1, 'cm': 10, 'm': 1000, 'in': 25.4}[cfg['units']] if 'units' in cfg else (1000 if R < .1 else 10 if R < 5 else 1)
         for m in files:
             m.apply_scale(scale)
+    if any(p['spec'].get('features') for p in parts):
+        import cad
+        raw = {p['name']: p['mesh'].copy() for p in parts}
+        for p in parts:
+            if p['spec'].get('features'):
+                p['mesh'] = cad.build_part(p['spec'], folder, p['mesh'], raw, p['name'])
     for p in parts:
         if 'rotate' in p['spec'] and not p['spec'].get('profile'):
             rx, ry, rz = (math.radians(a) for a in p['spec']['rotate'])
@@ -196,6 +206,9 @@ def load_bey(src, folder=None):
         if p['spec'].get('center'):
             c = p['mesh'].center_mass if p['mesh'].is_watertight else p['mesh'].bounds.mean(axis=0)
             p['mesh'].apply_translation([-c[0], -c[1], 0])
+        if p['spec'].get('worn'):
+            import wear
+            p['mesh'] = wear.cut(p['mesh'], p['spec']['worn'])
         p['z_pre'] = float(p['mesh'].bounds[0][2])
     order = cfg.get('stack')
     if order:
@@ -232,9 +245,11 @@ def load_bey(src, folder=None):
         for k in ('joint', 'channel', 'action', 'impulse', 'impulse_axis', 'torsion', 'contact_r', 'trigger'):
             if k in s:
                 p[k] = s[k]
+        if 'joint' in p:
+            p['joint'] = GM.joint(p['joint'])
     if not any(p['role'] == 'tip' for p in parts):
         min(parts, key=lambda p: p['mesh'].bounds[0][2])['role'] = 'tip'
-    return dict(name=cfg.get('name', folder.name), cfg=cfg, parts=parts, folder=str(folder))
+    return dict(name=cfg.get('name', folder.name), cfg=cfg, parts=parts, folder=str(folder), mode=mode, cfg_raw=raw)
 
 
 def props(parts):
@@ -496,6 +511,7 @@ def _range(j):
 
 def bey_xml(tag, b, assets, eqs, env):
     rigid = [p for p in b['parts'] if 'joint' not in p or p.get('action') == 'toggle']
+    alt = b['alt'] = GM.alt_parts(b)
     kids = ''
     for p in b['parts']:
         j = p.get('joint')
@@ -504,11 +520,11 @@ def bey_xml(tag, b, assets, eqs, env):
         ax = np.array(j['axis'], float); ax /= np.linalg.norm(ax)
         jn = f'{tag}_{p["name"]}'
         kids += (f'<body name="{jn}"><joint name="{jn}" type="{j["type"]}" axis="{fmt(ax)}" pos="{fmt(np.array(j.get("pivot", [0, 0, 0])) / 1e3)}" '
-                 f'damping="{j.get("damping", 1e-6)}" stiffness="{j.get("stiffness", 0)}" armature="{j.get("armature", 0)}"{_range(j)}/>'
-                 f'{inertial([p])}{geoms(tag, b, [p], assets, env)}</body>')
+                 f'damping="{j.get("damping", 1e-6)}" stiffness="{j.get("stiffness", 0)}" armature="{j.get("armature", 0)}" frictionloss="{j.get("frictionloss", 0)}"{_range(j)}/>'
+                 f'{inertial([p])}{geoms(tag, b, [p], assets, env)}{GM.alt_xml(tag, b, alt, p["name"], assets, env, geoms)}</body>')
         if p.get('action') == 'lock':
             eqs.append(f'<joint name="{jn}" joint1="{jn}" polycoef="0 0 0 0 0" active="false"/>')
-    return f'<body name="{tag}"><freejoint name="{tag}"/>{inertial(rigid)}{geoms(tag, b, rigid, assets, env)}{kids}</body>'
+    return f'<body name="{tag}"><freejoint name="{tag}"/>{inertial(rigid)}{geoms(tag, b, rigid, assets, env)}{GM.alt_xml(tag, b, alt, None, assets, env, geoms)}{kids}</body>'
 
 
 CAL_DEFAULT = dict(flat_scale=.35, point_scale=1.0)
@@ -542,7 +558,7 @@ def build(beys, st, quality='normal'):
     for i, b in enumerate(beys):
         bodies += bey_xml(f'B{i}', b, assets, eqs, env)
     xml = (f'<mujoco><compiler balanceinertia="true"/><option timestep="{dt}" integrator="implicit" cone="elliptic" gravity="{fmt(S.gravity(s))}"/>'
-           f'<default><geom solref="{sr} 1"/><equality solref="{sr} 1"/></default><asset><hfield name="bowl" nrow="{elev.shape[0]}" ncol="{elev.shape[1]}" '
+           f'<default><geom solref="{sr} {s.get("dampratio", 1)}"/><equality solref="{sr} 1"/></default><asset><hfield name="bowl" nrow="{elev.shape[0]}" ncol="{elev.shape[1]}" '
            f'size="{Lh} {Lh} {top} 0.01" elevation="{fmt(elev.round(5))}"/>{"".join(assets)}</asset>'
            f'<worldbody><light pos="0 0 1"/><geom name="floor" type="hfield" hfield="bowl" pos="0 0 {z0:.6g}" contype="1" conaffinity="1" friction="0.01 1e-6 0" condim="6" rgba=".55 .6 .66 1"/>'
            f'{bodies}</worldbody><equality>{"".join(eqs)}</equality></mujoco>')
@@ -683,6 +699,7 @@ def simulate(job):
     dt = M.opt.timestep
     R = s['radius'] / 1e3
     K = 10
+    gm = GM.Run(M, D, info, dt * K)
     t, chunk, ramps, log = 0.0, 0, {}, []
     roots = {I['bid']: i for i, I in enumerate(info)}
     inc, hits, impacts = {}, 0, []
@@ -707,6 +724,7 @@ def simulate(job):
             D.xfrc_applied[I['bid'], 3:] = -math.copysign(tau_air(I['s']['R'] / 1e3, I['drag'], w), w) * zax
         if s.get('grip_zones'):
             S.apply_grip(M, D, info, s)
+        gm.pre(D)
         mujoco.mj_step(M, D, nstep=K)
         t += dt * K; chunk += 1
         now, where = {}, {}
@@ -736,6 +754,7 @@ def simulate(job):
                 inc[pair] = len(impacts) - 1
             elif f > impacts[inc[pair]]['peak']:
                 impacts[inc[pair]].update(peak=f, t_peak=round(t, 3), **spot)
+        gm.post(D, t, now, inc, impacts)
         for pair in [p for p in inc if p not in now]:
             del inc[pair]
         if t >= nxt_ser:
@@ -811,10 +830,11 @@ def simulate(job):
         winner, finish = None, 'time (draw)'
     ratio = {i: abs(D.qvel[info[i]['v'] + 5]) / info[i]['s']['wout'] for i in alive}
     order = sorted(alive, key=lambda i: -ratio[i]) + [e['bey'] for e in reversed(elim)] if winner is not None else []
+    extra = gm.result(D, impacts, inc)
     out = dict(beys=[I['b']['name'] for I in info], winner=winner, finish=finish, time=round(t, 2), hits=hits,
                impacts=[dict(x, peak=round(x['peak'], 1)) for x in impacts], eliminations=elim, placing=order,
                moves=log, series=ser, seed=job.get('seed', 0),
-               final_rpm=[round(abs(D.qvel[I['v'] + 5]) * 60 / 2 / math.pi) for I in info])
+               final_rpm=[round(abs(D.qvel[I['v'] + 5]) * 60 / 2 / math.pi) for I in info], **extra)
     if rep is not None:
         rep['parts'] = [[p['name'] for p, _ in I['parts']] for I in info]
         out['replay'] = rep

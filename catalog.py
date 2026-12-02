@@ -51,8 +51,18 @@ def tip_parts(code):
     tip = dict(template='tip', params=params, material=mat, mass=m)
     parts, modes, notes = dict(tip=tip), {}, []
     g, code_n = t['gimmick'], R['norm'](t['code'])
-    if g in ('free_spin', 'bearing'):
-        tip['joint'] = dict(type='hinge', axis=[0, 0, 1], damping=2e-7 if g == 'bearing' else 2e-6)
+    if code_n in ('bd', 'es'):
+        tip['joint'] = dict(type='bearing' if code_n == 'bd' else 'free_spin')
+    if code_n in ('ewd', 'eds'):
+        tip.update(params=dict(shape='wide_ball' if code_n == 'ewd' else 'ball', height=6), mass=round(m * .7, 3))
+        parts['tip_point'] = dict(template='tip', params=dict(shape='sharp', height=3, body_r=1.2, cone_h=1.5), material='steel' if code_n == 'ewd' else 'pom', mass=round(m * .3, 3),
+                                  role='tip', attach='tip', offset=[0, 0, -.8], joint=dict(type='bearing' if code_n == 'ewd' else 'free_spin'))
+        notes.append(f'{t["code"]}: the sharp center point spins freely inside the fixed outer body.')
+    if code_n == 'as':
+        tip['mass'] = round(m * .6, 3)
+        parts['tip_ring'] = dict(template='disc', params=dict(r_in=2.6, r_out=5.5, height=1.5), material='abs', mass=round(m * .4, 3), attach='tip', offset=[0, 0, .9],
+                                 joint=dict(type='free_spin'))
+        notes.append('Around Sharp: a free-spinning ring around the fixed sharp touches the floor when the bey tilts.')
     if g == 'dual_tip':
         tip['mass'] = round(m * .6, 3)
         parts['tip_rim'] = dict(template='disc', params=dict(r_in=3.2, r_out=6.0, height=1.2), material=mat, mass=round(m * .4, 3), attach='tip', offset=[0, 0, 1.6])
@@ -103,7 +113,7 @@ def track_parts(code):
         wing = dict(template='ring', params=dict(r_in=4.3, r_out=wing_r * .7 or 11, height=1.6, wings=t.get('wing_count') or 3, wing_len=max(2, wing_r * .3), wing_w=5),
                     material='rubber' if g == 'rubber' else 'abs', mass=round(m * .4, 3), attach='track', offset=[0, 0, wz])
         if g == 'free_spin_wings' and code_n != 'c145':
-            wing['joint'] = dict(type='hinge', axis=[0, 0, 1], damping=3e-6)
+            wing['joint'] = dict(type='free_spin')
         parts['track_wings'] = wing
         if code_n == 'c145':
             parts.pop('track_wings')
@@ -118,7 +128,7 @@ def track_parts(code):
         modes.update({f'track {x:g} mm': dict(track=dict(params=dict(height=x))) for x in heights})
         track['params']['height'] = heights[0]
     if g == 'free_spin_track':
-        track['joint'] = dict(type='hinge', axis=[0, 0, 1], damping=3e-6)
+        track['joint'] = dict(type='free_spin')
     if g == 'metal':
         track['mass'] = round(m * .5, 3)
         for k in range(2):
@@ -192,9 +202,8 @@ def wheel_parts(name):
         other = 'smooth' if shape in ('smash', 'upper') else 'smash'
         modes.update({'wheel attack': {frame: dict(params=dict(style=shape if shape in ('smash', 'upper') else 'smash'))}, 'wheel defense': {frame: dict(params=dict(style='smooth' if other == 'smooth' else 'bumps'))}})
     if g in ('free_spin_frame', 'free_spin_part'):
-        j = dict(type='hinge', axis=[0, 0, 1], damping=3e-6)
-        if nm == 'kreis':
-            j['range'] = [-60, 60]
+        j = dict(type='hinge', axis=[0, 0, 1], damping=3e-6, range=[-60, 60]) if nm == 'kreis' else dict(type='free_spin')
+        frame = 'wheel_pc_frame' if g == 'free_spin_part' and 'wheel_pc_frame' in parts else frame
         parts[frame]['joint'] = j
         if nm == 'kreis':
             parts[frame]['action'] = 'lock'

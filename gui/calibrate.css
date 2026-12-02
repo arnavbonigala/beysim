@@ -1,0 +1,28 @@
+.calm { position: relative; overflow-x: clip; display: grid; gap: 14px; padding: 10px 12px 16px; max-width: 980px; }
+.calm-sec { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.calm-sec:last-child { border-bottom: 0; }
+.calm-sec h3 { margin: 0; }
+.calm-sec p { margin: 0; }
+.calm .small { font-size: 12px; }
+.calm-drop { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 12px; text-align: center; border: 1.5px dashed var(--rule); border-radius: var(--radius-lg); background: var(--sunk); color: var(--muted); cursor: pointer; overflow-wrap: anywhere; }
+.calm-drop:hover, .calm-drop.over { border-color: var(--accent); color: var(--ink); }
+.calm-drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.calm-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 14px; }
+.calm-fields .field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.calm-params { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 10px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.calm-params legend { color: var(--muted); font-size: 12.5px; padding: 0 4px; }
+.calm-video { position: relative; width: 100%; background: #000; border-radius: var(--radius); overflow: hidden; }
+.calm-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.calm-overlay { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.calm-overlay:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.calm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.calm-scrub { flex: 1 1 160px; min-width: 0; accent-color: var(--accent); }
+.calm-chart { height: 220px; margin-top: 4px; }
+.calm-stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.calm .btn { min-height: 32px; }
+.calm-sec > .btn { justify-self: start; }
+@media (max-width: 520px) {
+  .calm { padding: 8px 16px 14px; }
+  .calm-fields .field { grid-template-columns: 1fr; gap: 2px; }
+  .calm-chart { height: 190px; }
+}

@@ -10,6 +10,14 @@
      "label": "About beysim"
     },
     {
+     "sep": true
+    },
+    {
+     "id": "preferences",
+     "label": "Settings…",
+     "key": "mod+,"
+    },
+    {
      "id": "shortcuts",
      "label": "Keyboard Shortcuts",
      "hint": "?"
@@ -159,6 +167,15 @@
     {
      "id": "variables",
      "label": "Variables…"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "preferences",
+     "label": "Preferences…",
+     "key": "mod+,",
+     "mac": false
     }
    ]
   },
@@ -325,6 +342,10 @@
      "label": "Launch Robustness…"
     },
     {
+     "id": "panel-calibrate",
+     "label": "Calibrate from Sound or Video…"
+    },
+    {
      "id": "check",
      "label": "Run Checks",
      "key": "mod+k"
@@ -386,9 +407,15 @@
      "type": "radio"
     },
     {
+     "id": "tab-compete",
+     "label": "Compete",
+     "key": "mod+5",
+     "type": "radio"
+    },
+    {
      "id": "tab-discover",
      "label": "Library",
-     "key": "mod+5",
+     "key": "mod+6",
      "type": "radio"
     },
     {
@@ -476,6 +503,36 @@
        "id": "panel-stadium",
        "label": "Stadium Designer",
        "type": "check"
+      },
+      {
+       "id": "panel-features",
+       "label": "Feature Tree",
+       "type": "check"
+      },
+      {
+       "id": "panel-calibrate",
+       "label": "Calibration",
+       "type": "check"
+      },
+      {
+       "id": "panel-wear",
+       "label": "Tip Wear",
+       "type": "check"
+      },
+      {
+       "id": "panel-fab",
+       "label": "Manufacturing",
+       "type": "check"
+      },
+      {
+       "id": "panel-compete",
+       "label": "Competitive",
+       "type": "check"
+      },
+      {
+       "id": "panel-pyconsole",
+       "label": "Script Console",
+       "type": "check"
       }
      ]
     },
@@ -487,12 +544,22 @@
     {
      "id": "reset-layout",
      "label": "Reset Workspace Layout"
+    },
+    {
+     "id": "console-open",
+     "label": "Script Console",
+     "key": "mod+shift+c"
     }
    ]
   },
   {
    "label": "Help",
    "items": [
+    {
+     "id": "help",
+     "label": "beysim Help",
+     "key": "F1"
+    },
     {
      "id": "palette",
      "label": "Search Commands…",

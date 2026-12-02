@@ -22,6 +22,26 @@ MATERIALS = {
     'rubber':    dict(density=1.20, friction=.90, E=.05, metal=False, process='cast', yield_mpa=15, brittle=False, label='Rubber / urethane'),
 }
 
+_PIN = 'Archard k = K x H from typical published pin-on-disc specific wear rates K (mm³/N·m) and indentation hardness H; order of magnitude, calibrate against real worn tips: '
+WEAR = {
+    'pom':    dict(wear_k=3e-7, hardness_mpa=150, wear_source=_PIN + 'POM K about 2e-6, ball indentation hardness about 150 MPa (acetal datasheets, ISO 2039-1)'),
+    'abs':    dict(wear_k=1e-6, hardness_mpa=100, wear_source=_PIN + 'ABS K about 1e-5, ball indentation hardness about 100 MPa'),
+    'pc':     dict(wear_k=3.3e-6, hardness_mpa=110, wear_source=_PIN + 'polycarbonate K about 3e-5, ball indentation hardness about 110 MPa'),
+    'nylon':  dict(wear_k=4e-7, hardness_mpa=100, wear_source=_PIN + 'PA12 K about 4e-6, ball indentation hardness about 100 MPa'),
+    'pla':    dict(wear_k=1.5e-6, hardness_mpa=120, wear_source=_PIN + 'FDM PLA K about 1e-5, hardness about 120 MPa'),
+    'petg':   dict(wear_k=1.5e-6, hardness_mpa=90, wear_source=_PIN + 'FDM PETG K about 1.5e-5, hardness about 90 MPa'),
+    'resin':  dict(wear_k=2e-6, hardness_mpa=120, wear_source=_PIN + 'SLA acrylate resin K about 1.5e-5, hardness about 120 MPa'),
+    'rubber': dict(wear_k=2.5e-7, hardness_mpa=5, grip_loss=.3, wear_source=_PIN + 'rubber on smooth plastic K about 5e-5, indentation hardness about 5 MPa (Shore A 70); grip loss of 30% per mm worn is an estimate of surface glazing'),
+    'steel':  dict(wear_k=2e-8, hardness_mpa=2000, wear_source=_PIN + 'steel on a polymer counterface K about 1e-8 (mild-wear range, Rabinowicz, Friction and Wear of Materials), hardness about 2 GPa'),
+    'zinc':   dict(wear_k=5e-8, hardness_mpa=900, wear_source=_PIN + 'zinc alloy on polymer K about 5e-8 (mild-wear range), Brinell about 90 HB'),
+    'brass':  dict(wear_k=5e-8, hardness_mpa=1000, wear_source=_PIN + 'brass on polymer K about 5e-8 (mild-wear range), Brinell about 100 HB'),
+    'ceramic': dict(wear_k=1e-9, hardness_mpa=15000, wear_source='silicon nitride: hardness about 15 GPa, negligible wear against plastic'),
+}
+for _m in ('tungsten', 'maraging', 'titanium', 'aluminum', 'dlc_steel'):
+    WEAR[_m] = dict(WEAR['steel'], hardness_mpa={'tungsten': 3000, 'maraging': 5000, 'titanium': 3300, 'aluminum': 1000, 'dlc_steel': 20000}[_m])
+for _m, _w in WEAR.items():
+    MATERIALS[_m].update(_w)
+
 PROCESSES = {
     'lpbf':       dict(label='Metal laser powder bed (LPBF)', min_wall=.4, good_wall=.8, overhang=45, powder=True),
     'binder_jet': dict(label='Metal binder jetting', min_wall=1.0, good_wall=1.5, overhang=90, powder=True),
@@ -304,14 +324,14 @@ PRESETS.update({
                              frame=dict(template='wheel', params=dict(style='smash', r_in=15, r_out=19.5, height=4, lip=4.5, web=4, blades=4, blade_len=2.5), material='zinc', mass=20, attach='core_wheel', offset=[0, 0, 1])),
     'stock-bearing': _variant('stock-stamina', 'Stock Bearing Stamina',
                               tip=dict(template='tip', params=dict(shape='sharp'), material='pom', mass=.8,
-                                       joint=dict(type='hinge', axis=[0, 0, 1], damping=2e-7))),
+                                       joint=dict(type='bearing'))),
     'stock-mode-change': _variant('stock-balance', 'Stock Mode Change (sharp to flat)',
                                   tip=dict(template='tip', params=dict(shape='sharp', height=6.5), material='pom', mass=.5),
                                   tip_flat=dict(template='disc', params=dict(r_in=4.2, r_out=6.5, height=1.5), material='pom', mass=.3, role='tip',
                                                 attach='tip', offset=[0, 0, 1.2], joint=dict(type='slide', axis=[0, 0, 1], throw=-1.3), action='toggle', trigger=dict(below_rpm=3500))),
     'stock-wing-defense': _variant('stock-defense', 'Stock Free-Wing Defense',
                                    wings=dict(template='ring', params=dict(r_in=6.5, r_out=17, height=1.6, wings=4, wing_len=3, wing_w=6), material='abs', mass=1.2,
-                                              attach='track', offset=[0, 0, 2.5], joint=dict(type='hinge', axis=[0, 0, 1], damping=1e-6))),
+                                              attach='track', offset=[0, 0, 2.5], joint=dict(type='free_spin'))),
     'stock-rubber-attack': _variant('stock-attack', 'Stock Rubber Attack',
                                     tip=dict(template='tip', params=dict(shape='wide_flat'), material='rubber', mass=.9),
                                     bumper=dict(template='ring', params=dict(r_in=19, r_out=21, height=2, wings=0), material='rubber', mass=1.0, attach='wheel', offset=[0, 0, 2.5])),

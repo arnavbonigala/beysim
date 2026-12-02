@@ -124,6 +124,55 @@ Two things are approximate:
 
 Burst mechanics are not modeled yet.
 
+## Calibrate from sound and video
+
+Film a real launch and beysim tunes its physics to match it.
+
+- **Spin from sound.** Drop in a phone recording (wav, m4a, mp3, aac, or a video's audio). beysim follows the spin tone through the whole spin and plots rpm over time, with the launch rpm, the spin time and a fitted spin-loss curve. Tell it how many sound pulses one turn makes (blades or attack-ring points that rub), or give a rough launch rpm and it works that out.
+- **Paths from video.** Film the stadium from straight above. beysim finds the stadium edge (or you drag the circle onto it), tracks one or two beys, and draws their paths over the video. You get positions in millimetres, speed, distance from center, collision times, ring-outs and when each bey stopped moving.
+- **Fit.** beysim simulates the same beys with the same launch and tunes tip friction, air drag, stadium grip and bounciness until the simulated spin decay, spin time, radius over time and hit count match the clip. Apply saves the tip friction to your calibration, grip and bounciness to a stadium named `calibrated`, and drag to each bey.
+
+Open it from the Calibrate panel, or use the command line:
+
+```
+python3 beysim.py rpm-from-audio launch.m4a --contacts 3
+python3 beysim.py track-video clash.mp4 --radius-mm 200
+python3 beysim.py fit-media stock-attack --audio launch.m4a --video clash.mp4 --apply
+```
+
+Reading media files needs PyAV (`pip install av`), which the launcher installs. If a bey rests in one spot for most of the clip, track with `--background start` and start filming before the launch.
+
+## Moving parts and tip wear
+
+**Free-spinning parts.** Give any part `joint = "free_spin"` (a plastic bushing) or `joint = "bearing"` (ball bearings) and it becomes its own body on a hinge about the spin axis, with its own mass and inertia. Hits on a free ring spin the ring, and the body keeps its spin. A bearing tip stops on the floor while the body spins on, so floor friction barely drains it. Tune the bushing with `joint = { type = "free_spin", damping = 1e-8, friction = 2e-5 }` (N·m·s/rad and N·m). Stock bearing and free-spin parts (B:D, ES, EWD, EDS, AS, ED145, WA130, F230, Scythe's PC frame, Diablo's frame) get these joints automatically.
+
+**Mode changes mid-battle.** Add `triggers = [{ when = "rpm_below", value = 3000, mode = "flat" }]` and the bey swaps to that mode during the battle. `when` is `rpm_below`, `rpm_above`, `time`, `impact_above` (N) or `spin_ratio_below` (share of launch spin). Every mode's geometry is built up front and switched on the fly, so a tip can grow taller, a frame can flip to absorb mode, or a wide tip can take over. Each switch lands in the result as a mode event with its time and reason, ready for the battle timeline.
+
+**Spin steal.** Every battle reports how much spin each bey gained or lost per contact (`spin_transfer`), so you can see a free ring shrug off an opposite-spin grind or a rubber wheel drain an opponent.
+
+**Tip wear.** Tips wear by Archard's law: worn volume = k × force × sliding distance / hardness. Every run records the sliding distance and normal force each tip sees, including the spinning contact patch. Wear (Make, then Tip Wear, or `beysim wear BEY --battles 20`) plays a tournament, cuts the tip down battle by battle, and re-runs stamina at each worn state: sharp tips flatten, flat tips lose height, rubber loses grip. Charts show worn volume, tip shape and stamina against battle number, and Create worn copy saves the worn bey as a new design. Material wear rates and hardness live in the library with their sources.
+
+## Stress analysis and manufacturing
+
+**FEA.** beysim meshes each part into quadratic tetrahedra and solves linear elasticity on it. The part is clamped where it seats on the shaft and against its neighbors in the stack. The load is the hardest hit from a battle, placed at the real contact point and direction from the simulation, plus the centrifugal pull at your launch rpm. You get peak von Mises stress, safety factor against the material's yield, displacement, the five worst hot spots and a fatigue life in battles, worked out from every hit in the battle with Goodman, a Basquin S-N curve and Miner's rule. Fatigue constants carry their source. The solver matches beam theory and the spinning-ring hoop stress within a few percent in the test suite, and a part solves in a few seconds. The stress map paints straight onto the model in the app. The numbers are estimates: print porosity, layer bonding and residual stress stay out of the model, so treat a thin margin as a reason to test.
+
+**Print planning.** Pick a process and beysim plans every part for it:
+
+- Shrink compensation per process with separate X/Y and Z factors and their sources. Binder-jet steel shrinks about 18% across the bed and 20% up the build; BASF Ultrafuse 316L wants 120% X/Y and 126% Z; Markforged Metal X, MIM feedstock, LPBF, resin, FDM and SLS each have their own.
+- Orientation search over 160+ directions plus the flat faces of the hull, scored on overhang area, support volume, build height, plate contact and whether supports would land on the tip's contact surface or the attack faces.
+- Column supports under every overhang, as a mesh you can preview and print.
+- Machining stock on the shaft bore, the tip contact and the flat mating faces, with a shop list: ream the bore to H7, turn and polish the tip, face the mating surfaces flat.
+
+Export writes one zip with a folder per part: the compensated, oriented print STL, the supports, a build 3MF with both, the finished STL, and a traveler in JSON and Markdown with the process, shrink factors, orientation, support volume, machining steps and FEA safety factors.
+
+```
+python3 beysim.py --json battle my-bey stock-attack -n 8 > battle.json
+python3 beysim.py fea my-bey --battle-job battle.json
+python3 beysim.py fea my-bey --part wheel --force 120 --rpm 9000
+python3 beysim.py orient my-bey --process lpbf
+python3 beysim.py manufacture my-bey --process binder_jet -o my-bey-binder-jet.zip
+```
+
 ## Design reports and sharing
 
 A design report is one HTML file you can email, post in a team channel, or print to PDF from any browser. It opens with a cover (name, spin, class rules pass or fail, key stats) and a top and side drawing taken from the part meshes, then covers the parts table, full mass properties with the inertia tensor, rules and balance, durability verdicts, printability per part and the latest saved versions. Pass finished jobs and it adds battle win rates with the hardest hits, stamina percentiles with spin decay, robustness win rate with its confidence interval and launch window heatmap, and optimizer results with a convergence chart. Everything is inline, so it works offline and prints cleanly on A4 or Letter.
@@ -138,6 +187,47 @@ python3 beysim.py pack azrael -o azrael.bey
 python3 beysim.py unpack azrael.bey
 ```
 
+## CAD modeling
+
+Any part can carry a feature history, the same way a Fusion 360 timeline works. Features run top to bottom on top of the part's template or imported file (or from nothing), and the result feeds mass, physics, collision pieces and print export like any other part.
+
+- **Sketches** on the XY, XZ or YZ plane at any offset: lines, arcs, circles, rectangles, regular polygons and points, with construction geometry.
+- **Constraints**: coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, distance, radius, diameter, angle, fix, concentric, point on curve and symmetric. A least-squares solver places the geometry and reports the degrees of freedom left, constraints that repeat others, and constraints that conflict.
+- **Features**: extrude (distance, symmetric, through all, draft taper), revolve, cut (extrude or revolve), hole, fillet and chamfer (top, bottom, all, outer or concave edges, or edges inside a height or radius band), shell, circular pattern, mirror, and booleans with another part or an imported STL or STEP file. Cutting a slot into an imported wheel takes two features.
+- **Variables everywhere**: every number takes `=expressions`, so `distance = "=H"` rebuilds the part when `H` changes.
+- **Timeline controls** in the app: add, reorder, suppress, edit and delete features, drag the rollback marker to see the part at any step, and read errors on the feature that caused them.
+- **Tessellation tolerance** per part (`tolerance`, default 0.01 mm chord error).
+
+The kernel is manifold3d, an exact mesh boolean engine that installs on every platform and Python version beysim supports.
+
+**Fit checks.** `interference` measures the overlap volume and the minimum clearance between every pair of parts, with the location of each, and flags overlaps and gaps tighter than your print tolerance (0.15 mm by default). Parts that sit face to face in the stack report as contact.
+
+**STEP export.** `step` writes an AP214 STEP file with one named solid per part, or a single part. Every part exports as a faceted solid with coplanar triangles merged into planar faces, which Fusion 360, SolidWorks, Onshape and FreeCAD open as solid bodies. Imported STL parts export the same way.
+
+```
+python3 beysim.py step my-bey -o my-bey.step
+python3 beysim.py step my-bey --part wheel
+python3 beysim.py interference my-bey --tolerance 0.2
+```
+
+## Competitive play
+
+The Compete workspace turns the catalog into a tournament lab built on real World Beyblade Organization rules.
+
+- **Rulesets**: WBO Metal Fight Standard, Limited and 4D, taken from the current WBO Metal Fight Rulebook. Every ban carries its reason, source and date, and the few that only the WBO wiki confirms are marked unverified. House formats cover No 4D, Takara Tomy only, Hasbro only, 2 point knock outs and an Open format for your own designs. Write your own in the custom ruleset editor: points per finish, match length, sets, battle type, deck size, duplicate rule, banned parts, beys and combinations, allowed series, systems and releases, stadium and launcher notes.
+- **Legality**: each deck slot shows a live badge. beysim names every banned part, banned combination and repeated part, and knows that Hasbro retools like Cosmic (Hasbro) are different parts from their 4D originals, the way the WBO rules them.
+- **Meta**: a round robin over any pool (the whole legal catalog, the top N, tags such as `attack` or `Metal Fury`, or your own list) within a battle budget. You get a win-rate heatmap, finish breakdowns, Bradley-Terry Elo ratings with 95% intervals, an S to D tier list and the best counters for every bey. Results are cached per bey and engine version, so a rerun only simulates new matchups.
+- **Deck builder**: ranks legal 3-bey decks by the chance to win a full match against the field, computed exactly over every score state for the ruleset's battle type: 3on3 deck order, Pick 3 Choose 1, or the WBO Counter Battle with rematch or counter after each loss. Pick the best expected result or the safest one against counter-picks.
+- **Match simulator**: plays a complete match in the physics engine with the real flow of the rules: deck order, points by finish, replayed draws, first to 3 or 5, and best of three sets, with a battle-by-battle log.
+
+```
+python3 beysim.py rulesets
+python3 beysim.py legal lightning-l-drago-100hf-bb-43 storm-pegasus-105rf-bb-28 earth-eagle-145wd-bb-47 --ruleset wbo
+python3 beysim.py meta --pool top30 -n 4 --budget 400
+python3 beysim.py deck --ruleset wbo --pool top12
+python3 beysim.py match lightning-l-drago-100hf-bb-43,storm-pegasus-105rf-bb-28,earth-eagle-145wd-bb-47 burn-phoenix-90wf,dark-wolf-df145fs-bb-29,flame-sagittario-c145s-bb-35
+```
+
 ## For engineers
 
 | You use | Do this |
@@ -146,6 +236,24 @@ python3 beysim.py unpack azrael.bey
 | Your CAD's FEA | beysim's durability check flags weak edges and blade roots in seconds. Confirm final strength numbers in FEA. |
 | A print vendor | Send the STEP files from CAD plus beysim's REPORT.md. |
 | KiCad | The Core electronics are their own project. Model the Core as a part (`core` template) so its mass counts. |
+
+## Preferences, crash recovery, help and the console
+
+**Preferences** cover display units, theme, menu bar style, the 3D view (antialiasing, shadows, pixel ratio, background, grid), mouse navigation presets for beysim, Blender, Fusion 360 and SolidWorks, every keyboard shortcut with conflict detection, default sim quality, time limit, stadium and launcher, worker processes, print tolerance, default process and material, and recovery settings. They apply live, live in `prefs.json`, and validate against a schema with types, ranges and descriptions. Jobs that leave quality, time or stadium unset take the defaults, and the worker count sizes the simulation pool.
+
+**Crash recovery** keeps a journal of every saved config, unsaved drafts from the app and a record of every running job in `.journal/`, with a session lock and heartbeat. If beysim closes without a clean shutdown, the next start lists edits newer than the bey file, drafts and interrupted jobs, and restores or reruns what you pick. Server and client errors go to `logs/beysim.log` with rotation.
+
+**Help** is built in: a searchable browser covering every workspace, panel and tool, with links between topics and buttons that open the panel being described.
+
+**The scripting console** runs Python inside beysim with `api`, `engine`, `np`, `bey(id)`, `beys()`, `run(kind, ...)` and `show(id)` ready. It keeps variables between commands, completes names with Tab, captures output and tracebacks, and stops runaway code at a time limit. Save scripts to `scripts/` and run them from the sidebar. The console only runs while the server listens on this computer and every request carries the session token; a preference unlocks other addresses for people who need that.
+
+```
+python3 beysim.py prefs
+python3 beysim.py prefs set sim.quality fast
+python3 beysim.py recover
+python3 beysim.py recover restore
+python3 beysim.py logs -n 50
+```
 
 ## Command line and agents
 
@@ -179,9 +287,9 @@ To give an AI agent beysim, run `claude mcp add beysim -- python3 /path/to/beysi
 ## Tests
 
 ```
-python3 -m unittest tests.test_beysim
+python3 -m unittest tests.test_beysim tests.test_basics tests.test_cad
 ```
 
-The suite covers part geometry, loading, the rules and printability checks, the physics (spin decay, jump height against ballistics, triggers, free and locked parts, ring-outs, topples, battle royale), stadium physics (bowls pull beys to center, tornado ridges hold attack beys on their line, tilted tables shift the rest point downhill, dimples hold stamina beys, drawn profiles match the equivalent bowl, grip zones), saved stadiums, variables and expressions, mass properties, collision pieces, profile round trips, shift, recorded channels and impact fields, all 277 catalog beys and their modes, durability verdicts, counterweight balancing, version history, comparisons, design reports, .bey packages and their safety checks, workspace operations, importing, the MCP protocol and tools, the HTTP server and its routes, and the CLI.
+The suite covers part geometry, loading, the rules and printability checks, the physics (spin decay, jump height against ballistics, triggers, free and locked parts, ring-outs, topples, battle royale), stadium physics (bowls pull beys to center, tornado ridges hold attack beys on their line, tilted tables shift the rest point downhill, dimples hold stamina beys, drawn profiles match the equivalent bowl, grip zones), saved stadiums, variables and expressions, mass properties, collision pieces, profile round trips, shift, recorded channels and impact fields, all 277 catalog beys and their modes, durability verdicts, counterweight balancing, version history, comparisons, design reports, .bey packages and their safety checks, workspace operations, importing, the MCP protocol and tools, the HTTP server and its routes, the CLI, and in `test_basics` the recovery journal and stale-lock detection, preference validation and job defaults, the console (state, output, exceptions, timeouts, loopback refusal), scripts and log rotation, and in `test_cad` the constraint solver in Python and JavaScript, feature volumes against analytic values, slot cuts into imported STL and STEP parts, expression rebuilds, STEP round trips and interference.
 
 Catalog data comes from the Beyblade fandom wiki; see `catalog/raw`. three.js is MIT licensed (`gui/vendor/THREE_LICENSE`).

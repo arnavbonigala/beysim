@@ -5,6 +5,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 import trimesh
 import api
 import engine as E
+import session
 
 GUI = Path(__file__).parent / 'gui'
 TOKEN = secrets.token_urlsafe(16)
@@ -68,10 +69,13 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, r)
         except KeyError as e:
             return self.send(404, dict(error=str(e).strip("'")))
+        except PermissionError as e:
+            return self.send(403, dict(error=str(e)))
         except (ValueError, FileNotFoundError, RuntimeError) as e:
             return self.send(400, dict(error=str(e)))
         except Exception as e:
             traceback.print_exc()
+            session.log_exception(f'{method} {u.path}', e)
             return self.send(500, dict(error=f'{type(e).__name__}: {e}'))
 
     def static(self, parts):
@@ -87,7 +91,56 @@ class H(BaseHTTPRequestHandler):
             ctype = 'text/javascript'
         self.send(200, data, ctype)
 
+    def basics(self, m, p, q):
+        host = self.server.server_address[0]
+        b = self.json_body() if m in ('POST', 'PUT') else {}
+        if p == ['recovery'] and m == 'GET':
+            return api.recovery()
+        if p == ['recovery', 'recover'] and m == 'POST':
+            return api.recover(b.get('items'))
+        if p == ['recovery', 'discard'] and m == 'POST':
+            return api.discard_recovery(b.get('items'))
+        if p == ['drafts'] and m == 'GET':
+            return api.drafts()
+        if len(p) == 2 and p[0] == 'drafts' and m in ('PUT', 'POST'):
+            return api.save_draft(p[1], b.get('data'))
+        if len(p) == 2 and p[0] == 'drafts' and m == 'DELETE':
+            return api.save_draft(p[1], None)
+        if len(p) == 3 and p[0] == 'jobs' and p[2] == 'rerun' and m == 'POST':
+            return api.rerun_job(p[1])
+        if p == ['logs']:
+            return api.logs(int(q.get('n', 200)))
+        if p == ['client-error'] and m == 'POST':
+            return api.log_client_error(b)
+        if p == ['prefs'] and m == 'GET':
+            return api.prefs()
+        if p == ['prefs'] and m in ('PUT', 'POST'):
+            return api.set_prefs(b)
+        if p == ['prefs', 'schema']:
+            return api.prefs_schema()
+        if p == ['prefs', 'reset'] and m == 'POST':
+            return api.reset_prefs(b.get('section'))
+        if p == ['console', 'exec'] and m == 'POST':
+            return api.console_exec(b.get('code', ''), b.get('session', 'default'), host)
+        if p == ['console', 'complete'] and m == 'POST':
+            return api.console_complete(b.get('text', ''), b.get('session', 'default'), host)
+        if p == ['console', 'reset'] and m == 'POST':
+            return api.console_reset(b.get('session', 'default'))
+        if p == ['scripts'] and m == 'GET':
+            return api.list_scripts()
+        if len(p) == 2 and p[0] == 'scripts' and m == 'GET':
+            return api.get_script(p[1])
+        if len(p) == 2 and p[0] == 'scripts' and m in ('PUT', 'POST'):
+            return api.save_script(p[1], b.get('code'))
+        if len(p) == 2 and p[0] == 'scripts' and m == 'DELETE':
+            return api.delete_script(p[1])
+        if len(p) == 3 and p[0] == 'scripts' and p[2] == 'run' and m == 'POST':
+            return api.run_script(p[1], b.get('session', 'scripts'), host)
+        raise KeyError(f'no route {m} /api/{"/".join(p)}')
+
     def api(self, m, p, q):
+        if p and (p[0] in ('recovery', 'drafts', 'logs', 'client-error', 'prefs', 'console', 'scripts') or p[0] == 'jobs' and p[-1] == 'rerun'):
+            return self.basics(m, p, q)
         if p == ['library']:
             return api.library()
         if p == ['launchers']:
@@ -119,6 +172,13 @@ class H(BaseHTTPRequestHandler):
                 return api.part_profile(bid, rest[1])
             if rest == ['properties']:
                 return api.properties(bid)
+            if rest == ['cad'] and m == 'POST':
+                b = self.json_body()
+                return api.cad_build(bid, b['part'], b.get('features'), b.get('rollback'), int(b.get('faces', 60000)))
+            if rest == ['model.step']:
+                return api.step_data(bid, q.get('part'))[0], 'application/step', {'Content-Disposition': f'attachment; filename="{bid}{"-" + q["part"] if q.get("part") else ""}.step"'}
+            if rest == ['interference']:
+                return api.interference(bid, float(q.get('tolerance', .15)))
             if rest == ['model.glb']:
                 return bey_glb(bid), 'model/gltf-binary'
             if rest == ['check'] and m == 'GET':
@@ -133,6 +193,22 @@ class H(BaseHTTPRequestHandler):
                 return api.pack(bid, self.json_body().get('thumbnail') if m == 'POST' else None), 'application/zip', {'Content-Disposition': f'attachment; filename="{bid}.bey"'}
             if rest == ['export.zip']:
                 return api.export_zip(bid, q.get('orient', '1') == '1'), 'application/zip'
+            if rest == ['fea'] and m == 'POST':
+                return api.start_job('fea', dict(self.json_body(), bey=bid))
+            if rest == ['orient']:
+                return api.orient(bid, q.get('part'), q.get('process'), int(q.get('n', 160)), int(q.get('top', 5)))
+            if rest == ['manufacture']:
+                return api.manufacture_plan(bid, q.get('process'), float(q['stock']) if q.get('stock') else None, q.get('part'))
+            if rest == ['manufacture', 'preview']:
+                return api.manufacture_preview(bid, q['part'], q.get('process'), int(q.get('candidate', 0)), float(q['stock']) if q.get('stock') else None)
+            if rest == ['manufacture.zip']:
+                return (api.manufacture_pack(bid, q.get('process'), float(q['stock']) if q.get('stock') else None, q.get('fea', '1') == '1', q.get('quality', 'fast'), q.get('job')),
+                        'application/zip', {'Content-Disposition': f'attachment; filename="{bid}-manufacture.zip"'})
+            if rest == ['wear'] and m == 'POST':
+                return api.start_job('wear', dict(self.json_body(), bey=bid))
+            if rest == ['wear', 'apply'] and m == 'POST':
+                bb = self.json_body()
+                return api.apply_wear(bid, {k: v for k, v in bb.items() if k != 'name'}, bb.get('name'))
             if rest == ['durability'] and m == 'GET':
                 return api.durability(bid, float(q['force']) if q.get('force') else None, q.get('job'), q.get('k'))
             if rest == ['balance'] and m == 'GET':
@@ -149,6 +225,9 @@ class H(BaseHTTPRequestHandler):
                 return api.restore_version(bid, rest[1])
             if rest == ['diff'] and m == 'GET':
                 return api.diff_versions(bid, q.get('a'), q.get('b', 'current'))
+        if p == ['cad', 'solve'] and m == 'POST':
+            b = self.json_body()
+            return api.cad_solve(b['sketch'], b.get('variables'))
         if p == ['stadiums'] and m == 'GET':
             return api.list_stadiums()
         if p == ['stadiums'] and m == 'POST':
@@ -160,9 +239,15 @@ class H(BaseHTTPRequestHandler):
             b = self.json_body()
             return api.stadium_profile(b.get('spec', b), b.get('grid', 64), b.get('samples', 121))
         if p == ['uploads'] and m == 'POST':
+            name = Path(q['name']).name
+            if q.get('media'):
+                import calibrate_media as CM
+                if Path(name).suffix.lower() not in CM.MEDIA_EXT:
+                    raise ValueError(f'unsupported media type. Use {", ".join(sorted(CM.MEDIA_EXT))}')
+                if int(self.headers.get('Content-Length') or 0) > CM.MAX_BYTES:
+                    raise ValueError(f'media files are limited to {CM.MAX_BYTES >> 20} MB')
             d = UPLOADS / uuid.uuid4().hex[:12]
             d.mkdir(parents=True)
-            name = Path(q['name']).name
             (d / name).write_bytes(self.body())
             return dict(path=str(d / name), name=name)
         if p == ['import', 'files'] and m == 'POST':
@@ -193,10 +278,16 @@ class H(BaseHTTPRequestHandler):
             return api.get_calibration()
         if p == ['calibration', 'reset'] and m == 'POST':
             return api.reset_calibration()
+        if p == ['media', 'apply'] and m == 'POST':
+            b = self.json_body()
+            return api.media_apply(b['apply'], b.get('stadium'), b.get('name', 'calibrated'))
         if p == ['search']:
             return api.search_designs(q.get('q', 'beyblade'), int(q.get('limit', 24)), int(q.get('offset', 0)))
         if p == ['design']:
             return api.design_files(q['url'])
+        if p and p[0] in ('rulesets', 'legality'):
+            import compete
+            return compete.http(m, p, q, self.json_body)
         if p == ['jobs'] and m == 'POST':
             b = self.json_body()
             return api.start_job(b['kind'], b['params'])
@@ -313,6 +404,7 @@ def mac_menus():
 
 def run(port=8765, browser=True):
     api._seed_workspace()
+    session.start()
     srv = make(port)
     url = f'http://127.0.0.1:{srv.server_address[1]}/'
     print(f'beysim is running at {url}\nworkspace: {api.HOME}\npress Ctrl+C to stop', flush=True)

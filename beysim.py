@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, json, sys
+import argparse, json, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -123,6 +123,31 @@ def t_durability(r):
     return f'{r["verdict"].upper()} at {r["force"]:g} N ({r["force_source"]})\n' + '\n'.join(f'  {p["verdict"].upper():5} {p["msg"]}' for p in r['parts']) + f'\n{r["note"]}'
 
 
+def t_fea(r):
+    def life(p):
+        f = p.get('fatigue')
+        return '' if not f else ', fatigue life unlimited' if f.get('infinite') else f', fatigue life {f["life_battles"]:g} battles'
+    rows = [f'  {p["verdict"].upper():5} {p["name"]}: ' + (f'{p["max_mpa"]:g} MPa peak von Mises, SF {p["safety_factor"]:g} vs {p["yield_mpa"]:g} MPa yield, {p["max_disp_mm"]:g} mm max displacement{life(p)}'
+                                                     if 'max_mpa' in p else p.get('msg', '')) for p in r['parts']]
+    return f'{r["bey"]}: {r["verdict"].upper()} at {r["rpm"]:g} rpm, {r["force"]:g} N hit on the {r["hit_part"]} ({r["force_source"]})\n' + '\n'.join(rows) + f'\n{r["note"]}'
+
+
+def t_orient(r):
+    return '\n'.join(f'{p["name"]} ({p["process"]}):' + ''.join(f'\n  [{i}] down {c["down"]}  score {c["score"]}  height {c["height_mm"]} mm  overhang {c["overhang_mm2"]} mm²  supports {c["support_mm3"]} mm³  plate {c["plate_mm2"]} mm²  critical supported {c["critical_supported_pct"]}%'
+                                                         for i, c in enumerate(p['candidates'])) for p in r['parts'])
+
+
+def t_wear(r):
+    S = r['series']
+    lines = [f'{r["bey"]}: wear over {r["battles"]} battles ({r["basis"]})']
+    for t in r['final']:
+        lines += [f'  {t} ({r["parts"][t]["material"]})'] + [f'    battle {b:>4}: {v:.3g} mm³ worn, {h:.3g} mm lower, flat r {f:.2f} mm, stamina {s}s'
+                                                             for b, v, h, f, s in zip(S['battle'], S['wear_mm3'][t], S['height_loss_mm'][t], S['flat_mm'][t], S['stamina_s'])]
+    e = r['effect']
+    lines.append(f'stamina {e["stamina_new_s"]}s new, {e["stamina_worn_s"]}s worn ({e["stamina_change_pct"]:+g}%), final rpm {e["final_rpm_new"]} -> {e["final_rpm_worn"]}')
+    return '\n'.join(lines)
+
+
 def t_diff(r):
     lines = [f'{r["a"]} -> {r["b"]}']
     lines += [f'  {c["kind"]:8} {c["path"]}: ' + (f'{c["old"]} -> {c["new"]}' if c['kind'] == 'changed' else str(c.get('new', c.get('old')))) for c in r['changes']]
@@ -241,7 +266,29 @@ def main(argv=None):
     cal.add_argument('measurements', nargs='*', help='bey:rpm:seconds, e.g. stock-attack:7000:31.5')
     cal.add_argument('--reset', action='store_true', help='go back to the default calibration')
     cal.add_argument('--stadium', default='classic')
+    ra = sp.add_parser('rpm-from-audio', help='spin rpm over time from a recording (wav, m4a, mp3, aac, or a video)')
+    ra.add_argument('file'); ra.add_argument('--contacts', type=int, help='sound pulses per turn (tip contacts, blades)'); ra.add_argument('--rpm-hint', type=float, help='rough launch rpm, detects contacts')
+    ra.add_argument('--rpm-min', type=float); ra.add_argument('--rpm-max', type=float)
+    tv = sp.add_parser('track-video', help='track beys in a top-down stadium video')
+    tv.add_argument('file'); tv.add_argument('--circle', help='stadium circle in video pixels: cx,cy,r_px (found automatically if left out)'); tv.add_argument('--radius-mm', type=float, default=200, help='real stadium radius')
+    tv.add_argument('--seed', action='append', help='start position of a bey in video pixels: x,y (repeat per bey)'); tv.add_argument('--beys', type=int, default=2); tv.add_argument('--background', default='median', choices=['median', 'start'])
+    fm = sp.add_parser('fit-media', help='fit tip friction, drag, grip and restitution to a real recording and video')
+    fm.add_argument('beys', nargs='+'); fm.add_argument('--audio', action='append', default=[], help='recording per bey, in bey order'); fm.add_argument('--video', help='top-down video of the same launch')
+    fm.add_argument('--contacts', type=int); fm.add_argument('--rpm', type=float, help='launch rpm if there is no recording'); fm.add_argument('--spin-time', type=float, action='append', help='measured spin time per bey')
+    fm.add_argument('--circle'); fm.add_argument('--radius-mm', type=float, default=200); fm.add_argument('--fit', help='comma list of tip_scale, drag, grip, restitution')
+    fm.add_argument('--stadium', default='classic'); fm.add_argument('--max-time', type=float, default=20); fm.add_argument('--budget', type=int, default=16); fm.add_argument('--apply', action='store_true', help='save the fitted values')
     du = sp.add_parser('durability', help='impact strength estimate per outer part'); du.add_argument('bey'); du.add_argument('--force', type=float, help='hit force in N (default 60)')
+    fe = sp.add_parser('fea', help='linear-elastic FEA: stress, safety factor, fatigue life'); fe.add_argument('bey'); fe.add_argument('--part')
+    fe.add_argument('--battle-job', help='JSON file saved from --json battle: hit force, location and count'); fe.add_argument('--force', type=float); fe.add_argument('--rpm', type=float, default=6500)
+    fe.add_argument('--quality', default='normal', choices=['fast', 'normal', 'fine']); fe.add_argument('--hits', type=int, default=20, help='hits per battle without a battle job'); fe.add_argument('--surface', action='store_true', help='keep per-vertex arrays in --json output')
+    ori = sp.add_parser('orient', help='best print orientations per part'); ori.add_argument('bey'); ori.add_argument('--part'); ori.add_argument('--process'); ori.add_argument('--top', type=int, default=5)
+    mf = sp.add_parser('manufacture', help='print plan or manufacturing zip: shrink compensation, orientation, supports, machining, traveler'); mf.add_argument('bey')
+    mf.add_argument('--process', help='binder_jet, bound_fdm, metal_x, mim, lpbf, sla, fdm, sls (default: per part)'); mf.add_argument('--stock', type=float, help='machining stock in mm')
+    mf.add_argument('-o', '--out', help='write the zip here (otherwise print the plan)'); mf.add_argument('--no-fea', action='store_true'); mf.add_argument('--battle-job')
+    we = sp.add_parser('wear', help='tip wear over a tournament and its effect on stamina'); we.add_argument('bey')
+    we.add_argument('--battles', type=int, default=20); we.add_argument('--checkpoints', type=int, default=4); we.add_argument('--opponent')
+    we.add_argument('--time', type=float, default=60); we.add_argument('--n', type=int, default=1); we.add_argument('--stadium'); we.add_argument('--quality', default='fast')
+    we.add_argument('--apply', action='store_true', help='also save a worn copy as a new bey'); we.add_argument('--name', help='name for the worn copy')
     ba = sp.add_parser('balance', help='counterweights or holes that fix imbalance'); ba.add_argument('bey')
     ba.add_argument('--apply', type=int, nargs='?', const=-1, help='add the counterweights of suggestion N (best one if N is left out)')
     ve = sp.add_parser('versions', help='list, snapshot, diff or restore saved versions'); ve.add_argument('bey')
@@ -250,16 +297,27 @@ def main(argv=None):
     rp = sp.add_parser('report', help='self-contained HTML design report'); rp.add_argument('bey'); rp.add_argument('-o', '--out')
     rp.add_argument('--job', action='append', default=[], help='finished job result: a JSON file saved from --json battle/stamina/robustness/optimize output (repeatable)')
     pk = sp.add_parser('pack', help='write a .bey share package'); pk.add_argument('bey'); pk.add_argument('-o', '--out'); pk.add_argument('--thumbnail', help='PNG file to embed')
+    stp = sp.add_parser('step', help='export a STEP file of the bey or one part'); stp.add_argument('bey'); stp.add_argument('-o', '--out'); stp.add_argument('--part')
+    itf = sp.add_parser('interference', help='overlap volume and clearance between every pair of parts'); itf.add_argument('bey'); itf.add_argument('--tolerance', type=float, default=.15)
     up = sp.add_parser('unpack', help='open a .bey share package as a new bey'); up.add_argument('file'); up.add_argument('--name')
     sd = sp.add_parser('stadium', help='list, show or save stadium designs'); sd.add_argument('action', choices=['list', 'show', 'save'])
     sd.add_argument('args', nargs='*', help='show: name or JSON spec; save: name and JSON spec or .json file'); sd.add_argument('--grid', type=int, default=64)
+    pf = sp.add_parser('prefs', help='show, set or reset preferences'); pf.add_argument('action', nargs='?', default='get', choices=['get', 'set', 'reset', 'schema'])
+    pf.add_argument('args', nargs='*', help='get: [key]; set: key value; reset: [section]')
+    rc = sp.add_parser('recover', help='list, restore or discard unsaved work left by a crash'); rc.add_argument('action', nargs='?', default='list', choices=['list', 'restore', 'discard'])
+    rc.add_argument('items', nargs='*', help='item ids from the list (default: all)')
+    lg = sp.add_parser('logs', help='recent errors and warnings from the app'); lg.add_argument('-n', type=int, default=50)
     ap_ = sp.add_parser('api', help='call any api function with JSON arguments (for agents)')
     ap_.add_argument('function'); ap_.add_argument('args', nargs='?', default='{}')
+    import compete
+    compete.cli_add(sp)
 
     a = ap.parse_args(argv)
     import api
 
-    if a.cmd == 'gui':
+    if a.cmd in compete.CLI:
+        compete.cli_run(a, out, progress)
+    elif a.cmd == 'gui':
         import server
         server.run(a.port, not a.no_browser)
     elif a.cmd == 'mcp':
@@ -345,6 +403,24 @@ def main(argv=None):
         else:
             meas = [dict(bey=m.rsplit(':', 2)[0], rpm=float(m.rsplit(':', 2)[1]), seconds=float(m.rsplit(':', 2)[2])) for m in a.measurements]
             out(a, api.calibrate(dict(measurements=meas, stadium=a.stadium), progress(a)), lambda r: f'saved calibration {r["calibration"]}\n' + '\n'.join(f'  {x["setting"]} {x["value"]}: error {x["rms_log_error"]}' for x in r['table']))
+    elif a.cmd in ('rpm-from-audio', 'track-video', 'fit-media'):
+        import calibrate_media as CM
+        circ = lambda: dict(zip(('cx', 'cy', 'r_px'), map(float, a.circle.split(','))), r_mm=a.radius_mm) if a.circle else None
+        if a.cmd == 'rpm-from-audio':
+            r = CM.rpm_from_audio(a.file, **{k: v for k, v in dict(contacts=a.contacts, rpm_hint=a.rpm_hint, rpm_min=a.rpm_min, rpm_max=a.rpm_max).items() if v})
+            d = r.get('decay') or {}
+            out(a, r, lambda r: f'launch {r["launch_rpm"]} rpm at {r["launch_time"]} s, spun {r["spin_time"]} s, {r["contacts"]} contact(s)' + (f'\ndecay: d(omega)/dt = -({d["a"]:.3g} + {d["b"]:.3g} omega + {d["c"]:.3g} omega^2), model stop {d["predicted_stop"]} s' if d else ''))
+        elif a.cmd == 'track-video':
+            r = CM.track_video(a.file, circle=circ(), r_mm=a.radius_mm, seeds=[list(map(float, x.split(','))) for x in a.seed] if a.seed else None, n_beys=a.beys, background=a.background)
+            out(a, r, lambda r: f'{r["frames"]} frames at {r["fps"]:g} fps, stadium circle {r["circle"]}\n' + '\n'.join(f'  bey {i}: max r {max([v for v in b["r"] if v is not None], default=0):.0f} mm, ring-out {b["ring_out"]}, still from {b["still_from"]}' for i, b in enumerate(r['beys'])) + f'\n  collisions at {[h["t"] for h in r["collisions"]]}')
+        else:
+            rpm = [CM.rpm_from_audio(f, **({'contacts': a.contacts} if a.contacts else {})) for f in a.audio]
+            track = CM.track_video(a.video, circle=circ(), r_mm=a.radius_mm, n_beys=len(a.beys)) if a.video else None
+            beys = [dict(id=b, **({'rpm': a.rpm} if a.rpm else {})) for b in a.beys]
+            r = CM.fit(dict(beys=beys, rpm=rpm, track=track, spin_time=a.spin_time, fit=a.fit.split(',') if a.fit else None, stadium=a.stadium, max_time=a.max_time, budget=a.budget), progress(a))
+            if a.apply:
+                r['applied'] = CM.apply_fit(r['apply'], a.stadium)
+            out(a, r, lambda r: f'fitted {r["fitted"]} in {r["evaluations"]} sims, loss {r["loss_before"]} -> {r["loss_after"]}\napply: {r["apply"]}' + ('\nsaved' if a.apply else '\nrun again with --apply to save'))
     elif a.cmd == 'stadium':
         spec = lambda x: json.loads(Path(x).read_text(encoding='utf-8') if Path(x).is_file() else x) if x.lstrip().startswith('{') or Path(x).is_file() else x
         if a.action == 'list':
@@ -357,6 +433,28 @@ def main(argv=None):
             out(a, api.save_stadium(a.args[0], spec(a.args[1])), lambda r: f'saved stadium {r["name"]}')
     elif a.cmd == 'durability':
         out(a, api.durability(a.bey, a.force), t_durability)
+    elif a.cmd == 'fea':
+        job = json.loads(Path(a.battle_job).read_text(encoding='utf-8')) if a.battle_job else None
+        r = api.fea(dict(bey=a.bey, part=a.part, job=job, force=a.force, rpm=a.rpm, quality=a.quality, hits_per_battle=a.hits))
+        if not a.surface:
+            r['parts'] = [{k: v for k, v in p.items() if k != 'surface'} for p in r['parts']]
+        out(a, {k: v for k, v in r.items() if k != 'params'}, t_fea)
+    elif a.cmd == 'orient':
+        out(a, api.orient(a.bey, a.part, a.process, 160, a.top), t_orient)
+    elif a.cmd == 'manufacture':
+        job = json.loads(Path(a.battle_job).read_text(encoding='utf-8')) if a.battle_job else None
+        if a.out:
+            out(a, api.manufacture_pack(a.bey, a.process, a.stock, not a.no_fea, 'fast', job, a.out), lambda r: f'wrote {r["file"]} ({", ".join(r["parts"])})')
+        else:
+            out(a, api.manufacture_plan(a.bey, a.process, a.stock), lambda r: '\n'.join(
+                f'{p["name"]}: ' + (f'{p["process_label"]}, scale X/Y x{p["shrink"]["scale_xy"]} Z x{p["shrink"]["scale_z"]}, down {p["orientation"]["down"]}, supports {p["support_mm3"]} mm³, '
+                                    f'build {p["build_mm"]} mm' + ''.join(f'\n  {o["op"]} {o["feature"]}: {o["tolerance"]}' for o in p['machining']) if p['printed'] else p['msg']) for p in r['parts']))
+    elif a.cmd == 'wear':
+        p = {k: v for k, v in dict(battles=a.battles, checkpoints=a.checkpoints, opponent=a.opponent, time=a.time, n=a.n, stadium=a.stadium, quality=a.quality).items() if v is not None}
+        r = api.wear(a.bey, p)
+        if a.apply:
+            r['worn_copy'] = api.apply_wear(a.bey, dict(result=r), a.name)['id']
+        out(a, r, lambda r: t_wear(r) + (f'\nsaved worn copy as {r["worn_copy"]}' if r.get('worn_copy') else ''))
     elif a.cmd == 'balance':
         if a.apply is None:
             out(a, api.balance(a.bey), lambda r: r['msg'] + ''.join(f'\n  [{x["index"]}] {x["msg"]} Leaves {x["residual"]["imbalance_gmm"]} g·mm, {x["residual"]["axis_tilt"]}°.' for x in r['suggestions']))
@@ -376,6 +474,10 @@ def main(argv=None):
         out(a, dict(path=api.report_file(a.bey, dict(jobs=jobs), a.out)), lambda r: f'wrote {r["path"]}')
     elif a.cmd == 'pack':
         out(a, dict(path=api.pack_file(a.bey, a.out, Path(a.thumbnail).read_bytes() if a.thumbnail else None)), lambda r: f'wrote {r["path"]}')
+    elif a.cmd == 'step':
+        out(a, api.export_step(a.bey, a.part, a.out), lambda r: f'wrote {r["path"]} ({", ".join(r["parts"])})')
+    elif a.cmd == 'interference':
+        out(a, api.interference(a.bey, a.tolerance), lambda r: '\n'.join(f'{x["status"]:8} {x["a"]} / {x["b"]}  overlap {x["overlap_volume"]} mm³  clearance {x["clearance"]} mm  at {x["location"]}' for x in r['pairs']) + f'\n{"OK" if r["ok"] else str(r["flagged"]) + " flagged"} at {r["tolerance"]} mm tolerance')
     elif a.cmd == 'unpack':
         out(a, api.unpack(a.file, a.name), lambda r: f'created {r["id"]} ({r["cfg"].get("name")}, {len(r["cfg"]["parts"])} parts)')
     elif a.cmd == 'compare':
@@ -387,6 +489,38 @@ def main(argv=None):
         p = dict(bey=a.bey, opponent=a.opponent, launcher=a.launcher, pull=pull, technique=a.technique, consistency=a.consistency, grip=a.grip,
                  n=a.n, time=a.time, quality=a.quality, stadium=a.stadium, seed=a.seed, bins=a.bins)
         out(a, api.robustness(p, progress(a)), t_robust)
+    elif a.cmd == 'prefs':
+        if a.action == 'schema':
+            out(a, api.prefs_schema(), lambda r: '\n'.join(f'{c["key"]:22} {json.dumps(c["default"]):18} {c["description"]}' for c in r['prefs']))
+        elif a.action == 'set':
+            if len(a.args) != 2:
+                sys.exit('usage: beysim prefs set KEY VALUE')
+            v = a.args[1]
+            try:
+                v = json.loads(v)
+            except ValueError:
+                pass
+            out(a, api.set_prefs({a.args[0]: v}), lambda r: f'{a.args[0]} = {json.dumps(r[a.args[0]])}')
+        elif a.action == 'reset':
+            out(a, api.reset_prefs(' '.join(a.args) or None), lambda r: 'preferences reset')
+        else:
+            r = api.prefs()
+            if a.args:
+                if a.args[0] not in r:
+                    sys.exit(f'unknown preference {a.args[0]}')
+                r = {a.args[0]: r[a.args[0]]}
+            out(a, r, lambda r: '\n'.join(f'{k:22} {json.dumps(v)}' for k, v in r.items()))
+    elif a.cmd == 'recover':
+        if a.action == 'restore':
+            out(a, api.recover(a.items or None), lambda r: f'restored beys: {", ".join(r["restored"]) or "none"}; drafts: {", ".join(r["drafts"]) or "none"}; jobs rerun: {", ".join(f"{k} as {v}" for k, v in r["jobs"].items()) or "none"}'
+                + ''.join(f'\n  {k}: {v}' for k, v in r['errors'].items()))
+        elif a.action == 'discard':
+            out(a, api.discard_recovery(a.items or None), lambda r: f'discarded {len(r["discarded"])} items')
+        else:
+            out(a, api.recovery(), lambda r: ('The last session ended without a clean shutdown.\n' if r['crashed'] else '')
+                + ('\n'.join(f'{x["id"]:40} {x["kind"]:8} {time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(x["time"]))}' for x in r['items']) or 'nothing to recover'))
+    elif a.cmd == 'logs':
+        out(a, api.logs(a.n), lambda r: '\n'.join(r['lines']) or f'no log entries in {r["folder"]}')
     elif a.cmd == 'api':
         fn = getattr(api, a.function, None)
         if a.function.startswith('_') or not callable(fn):

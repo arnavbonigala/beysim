@@ -9,6 +9,7 @@ import designs
 import analysis as A
 import stadium as S
 import launcher as LA
+import session as _session
 
 HERE = Path(__file__).parent
 HOME = Path(os.environ.get('BEYSIM_HOME', Path.home() / 'beysim'))
@@ -111,6 +112,7 @@ def save_bey(bid, cfg):
     f = folder(bid)
     E.load_bey(cfg, f)
     _snapshot(f)
+    _session.journal(bid, cfg)
     E.save_cfg(f, cfg)
     return get_bey(bid)
 
@@ -241,7 +243,7 @@ def pool():
     global _pool
     with _lock:
         if _pool is None:
-            _pool = ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), mp_context=mp.get_context('spawn'))
+            _pool = ProcessPoolExecutor(max_workers=_session.workers(), mp_context=mp.get_context('spawn'))
         return _pool
 
 
@@ -534,6 +536,7 @@ def start_job(kind, params):
     if kind not in RUNNERS:
         raise ValueError(f'unknown job kind "{kind}". Options: {", ".join(RUNNERS)}')
     jid = uuid.uuid4().hex[:10]
+    params = _session.job_started(jid, kind, params)
     J = JOBS[jid] = dict(id=jid, kind=kind, state='running', done=0, total=0, started=time.time(), params=params)
 
     def prog(d, t):
@@ -546,6 +549,7 @@ def start_job(kind, params):
         except Exception as e:
             J['state'], J['error'] = 'error', f'{type(e).__name__}: {e}'
         J['finished'] = time.time()
+        _session.job_finished(J)
 
     threading.Thread(target=go, daemon=True).start()
     return job(jid)
@@ -952,3 +956,264 @@ def pack_file(bid, out=None, thumbnail=None):
 def unpack(src, name=None):
     import share
     return share.unpack(src, name)
+
+
+from session import prefs, set_prefs, reset_prefs, prefs_schema, recovery, recover, discard_recovery, save_draft, drafts, rerun_job, logs, log_client_error
+from console import console_exec, console_complete, console_reset, list_scripts, get_script, save_script, delete_script, run_script
+
+
+def wear(bid, p=None, progress=None):
+    import wear as W
+    p = dict(p or {})
+    f = folder(bid)
+    if p.get('opponent'):
+        p['opponent'] = _bey_entry(p['opponent'])
+    if p.get('job'):
+        p['results'] = JOBS[p['job']]['result'].get('results', [])
+    return dict(W.series(E.read_cfg(f), f, p, _run, progress), id=bid)
+
+
+def apply_wear(bid, p=None, name=None):
+    import wear as W
+    p = dict(p or {})
+    r = p.pop('result', None) or wear(bid, p)
+    if not r['worn_parts']:
+        raise ValueError('No measurable wear: run more battles or check that the tip touches the floor.')
+    cfg = E.read_cfg(folder(bid))
+    nm = name or f'{cfg.get("name", bid)} (worn {r["battles"]})'
+    new = create_bey(nm, copy_from=bid)['id']
+    cfg = W.worn_cfg(dict(cfg, name=nm), {t: dict(depth=v['worn'], friction=v.get('friction')) for t, v in r['worn_parts'].items()})
+    E.save_cfg(BEYS / new, cfg)
+    return dict(get_bey(new), wear=dict(battles=r['battles'], final=r['final'], effect=r['effect']))
+
+
+RUNNERS['wear'] = lambda p, progress=None: wear(p['bey'], p, progress)
+
+
+def _media_opts(p, keys):
+    return {k: p[k] for k in keys if p.get(k) is not None}
+
+
+def media_rpm(p, progress=None):
+    import calibrate_media as CM
+    return dict(CM.rpm_from_audio(p['path'], **_media_opts(p, ('contacts', 'rpm_min', 'rpm_max', 'harmonics', 'rpm_hint'))), params=p)
+
+
+def media_track(p, progress=None):
+    import calibrate_media as CM
+    return dict(CM.track_video(p['path'], progress=progress, **_media_opts(p, ('circle', 'seeds', 'n_beys', 'max_side', 'background', 'threshold', 'bey_mm', 'r_mm'))), params=p)
+
+
+def media_fit(p, progress=None):
+    import calibrate_media as CM
+    p = dict(p)
+    if p.get('rpm_job'):
+        p['rpm'] = [JOBS[j]['result'] if j else None for j in ([p['rpm_job']] if isinstance(p['rpm_job'], str) else p['rpm_job'])]
+    if p.get('track_job'):
+        p['track'] = JOBS[p['track_job']]['result']
+    return CM.fit(p, progress)
+
+
+def media_apply(apply, stadium=None, name='calibrated'):
+    import calibrate_media as CM
+    return CM.apply_fit(apply, stadium, name)
+
+
+RUNNERS.update(media_rpm=media_rpm, media_track=media_track, media_fit=media_fit)
+
+
+def cad_solve(sketch, variables=None):
+    import cad
+    cfg = dict(variables=variables or {}, parts={'s': copy.deepcopy(sketch)})
+    E.resolve_vars(cfg)
+    return cad.solve_sketch(cfg['parts']['s'])
+
+
+def cad_build(bid, part, features=None, rollback=None, faces=60000):
+    import cad
+    f = folder(bid)
+    cfg = E.read_cfg(f)
+    if part not in cfg.get('parts', {}):
+        raise KeyError(f'no part "{part}"')
+    spec = cfg['parts'][part]
+    if features is not None:
+        spec['features'] = features
+    if rollback is not None:
+        spec['rollback'] = int(rollback)
+    pv, mesh, err = dict(part=part), None, None
+    tok = cad.PREVIEW.set(pv)
+    try:
+        mesh = next(p['mesh'] for p in E.load_bey(cfg, f)['parts'] if p['name'] == part)
+    except Exception as e:
+        err = str(e)
+    finally:
+        cad.PREVIEW.reset(tok)
+    out = dict(part=part, features=pv.get('report', []), error=err)
+    if mesh is not None:
+        m = E.light(mesh, faces)
+        out.update(volume=round(abs(mesh.volume), 3), watertight=bool(mesh.is_watertight), bounds=np.round(mesh.bounds, 4).tolist(),
+                   mesh=dict(vertices=np.round(m.vertices, 4).tolist(), faces=m.faces.tolist()))
+    return out
+
+
+def step_data(bid, part=None):
+    import cad
+    b = E.load_bey(folder(bid))
+    ps = [p for p in b['parts'] if part in (None, '', p['name'])]
+    if not ps:
+        raise KeyError(f'no part "{part}"')
+    return cad.step_bytes([(p['name'], p['mesh']) for p in ps], b['name']), ps
+
+
+def export_step(bid, part=None, out=None):
+    data, ps = step_data(bid, part)
+    out = Path(out) if out else folder(bid) / 'print' / f'{bid}{"-" + part if part else ""}.step'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(data)
+    return dict(path=str(out), bytes=len(data), parts=[p['name'] for p in ps], open_meshes=[p['name'] for p in ps if not p['mesh'].is_watertight])
+
+
+def interference(bid, tolerance=.15):
+    import cad
+    return dict(cad.interference(E.load_bey(folder(bid))['parts'], tolerance), bey=bid)
+
+
+def _cm():
+    import compete
+    return compete
+
+
+def rulesets():
+    return _cm().rulesets()
+
+
+def ruleset(rid=None):
+    return _cm().get_ruleset(rid)
+
+
+def save_ruleset(spec):
+    return _cm().save_ruleset(spec)
+
+
+def delete_ruleset(rid):
+    return _cm().delete_ruleset(rid)
+
+
+def legality(deck, ruleset=None):
+    return _cm().legality(deck, ruleset)
+
+
+def meta(p, progress=None):
+    return _cm().meta(p, progress)
+
+
+def deck_build(p, progress=None):
+    return _cm().deck_build(p, progress)
+
+
+def match(p, progress=None):
+    return _cm().match(p, progress)
+
+
+RUNNERS.update(meta=meta, deck=deck_build, match=match)
+
+
+import fea as FEA
+import manufacture as MF
+
+
+def _battle_result(job):
+    if job is None:
+        return None
+    if isinstance(job, dict):
+        r = job.get('result', job)
+    else:
+        if JOBS.get(job, {}).get('state') != 'done':
+            raise ValueError('That job has not finished.')
+        r = JOBS[job]['result']
+    keep = ('t', 'x', 'y', 'z')
+    return dict(results=[dict(beys=x['beys'], impacts=x['impacts'], series={k: v for k, v in x.get('series', {}).items() if k in keep})
+                         for x in r.get('results', [])])
+
+
+def fea(p, progress=None):
+    entry = _bey_entry(p['bey'] if isinstance(p['bey'], dict) else dict(id=p['bey']))
+    b = E.load_cached(entry)
+    names = [x['name'] for x in b['parts'] if not p.get('part') or x['name'] == p['part']]
+    if not names:
+        raise KeyError(f'no part "{p["part"]}"')
+    kw = dict(rpm=float(p.get('rpm', 6500)), force=float(p['force']) if p.get('force') else None, result=_battle_result(p.get('job')),
+              quality=p.get('quality', 'normal'), hits_per_battle=int(p.get('hits_per_battle', 20)))
+    jobs = [(entry, dict(kw, part_name=n)) for n in names]
+    if progress:
+        progress(0, len(jobs))
+    if len(jobs) == 1:
+        rows = [FEA.run_part(jobs[0])]
+    else:
+        futs = {pool().submit(FEA.run_part, j): i for i, j in enumerate(jobs)}
+        rows = [None] * len(jobs)
+        for d, f in enumerate(as_completed(futs), 1):
+            rows[futs[f]] = f.result()
+            if progress:
+                progress(d, len(jobs))
+    return dict(FEA.merge(rows), kind='fea', params={k: v for k, v in p.items() if k != 'job' or not isinstance(v, dict)})
+
+
+RUNNERS['fea'] = fea
+
+
+def _mparts(bid, part=None):
+    b = E.load_bey(folder(bid))
+    ps = [x for x in b['parts'] if not part or x['name'] == part]
+    if not ps:
+        raise KeyError(f'no part "{part}"')
+    return b, ps
+
+
+def orient(bid, part=None, process=None, n=160, top=5):
+    b, ps = _mparts(bid, part)
+    out = []
+    for x in ps:
+        pr = process or MF.MATERIAL_PROCESS.get(x['process'], 'lpbf')
+        out.append(dict(name=x['name'], process=pr, candidates=MF.orient(x['mesh'], pr, x['role'], int(n), int(top))))
+    return dict(bey=b['name'], parts=out)
+
+
+def manufacture_plan(bid, process=None, stock=None, part=None):
+    b, ps = _mparts(bid, part)
+    return dict(bey=b['name'], process=process, processes={k: v['label'] for k, v in MF.PROCESSES.items()},
+                parts=[MF.clean(MF.part_plan(x, process, stock)) for x in ps])
+
+
+def _mesh_json(m):
+    return dict(vertices=np.round(m.vertices, 3).ravel().tolist(), faces=m.faces.ravel().tolist()) if len(m.faces) else None
+
+
+def manufacture_preview(bid, part, process=None, candidate=0, stock=None, faces=20000):
+    b, ps = _mparts(bid, part)
+    x = ps[0]
+    pl = MF.part_plan(x, process, stock)
+    if not pl.get('printed'):
+        return MF.clean(pl)
+    M = pl['_meshes']
+    green, sup = M['green'], M['supports']
+    if int(candidate):
+        P = MF.proc(pl['process'])
+        R = np.array(pl['candidates'][int(candidate)]['rotation'])
+        green = MF.compensate(MF.place(M['stock'], R), pl['process'])
+        green.apply_translation([0, 0, -green.bounds[0][2]])
+        sup, sv = MF.supports(green, P['support'])
+        pl['support_mm3'] = round(sv, 1)
+    return dict(MF.clean(pl), candidate=int(candidate), part=_mesh_json(E.light(green, faces)), supports=_mesh_json(sup))
+
+
+def manufacture_pack(bid, process=None, stock=None, with_fea=True, quality='fast', job=None, out=None):
+    b, ps = _mparts(bid)
+    plans = [MF.part_plan(x, process, stock) for x in ps]
+    res = fea(dict(bey=bid, quality=quality, job=job)) if with_fea else None
+    data = MF.pack(b, plans, res)
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_bytes(data)
+        return dict(file=str(out), parts=[x['name'] for x in plans], bytes=len(data))
+    return data

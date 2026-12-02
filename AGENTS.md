@@ -33,6 +33,8 @@ Use the venv's Python if beysim was set up with the launcher (`venv/bin/python` 
 | `list_launchers` | Metal Saga launchers, grips, pulls and techniques for launch profiles |
 | `design_report` | Writes a self-contained HTML design report to `$BEYSIM_HOME/reports/` and returns `{path}` |
 | `pack_bey`, `unpack_bey` | Write a `.bey` share package to `$BEYSIM_HOME/packages/` (returns `{path}`), or open one as a new bey (returns `{id, name, summary, manifest}`) |
+| `get_prefs`, `set_prefs` | Preferences with their schema; set validates types and ranges, `null` resets a key. Sim defaults apply to jobs that leave quality, time or stadium unset |
+| `get_logs` | Recent app log lines: server and client errors with tracebacks, failed jobs, crash notices |
 
 Simulations cost about 1 to 3 seconds of compute per simulated second per bey. Use `quality: "fast"`, small `n` and short `time` while exploring.
 
@@ -117,6 +119,32 @@ python3 beysim.py versions my-bey restore 20261201-171738-404
 python3 beysim.py compare my-bey stock-attack stock-stamina
 ```
 
+## FEA and manufacturing
+
+`fea.py` holds the solver and `manufacture.py` the print planning; `api.py` wraps both.
+
+**FEA.** Each part is tetrahedralized with TetGen (run in a child process, so a bad mesh can never take the server down; touching sub-solids are fused first and dense surfaces decimated), promoted to 10-node quadratic tetrahedra, and solved for linear elasticity with SciPy's sparse LU. Units are mm, N and MPa. Boundary conditions: surface nodes within `max(0.3, 0.05 R)` mm of the part's innermost radius (the shaft bore or core) and within 0.3 mm of any other part of the bey (mating faces) are clamped. Loads: centrifugal body force `rho w^2 r` at `rpm`, and the hit spread as a uniform traction over the surface within 1.5 mm of the hit point. With a battle job, the hit is the hardest impact on this bey: its world contact point minus the bey's position at that time gives radius and height, the point snaps to the outermost surface of whichever part reaches that radius at that height, and the contact normal (sign set so it pushes on this bey) rotates with it. Without a job the hit lands at the outermost point of the widest non-tip part, pointing at the axis, at `force` or 60 N. Only the struck part carries the hit; every part carries spin. Quality presets: `fast`, `normal` (default), `fine`; a part solves in roughly 0.5 to 10 s at `normal`.
+
+Fatigue: per-hit von Mises amplitude `s/2` with mean `s/2 + spin stress`, Goodman correction against UTS, an S-N line through `0.9 UTS` at 1e3 cycles and the fatigue strength at the knee (1e6 for steels with an endurance limit, else 1e7 to 5e8 and continuing), and Miner's sum over every hit this bey took in the job divided by the number of battles. Without a job it uses `hits_per_battle` hits at the hit force. Constants per material are in `fea.FATIGUE` with a `source` string; lives above 1e7 battles report `infinite: true`.
+
+**`fea(p)`** (job kind `fea`; whole bey runs one part per pool worker) takes `bey`, `part`, `rpm` (6500), `force`, `job` (battle job id or result dict), `quality`, `hits_per_battle` (20). Returns `bey`, `rpm`, `force`, `force_source`, `hit_part`, `hits_per_battle`, `quality`, `worst`, `safety_factor`, `verdict`, `note`, `parts`. Each part row: `name`, `material`, `yield_mpa`, `E_gpa`, `elements`, `dofs`, `max_mpa` (structural peak outside the hit patch), `spin_mpa` and `hit_mpa` at that point, `contact_max_mpa` (inside the patch; the Hertz estimate in `durability` is the better contact number), `max_at`, `max_disp_mm`, `safety_factor` (capped at 100), `verdict` (same thresholds as durability), `hot_spots` `[{pos, vm_mpa, safety_factor}]`, `hit` `{point, dir, force}` or null, `fatigue` `{uts_mpa, fatigue_mpa, knee_cycles, basquin_a, basquin_b, source, life_battles, infinite, hits_per_battle, method}` or null, and `surface` `{vertices, faces, stress, displacement, safety}`: flat arrays on a decimated copy of the part mesh (up to 6000 faces) in bey coordinates, one value per vertex, ready for a three.js `BufferGeometry` color attribute. A part that fails to mesh gets `verdict: "unknown"` and `msg`. `fea.solve(mesh, E_gpa, nu, density, rpm, fix, forces, quality)` is the raw solver (`fix` is a callable on node coordinates, a node mask, or `"free"` for a minimal rigid-body constraint).
+
+**Manufacturing.** Processes (`manufacture.PROCESSES`, each with `label`, `xy` and `z` linear shrink, `support` angle or null, `sinter`, default `stock` mm and `source`): `binder_jet` (18% / 20%), `bound_fdm` (BASF Ultrafuse 316L, 1/1.2 and 1/1.26), `metal_x` (Markforged 17-4PH), `mim`, `lpbf`, `sla`, `fdm`, `sls`. Compensation scales the oriented part by `1 / (1 - s)` per axis, so `compensated * (1 - s) == nominal`. Without `process`, each part uses its material's process; machined, cast, molded and bought parts come back `printed: false`.
+
+Orientation tries 160 Fibonacci-sphere directions, the 16 largest convex-hull facets and the six axes. Score (lower wins): support volume per part volume, overhang area per total area, build height per diagonal, minus plate contact per area, plus the share of critical faces (tip contact within 0.6 mm of the bottom, or outer side walls past 92% of the radius) that would sit on supports or the plate. Sintered processes without supports weight plate contact and low height instead. Supports are 0.8 mm columns on a grid under every face steeper than the process support angle, running down to the part or the plate; `support_mm3` is the volume of the region they fill. Machining stock moves the bore surface inward, the tip contact down and flat mating faces outward by `stock`.
+
+| Tool | API | HTTP | CLI | Returns |
+|---|---|---|---|---|
+| `fea_analysis` `{bey, part?, rpm?, force?, job?, quality?, hits_per_battle?, detail?}` | `fea(p)`, job kind `fea` | `POST /api/beys/<id>/fea` (starts a job), or `POST /api/jobs {kind: "fea", params}` | `fea BEY [--part P] [--battle-job FILE] [--force N] [--rpm R] [--quality Q] [--surface]` | the result above; MCP drops `surface` unless `detail` |
+| `orient_part` `{bey, part?, process?, top?}` | `orient(bid, part, process, n=160, top=5)` | `GET /api/beys/<id>/orient?part=&process=&n=&top=` | `orient BEY [--part P] [--process X] [--top N]` | `{bey, parts: [{name, process, candidates: [{down, rotation (3x3), score, overhang_mm2, support_mm3, height_mm, plate_mm2, critical_supported_pct}]}]}` |
+| `manufacture_plan` `{bey, process?, stock?, part?}` | `manufacture_plan(bid, process, stock, part)` | `GET /api/beys/<id>/manufacture?process=&stock=&part=` | `manufacture BEY [--process X] [--stock MM]` | `{bey, process, processes: {key: label}, parts: [{name, printed, process, process_label, material, shrink: {xy, z, scale_xy, scale_z, source}, stock_mm, orientation, candidates, support_mm3, supports, volume_finished_mm3, volume_printed_mm3, build_mm, machining: [{op: ream\|turn\|face, feature, dia_mm?, area_mm2?, stock_mm, tolerance, note?}]}]}` |
+| | `manufacture_preview(bid, part, process, candidate=0, stock)` | `GET /api/beys/<id>/manufacture/preview?part=&process=&candidate=&stock=` | | the part's plan plus `part` and `supports` as `{vertices, faces}` flat arrays in build coordinates (plate at z = 0) |
+| `manufacture_pack` `{bey, process?, stock?, fea?, job?, out?}` | `manufacture_pack(bid, process, stock, with_fea=True, quality='fast', job, out)` | `GET /api/beys/<id>/manufacture.zip?process=&stock=&fea=1&job=` (attachment) | `manufacture BEY --process binder_jet -o out.zip [--no-fea] [--battle-job FILE]` | zip bytes, or `{file, parts, bytes}` with `out` (MCP defaults to `$BEYSIM_HOME/manufacture/<bey>-<process>.zip`) |
+
+The zip holds `<part>/<part>_print.stl` (stock added, oriented, compensated, on the plate), `<part>/<part>_supports.stl` (when any), `<part>/<part>_build.3mf` (part and supports), `<part>/<part>_finished.stl` (nominal), `<part>/traveler.json` (the plan plus the part's FEA row without `surface`), `<part>/traveler.md`, and `TRAVELER.md` for the whole bey.
+
+GUI module: `gui/manufacture.js` exports `renderManufacture(el, ctx)` and `stressColors(values, min, max)` (viridis, returns a `Float32Array` of RGB in 0..1 per value). `ctx` needs `call`, `runJob`, `status`, `esc`, `fmt`, `beys`, and `id` (the open bey) or `bey`; it calls `ctx.showOverlayMesh(mesh, colors)` with `mesh = {vertices, faces}` flat arrays and `colors` a per-vertex RGB `Float32Array` or null, for the stress map (bey coordinates) and the orientation preview with supports (build coordinates). Styles live in `gui/manufacture.css`.
+
 ## Reports and .bey packages
 
 `api.report(bid, opts)` returns the design report as one HTML string with inline CSS and inline SVG, no scripts and no external requests. `opts` takes `jobs` (finished job ids, or job result dicts such as the JSON a CLI `--json battle` prints), `images` (`{caption: "data:image/png;base64,..."}`, PNG, JPEG or WebP under 8 MB each, shown on the cover) and `rules` (ruleset override). Sections: cover, drawing (orthographic top and side silhouettes), parts, mass properties, rules and balance, durability, printability, version history, notes. Jobs of kind `battle`, `stamina`, `robustness` and `optimize` each add a section; other kinds are skipped. A battle job also sets the durability force to its hardest hit on this bey. `api.report_file(bid, opts, out=None)` writes the file and returns its path. An unknown job id raises `KeyError`, an unfinished job or a bad image raises `ValueError`.
@@ -133,6 +161,26 @@ python3 beysim.py compare my-bey stock-attack stock-stamina
 
 The CLI runs jobs in its own process, so `--job` takes a JSON file saved from `--json battle`, `stamina`, `robustness` or `optimize`.
 
+## Moving parts, mode triggers and tip wear
+
+Part field `joint`: `"free_spin"`, `"bearing"`, or `{type = "free_spin" | "bearing", damping = N·m·s/rad, friction = N·m}` (defaults: free_spin 1e-8 and 2e-5, bearing 1e-9 and 2e-6). The part becomes a hinge body about the spin axis; `friction` maps to MuJoCo `frictionloss`. Ordinary `{type = "hinge" | "slide", ...}` joints work as before.
+
+Top-level `triggers = [{when, value, mode, from?, once?}]`: `when` is `rpm_below`, `rpm_above`, `time` (s), `impact_above` (N), `spin_ratio_below` (fraction of launch rpm); `mode` is a key of `modes` or `"default"`; `from` limits the trigger to one current mode; `once` defaults to true. Geometry for every target mode is compiled into the model and toggled through contact masks.
+
+Every simulation result now carries:
+- `mode_events`: `[{t, bey, name, from, to, reason}]`
+- `spin_transfer`: `{contacts, per_contact: [Δrpm per bey], total: [Δrpm per bey]}`; each impact also gets `spin_rpm: [Δa, Δb]` over its contact episode
+- `contact_work`: per bey, `{tip_part: {slide_m, impulse_Ns, work_J, contact_s, mean_force_N}}` for floor contact (sliding includes the spinning patch)
+
+Wear: V(mm³) = k · W(J) · 1000 / H(MPa), with `wear_k`, `hardness_mpa`, `grip_loss` and `wear_source` on each library material (custom materials can set them). A worn tip saves as part field `worn = mm` (height cut from the bottom) plus a lowered `friction` for rubber.
+
+| Tool | API | HTTP | CLI | Returns |
+|---|---|---|---|---|
+| `run_wear` `{bey, battles?, checkpoints?, opponent?, job?, n?, time?, launch?, stadium?, quality?}` | `wear(bid, p)`; job kind `wear` | `POST /api/beys/<id>/wear` (starts a job), or `POST /api/jobs {kind: "wear", params}` | `wear BEY --battles 20 [--checkpoints 4] [--opponent B] [--time 60] [--apply] [--name N]` | `{bey, battles, basis, series: {battle, stamina_s, final_rpm, win_rate?, wear_mm3: {tip: []}, height_loss_mm, flat_mm, contact_radius_mm, friction, work_J}, final: {tip: {...}}, effect: {stamina_new_s, stamina_worn_s, stamina_change_pct, final_rpm_new, final_rpm_worn, win_rate_new?, win_rate_worn?}, parts: {tip: {material, wear_k, hardness_mpa, grip_loss, wear_source}}, worn_parts: {tip: {worn, friction?}}}` |
+| `apply_wear` `{bey, name?, ...run_wear params}` | `apply_wear(bid, p, name)`; pass `p = {result: <wear result>}` to skip the rerun | `POST /api/beys/<id>/wear/apply` `{result?, name?, ...}` | `wear BEY --apply` | the new bey plus `wear: {battles, final, effect}` |
+
+Per-battle contact work comes from one stamina spin per battle, from battles against `opponent`, or from a finished battle `job`.
+
 ## Stadiums
 
 A stadium is a name or a spec, accepted by every simulation tool. Names cover the built-ins (`classic`, `attack`, `stamina`, `flat`, `grippy`, `bb10`, `bb46`, `rip_grind`, `lightning_force`) and every saved stadium. A spec is `{"preset": name, ...overrides}` with these fields: `shape` (`bowl`, `cone`, `flat`, `profile`), `profile` (`[[r_mm, z_mm], ...]`, r from 0 strictly increasing, PCHIP smoothed; sets `radius` and `depth`), `radius`, `depth`, `wall` (mm), `pockets`, `pocket_width` (deg), `grip`, `ridge` (`{r, height, width}` or a list), `dimple` (`{r, depth}`), `bumps` (`{n, r, height, width, phase}` or a list), `slope_tilt` (`{deg, dir}`, tilts gravity toward `dir`), `grip_zones` (`[{r0, r1, grip}]`, applied to each tip by its current radius, outside every zone the stadium `grip` applies). Built-in real stadiums carry `label` and `source`.
@@ -144,6 +192,144 @@ A stadium is a name or a spec, accepted by every simulation tool. Names cover th
 | `stadium_profile` | `stadium_profile(stadium, grid=64, samples=121)` | `GET /api/stadiums/<name>/profile?grid=&samples=`, `POST /api/stadium/preview` `{spec, grid, samples}` | `stadium show NAME_OR_JSON` | see below |
 
 `stadium_profile` returns what the physics floor is: `spec` (resolved), `radius`, `depth`, `wall`, `top` (mm), `section` (`[[r, z]]` mm from center to rim with ridges and dimple, without bumps), `grid` (`{n, extent, z}`: an n by n height map in mm over x and y from `-extent` to `extent`, rows along y, columns along x, walls and pockets included), `features` (`[{type, ...fields}]` for `ridge`, `dimple`, `bumps`, `grip_zones`, `pockets` with `centers` in degrees, and `slope_tilt`) and `gravity` (m/s² vector). Draw the floor in stadium coordinates and tilt it by `slope_tilt` for display; replay positions share those coordinates. Names are 1 to 40 letters, digits, `-` or `_` and cannot shadow a built-in. Bad specs raise a clear error (HTTP 400).
+
+## Calibration from media
+
+`calibrate_media.py` holds the math; `api.py` wraps it as jobs. Media files need PyAV (`av`). Files must be `.wav .m4a .mp3 .aac .flac .ogg` (audio) or `.mp4 .mov .webm .m4v .mkv` (video, whose audio track also works for rpm), up to 512 MB.
+
+| Tool | Job kind / API | CLI | Params |
+|---|---|---|---|
+| `run_media_rpm` | `media_rpm` | `rpm-from-audio FILE [--contacts N] [--rpm-hint R]` | `path`, `contacts` (sound pulses per turn, default 1), `rpm_hint` (detects contacts), `rpm_min` (300), `rpm_max` (15000), `harmonics` (6) |
+| `run_media_track` | `media_track` | `track-video FILE [--circle cx,cy,r_px] [--radius-mm 200] [--seed x,y] [--beys 2] [--background median\|start]` | `path`, `circle` `{cx, cy, r_px, r_mm}` in video pixels (found automatically when left out), `r_mm`, `seeds` `[[x_px, y_px]]`, `n_beys`, `background`, `bey_mm` (22), `max_side` (480), `threshold` |
+| `run_media_fit` | `media_fit` | `fit-media BEY [BEY] --audio FILE --video FILE [--fit tip_scale,grip] [--apply]` | `beys`, `rpm_job` (id or one per bey, null for none) or `rpm` (`[{t, rpm}]` or media_rpm results), `track_job` or `track`, `spin_time`, `fit` (`tip_scale`, `drag`, `grip`, `restitution`; default `tip_scale`, plus `grip` with a video), `stadium`, `max_time` (20), `budget` (16), `n` (1), `quality` (`fast`), `seed` |
+| `apply_media_fit` | `media_apply(apply, stadium, name='calibrated')`, `POST /api/media/apply {apply, stadium, name}` | `fit-media ... --apply` | `apply` from a fit result |
+
+**media_rpm** returns `t`, `rpm`, `confidence` (0 to 1, same length), `active` (`[i0, i1]` index range of the spin), `launch_time`, `end_time`, `spin_time`, `launch_rpm`, `contacts`, `sample_rate` and `decay`: `{model, a, b, c, launch_rpm, predicted_stop, t, rpm, rms_rpm}` for `d(omega)/dt = -(a + b omega + c omega^2)` with omega in rad/s, `t` in seconds from launch. It uses an STFT (0.25 s window, 50 ms hop), a harmonic sum weighted 1/h with half-harmonic suppression, and a continuity path (Viterbi) over a log-frequency grid.
+
+**media_track** returns `fps`, `frames`, `t`, `size` `[w, h]`, `circle` (`cx`, `cy`, `r_px` in source pixels, `r_mm`, `auto` when found), `collisions` `[{t, a, b}]` and `beys`, each with `x`, `y` (stadium mm, +y up, null before the bey appears), `r` (mm), `speed` (m/s), `observed` (1 when seen, 0 when held), `radius_mm`, `start`, `ring_out`, `still_from` (s or null). Pixel position: `u = cx + x / r_mm * r_px`, `v = cy - y / r_mm * r_px`. Tracking uses background subtraction, blob labeling, Hungarian assignment with a velocity prediction, and a 2-means split when beys touch. The default background is the median of the clip; use `background: "start"` when a bey sits still for most of it.
+
+**media_fit** simulates the matchup at `quality` and minimizes the sum of: rms log error of rpm over the measured curve, squared log error of spin time, mean quantile gap of r/R, and squared log1p gap of collision count. It searches in log space (bounded scalar search for one parameter, bounded Powell for several) with fixed seeds. Times align at the launch (audio) or the first tracked frame (video). Returns `fitted` (`tip_scale` and `drag` are multipliers on the current values, `grip` and `damping` are absolute), `start`, `loss_before`, `loss_after`, `terms_before`, `terms_after`, `series` (`measured`, `before`, `after`: per bey `{t, rpm}`), `radius_quantiles` (`q`, `measured`, `before`, `after`), `apply`, `evaluations`, `sim_time`. `apply` is `{calibration: {flat_scale?, point_scale?}, stadium: {grip?, dampratio?}, beys: {id: {drag}}}`. Applying writes `calibration.json`, saves a stadium (default name `calibrated`) and sets `drag` in each bey. Stadium `dampratio` sets the contact damping ratio (1 by default, lower is bouncier).
+
+Upload media from the GUI with `POST /api/uploads?media=1&name=FILE` (raw body), then pass the returned `path` to the jobs.
+
+## Preferences, recovery, logs and the console
+
+`api.prefs()` returns every preference merged with defaults; `api.set_prefs(patch)` validates against `api.prefs_schema()` (`{sections, prefs: [{key, section, label, type, default, description, choices | min, max}], honored}`) and raises `ValueError` on bad values. Defaults honored server side: `sim.quality` and `sim.time` for battle, stamina, tournament, sweep and robustness jobs; `sim.stadium` for those plus combos and optimize; `sim.launcher` for robustness; `jobs.workers` for the process pool; `journal.max_mb`; `console.timeout`; `console.allow_remote`. Jobs started through `start_job` (app, HTTP, MCP) get them; direct calls such as `api.battle` and the CLI keep their own defaults.
+
+Recovery: `api.recovery()` returns `{crashed, previous, items: [{id, kind: journal|draft|job, time, ...}]}`. `api.recover(items)` restores journal configs, returns draft data under `drafts`, and reruns jobs (`jobs: {old_id: new_id}`); no items means all. `api.discard_recovery(items)` clears them. `api.save_draft(key, data)` stores GUI drafts (`data: null` clears), `api.rerun_job(id)` reruns any job with its saved params, `api.logs(n)` and `api.log_client_error(err)` read and write the log.
+
+The scripting console (`api.console_exec(code, session_id)`, `console_complete`, `console_reset`, `list_scripts`, `get_script`, `save_script`, `delete_script`, `run_script`) is reachable from the CLI `api` command and HTTP. MCP leaves it out on purpose: every function is already a tool, and a code runner would let text inside an imported design steer an agent into running arbitrary code. Over HTTP it refuses unless the server is bound to a loopback address or `console.allow_remote` is on.
+
+## CAD features, sketches, STEP and fit checks
+
+A part with `features = [...]` is built by `cad.py` from its feature history, evaluated in order on top of the part's `template`, `file` or `profile` mesh (or from nothing). A features-only part keeps the coordinates you model it in; add it to `stack` to stack it. `rollback = N` builds only the first N features, `tolerance` sets the chord error in mm (default 0.01), and every number takes `=expressions`. The kernel is manifold3d (exact mesh booleans, every platform). A feature that fails raises `part "<name>" feature <n> "<feature>" (<type>): <reason>` and the bey refuses to load or save.
+
+```toml
+[variables]
+D = 40
+H = 6
+
+[parts.wheel]
+material = "steel"
+
+[[parts.wheel.features]]
+type = "sketch"
+name = "base"
+plane = "XY"
+entities = [{ id = "c", type = "circle", c = [0, 0], r = 20 }, { id = "h", type = "circle", c = [0, 0], r = 6 }]
+constraints = [{ type = "fix", a = "c.c" }, { type = "concentric", a = "c", b = "h" }, { type = "diameter", a = "c", value = "=D" }]
+
+[[parts.wheel.features]]
+type = "extrude"
+name = "body"
+sketch = "base"
+distance = "=H"
+
+[[parts.wheel.features]]
+type = "fillet"
+radius = 1
+edges = "top"
+
+[[parts.wheel.features]]
+type = "sketch"
+name = "slot"
+offset = "=H"
+entities = [{ id = "r", type = "rect", p = [[-1.5, -25], [1.5, -14]] }]
+
+[[parts.wheel.features]]
+type = "cut"
+name = "notch"
+sketch = "slot"
+distance = 2
+
+[[parts.wheel.features]]
+type = "pattern"
+of = "notch"
+n = 3
+```
+
+The app saves the same list as one `features = [...]` line of inline tables; both forms load the same.
+
+**Sketch entities** (`id` unique, `construction = true` keeps it out of the profile): `point {p}`, `line {p: [[x0, y0], [x1, y1]]}`, `circle {c, r}`, `arc {c, r, a: [deg0, deg1]}` counterclockwise, `rect {p: [corner, corner]}` axis aligned, `polygon {c, r, n, rot}` regular with circumradius `r`. Lines and arcs that meet end to end form closed outlines; nested outlines become holes.
+
+**References**: an entity id, `<line>.p0|p1`, `<circle|arc|polygon>.c`, `<arc>.start|end`, `<rect>.p0..p3` corners and `.e0..e3` edges, `<polygon>.vK|eK`, plus `origin`, `x_axis`, `y_axis`.
+
+**Constraints** `{type, a, b?, value?}`: `coincident` (two points, or a point and a curve), `horizontal`/`vertical` (a line or two points), `parallel`, `perpendicular`, `angle` (two lines, degrees from a to b), `tangent` (line and circle, or two circles), `equal` (two lines or two circles), `distance` (a line's length, two points, a point and a line, two parallel lines; `axis = "x"|"y"` for a signed horizontal or vertical distance), `radius`, `diameter`, `fix` (a point, optionally `at = [x, y]`, or a whole entity), `concentric`, `point_on`, `symmetric` (points `a`, `b` about line `about`). `solve` comes back as `{dof, status: ok|under|over|inconsistent, message, residual, redundant: [constraint index], equations, unknowns}`.
+
+**Features**
+
+| type | fields |
+|---|---|
+| `sketch` | `name`, `plane` (`XY`, `XZ` with u = X and v = Z, `YZ`), `offset` along the plane normal, `entities`, `constraints` |
+| `extrude` | `sketch`, `distance`, `symmetric`, `reverse`, `through`, `taper` (draft degrees, scales the profile about its center), `op` (`join`, `cut`, `intersect`) |
+| `revolve` | `sketch` (u = radius, v = height), `angle` (360), `start`, `op`. Revolves about Z |
+| `cut` | `sketch`, `mode` (`extrude` or `revolve`), `distance`, `through`, `symmetric`, `reverse`, `angle`. An extrude cut picks the direction that removes material unless `reverse` is set |
+| `hole` | `at` `[[x, y], ...]` or `sketch` (its circle centers or points), `d`, `depth` (through when left out), `from` (`top` or `bottom`) |
+| `fillet`, `chamfer` | `radius` or `distance`, `edges`: `top`, `bottom`, `top_bottom` (exact rolling-ball rounds where the walls near the edge are vertical), `all`, `outer` (convex edges, morphological opening), `concave` (inside corners), `{z = [z0, z1]}` or `{r = [r0, r1]}` (convex edges inside that band) |
+| `shell` | `thickness`, `open` (`top`, `bottom`, `none`) |
+| `pattern` | `of` (an earlier extrude, revolve, cut, hole, boolean or pattern; `body` for the whole part; default the last one), `n` copies in total, `angle` (360 spreads evenly, otherwise first to last) |
+| `mirror` | `of` as above, `plane` (`YZ`, `XZ`, `XY`) |
+| `boolean` | `op` (`cut`, `union`, `intersect`), `part` (another part of this bey, in its own coordinates before stacking) or `file` (STL, STEP, 3MF, OBJ inside the bey folder; `units` optional), then `scale`, `rotate` [deg], `shift` [mm] |
+
+Every feature takes `name` and `suppress = true`.
+
+| Tool | API | HTTP | CLI | Returns |
+|---|---|---|---|---|
+| `cad_solve` | `cad_solve(sketch, variables=None)` | `POST /api/cad/solve` `{sketch, variables}` | `api cad_solve` | the sketch with solved coordinates and `solve` |
+| `cad_build` | `cad_build(bid, part, features=None, rollback=None, faces=60000)` | `POST /api/beys/<id>/cad` `{part, features?, rollback?, faces?}` | `api cad_build` | `{part, features: [{index, name, type, ok, volume, ms, sketch?} or {ok: false, error} or {suppressed}], error, volume, watertight, bounds, mesh: {vertices, faces}}` in assembly position. Building stops at the failing feature and returns the solid up to it. MCP leaves out `mesh` |
+| `export_step` | `export_step(bid, part=None, out=None)`, `step_data(bid, part)` for bytes | `GET /api/beys/<id>/model.step?part=` (attachment) | `step BEY [-o FILE] [--part P]` | `{path, bytes, parts, open_meshes}`. Default path `<bey>/print/<id>.step` |
+| `interference` | `interference(bid, tolerance=0.15)` | `GET /api/beys/<id>/interference?tolerance=` | `interference BEY [--tolerance MM]` | `{bey, tolerance, ok, flagged, pairs: [{a, b, status, overlap_volume, clearance, location, bounds?}]}` |
+
+STEP files are AP214 with one product and one named `FACETED_BREP` per part under an assembly, millimetres, planar faces built from coplanar triangles. `interference` checks every pair whose boxes come within `4 * tolerance + 1` mm: `overlap` when the boolean intersection exceeds 1e-4 mm³ (`location` is its centroid), else the minimum gap from manifold3d with `location` at the closest sampled point pair, rated `contact` (under 0.001 mm, parts seated face to face), `tight` (under the tolerance) or `ok`. Open meshes skip the boolean and use sampled distances.
+
+GUI modules: `gui/features.js` exports `renderFeatureTree(el, ctx)` and `gui/sketch2.js` exports `openConstraintSketch(el, {sketch, onApply, onCancel, title, variables})` plus `solve(sketch, variables)`, the same solver in JavaScript. Styles live in `gui/cad.css`.
+
+## Competitive play
+
+All logic lives in `compete.py`; `api.py` exposes it. Bey refs everywhere are a workspace bey id, a catalog id or name (`catalog:<id>` forces the catalog), or a combo `{"wheel", "ring", "track", "tip"}` of stock part names.
+
+| Tool | API | HTTP | CLI |
+|---|---|---|---|
+| `list_rulesets` `{id?}` | `rulesets()`, `ruleset(id)` | `GET /api/rulesets`, `GET /api/rulesets/<id>` | `rulesets [ID]` |
+| `save_ruleset` `{spec}` | `save_ruleset(spec)`, `delete_ruleset(id)` | `POST /api/rulesets`, `POST /api/rulesets/validate`, `DELETE /api/rulesets/<id>` | |
+| `check_legality` `{deck, ruleset?}` | `legality(deck, ruleset)` | `POST /api/legality` `{deck, ruleset}` | `legal BEY... --ruleset wbo` |
+| `run_meta` | `meta(p)`, job kind `meta` | `POST /api/jobs` `{kind: "meta", params}` | `meta --pool top30 -n 4 --budget 400` |
+| `build_deck` | `deck_build(p)`, job kind `deck` | `POST /api/jobs` `{kind: "deck", params}` | `deck --ruleset wbo [--meta FILE]` |
+| `simulate_match` | `match(p)`, job kind `match` | `POST /api/jobs` `{kind: "match", params}` | `match A1,A2,A3 B1,B2,B3` |
+
+**Rulesets.** Built-ins: `wbo` (Metal Fight Standard), `wbo-limited`, `wbo-4d`, `wbo-2pt-ko` (the WBBA 2 point knock out optional rule), `no-4d`, `takara-only`, `hasbro-only` and `open` (custom designs allowed, no bans, no duplicate rule). Custom rulesets are stored in `$BEYSIM_HOME/rulesets/<id>.json`. Fields: `id` (lowercase letters, digits, `-`, `_`), `label`, `points` (`over`, `spin`, `separation`, 0 to 5), `match` (`to` 1 to 15, `sets` to win 1 to 5), `battle` (`3on3`, `1on1`, `p3c1`, `counter`), `deck_size` (1 to 5; `1on1` needs 1), `duplicates` (`parts`: no part twice except Faces; `wheels_bottoms`: the WBO Alternative Deck Construction; `none`), `banned_parts` (`[{kind: wheel|ring|track|tip|face, name, reason?, source?, as_of?, verified?}]`), `banned_beys`, `banned_combos` (`[{parts: [2 or more part refs], reason?}]`), `allowed_series`, `allowed_systems` (`Metal System`, `Hybrid Wheel System`, `4D System`), `releases` (`takara`, `hasbro`), `allow_custom`, `class` (`team`, `metal`, `open` or limits, checked on custom designs), `stadium`, `launcher` (`{spin_match, allowed, note}`), `time` (battle limit in seconds), `notes`, `source`, `as_of`, `verified`. Unknown fields and bad values raise `ValueError` naming each problem. Ban names match the catalog through its aliases (Hell is Hades, Basalt is Twisted, Big Bang is Cosmic), and Hasbro retools stay separate parts.
+
+Sources: the WBO Metal Fight Rulebook (docs.google.com/document/d/18nVKBjw8dXsS_bZHwWW_4Q8wAF049DhqPt-DeHb_yr8) for formats, match types, points, deck rules and every ban list, read 2026-12-01; the Beyblade Wiki WBO ban list pages for ban dates. The Limited bans on the three Perseus (Destroyer) rings come only from the wiki and carry `verified: false`. Engine finishes map to WBO finishes: ring-out is an Over finish, spin-out and toppling are Spin finishes, and a battle that reaches the time limit counts as a Spin finish for the bey with more spin left. Draws are replayed.
+
+**`legality(deck, ruleset)`** returns `ok`, `ruleset` (`id`, `label`, `source`, `as_of`, `verified`), `beys` (each `ref`, `id`, `name`, `source` catalog|design|combo, `parts` {kind: name}, `ok`, `violations` [{rule: banned_part|banned_combo|banned_bey|custom|series|system|release|class, kind?, part?, reason, source?, verified?}]), `deck_violations` ([{rule: deck_size|duplicate, kind?, part?, beys?, reason}]) and `count`. Workspace beys made from the catalog or with swapped stock parts are recognized part by part; anything else is a custom part.
+
+**`meta(p)`** params: `ruleset`, `pool` (`"all"` default, `"top30"`, a list or comma string of refs, or `{top, tags, ids, designs}`; tags match type, series, system, release or source; top N ranks by the last saved ratings for the ruleset, then by mass), `designs` (add workspace beys), `n` (battles per pair, sides alternate, default 2), `budget` (most new battles, default 200; cached pairs first, then a round-robin schedule that covers every bey before repeating), `time` (default the ruleset's 30 s), `quality` (`fast`), `stadium` (default the ruleset's, `bb10` for WBO), `seed`. Games are cached in `$BEYSIM_HOME/meta/` keyed by both bey config hashes, stadium, time, quality, seed and the engine version (a hash of `engine.py` and the calibration). Returns `ids`, `names`, `matrix` (row win rate against column, draws half, `null` without games), `games`, `ratings` (best first: `id`, `name`, `elo`, `lo`, `hi` (95%), `se`, `games`, `win_rate`, `tier`, `rank`, `type`, `source`), `tiers` (`[{tier: S..D, beys: [{id, name, elo}]}]`, from 1D k-means on Elo), `counters` ({id: up to 3 `{id, name, win_rate, games}` that beat it}), `finishes` (per bey `wins`, `losses` by `over`, `spin`, `separation`, plus `draws`), `pairs` (`{a, b, games, draws, wins: {a: {over, spin, separation}, b}}`), `cache` (`hits`, `sims`, `pairs_sampled`, `pairs_total`), `excluded` (illegal refs with reasons), `settings` and `ruleset`. Ratings also save to `$BEYSIM_HOME/meta/ratings-<ruleset>.json`.
+
+**`deck_build(p)`** takes the meta params plus `meta` (a finished meta job id or result; otherwise it runs one), `include` (refs that must be in every deck, such as your designs; they must be in the pool), `field` (`{id: weight}`, default weights `10^(elo/400)`), `candidates` (top beys by expected score, default 10), `field_decks` (opponent decks, default 6), `objective` (`expected` or `maximin`) and `top` (default 10). Missing matchups fall back to the Elo prediction. Each pairing's match win probability comes from a dynamic program over (points A, points B, position) with the ruleset's point values per finish; 3on3 solves the secret deck-order game between all 6 orders as a zero-sum matrix game, P3C1 the secret pick, and Counter Battle a minimax over rematch or counter after every loss. Sets combine as a best-of series. Returns `rows` (`beys` [{id, name, score}], `expected`, `worst`, `points_per_game`, `strategy` [{choice, prob}] (the mixed order or pick against the field), `vs` [{deck, p}], `hardest`, `legal`), `field`, `bey_scores`, `decks_evaluated`, `objective` and `ruleset`. The DP lives in `seq_prob(sa, sb, to, O)`, `counter_model`, `solve_game(M)` and `sets_prob(p, sets)` for reuse.
+
+**`match(p)`** params: `a`, `b` (lists or comma strings of refs), `ruleset`, `battle`, `to`, `sets` (overrides), `time`, `quality`, `stadium`, `seed`, `meta` (job id: adds `odds` and drives P3C1 and Counter choices from the solved strategy), `max_battles` (default 30), `force` (play illegal decks). Returns `winner` (`a`, `b` or null), `sets`, `score`, `battles`, `log` ([{battle, set, a: {id, name}, b, winner, result: over|spin|separation|draw, engine_finish, points: {a, b}, score: {a, b}, time, hits, set_won?}]), `odds`, `a`, `b`, `legality` and `ruleset`.
+
+GUI module: `gui/compete.js` exports `renderCompete(el, ctx)` for the Compete workspace: ruleset picker, summary with sourced bans, custom ruleset editor, deck slots with live legality badges, meta run with tier board and heatmap, deck builder and match log. Styles live in `gui/compete.css`.
 
 ## CLI
 
@@ -179,6 +365,14 @@ The app's server exposes the same data. Send the `X-Token` header the page is se
 | `GET /api/beys/<id>/pack` | `.bey` package (attachment) |
 | `POST /api/unpack?name=` raw body | New bey from a `.bey` package |
 | `POST /api/jobs` `{kind: "robustness", params}` | Starts a robustness job; poll `GET /api/jobs/<id>` for `done`, `total` and `result` |
+| `GET /api/prefs`, `PUT /api/prefs` `{key: value}`, `GET /api/prefs/schema`, `POST /api/prefs/reset` `{section}` | Preferences |
+| `GET /api/recovery`, `POST /api/recovery/recover` `{items}`, `POST /api/recovery/discard` `{items}` | Crash recovery |
+| `GET /api/drafts`, `PUT /api/drafts/<key>` `{data}`, `DELETE /api/drafts/<key>` | GUI drafts for recovery |
+| `POST /api/jobs/<id>/rerun` | Rerun a finished or interrupted job with the same params |
+| `GET /api/logs?n=`, `POST /api/client-error` `{message, source, line, col, stack}` | Log lines, client error logging |
+| `POST /api/console/exec` `{code, session}` | `{result, stdout, stderr, output, error, exception, timed_out, truncated, events, seconds}`; 403 off loopback |
+| `POST /api/console/complete` `{text, session}`, `POST /api/console/reset` `{session}` | Completions, fresh namespace |
+| `GET /api/scripts`, `GET\|PUT\|DELETE /api/scripts/<name>`, `POST /api/scripts/<name>/run` `{session}` | Saved console scripts |
 
 ## bey.toml
 

@@ -131,6 +131,104 @@ TOOLS.update({
 })
 
 
+TOOLS.update({
+    'get_prefs': ('App preferences (sim defaults, units, theme, keymap and more) with the schema: type, default, range and description per key.',
+                  S(), lambda a: dict(prefs=api.prefs(), schema=api.prefs_schema())),
+    'set_prefs': ('Change preferences. patch: {"sim.quality": "fast", "sim.time": 90}. null resets a key. Values are validated against the schema.',
+                  S(patch=OBJ('preference keys and values', True)), lambda a: api.set_prefs(a['patch'])),
+    'get_logs': ('Recent app log lines: server errors with tracebacks, client errors, failed jobs and crash notices.', S(n=NUM('lines (default 100)')),
+                 lambda a: api.logs(int(a.get('n', 100)))),
+})
+
+
+WEAR_P = dict(battles=NUM('battles to wear through (default 20)'), checkpoints=NUM('worn states to re-test (default 4)'), opponent=dict(description='opponent bey: wear comes from battles against it and win rate is tracked'),
+              job=STR('finished battle job id: take the per-battle contact work from its results'), n=NUM('runs per checkpoint (default 1)'), time=NUM('seconds per run (default 60)'),
+              launch=OBJ('launch settings'), quality=STR('fast, normal or fine (default fast)'), stadium=dict(description='stadium'), seed=NUM('random seed'))
+TOOLS.update({
+    'run_wear': ('Tip wear over a tournament: Archard wear (V = k F s / H) from the sliding distance and normal force the tips see in sims. Re-tests stamina at each worn state. '
+                 'Returns plot-ready series per battle number (wear_mm3, height_loss_mm, flat_mm, contact_radius_mm, friction, stamina_s, final_rpm, win_rate), final geometry and the stamina effect.',
+                 S(bey=STR('bey id', True), wait=NUM('seconds to wait'), **WEAR_P), None),
+    'apply_wear': ('Create a worn copy of a bey (new id) with tips cut down to the wear after N battles. Runs the wear series first.',
+                   S(bey=STR('bey id', True), name=STR('name for the worn copy'), **WEAR_P),
+                   lambda a: (lambda r: dict(id=r['id'], name=r['cfg'].get('name'), wear=r['wear']))(api.apply_wear(a['bey'], {k: v for k, v in a.items() if k not in ('bey', 'name')}, a.get('name')))),
+})
+
+RULESET_DOC = 'ruleset id from list_rulesets (wbo, wbo-limited, wbo-4d, wbo-2pt-ko, no-4d, takara-only, hasbro-only, open, or a saved one) or a full ruleset object'
+DECK_DOC = 'bey refs: workspace bey id, catalog id or name, or a combo {"wheel", "ring", "track", "tip"} of stock part names'
+COMPETE_P = dict(ruleset=dict(description=RULESET_DOC), pool=dict(description='"all" (default: every legal catalog bey), "top30", a list of refs, or {"top": n, "tags": ["attack", "Metal Fury", "4D System", "hasbro"], "ids": [...], "designs": true}'),
+                 n=NUM('battles per pair, sides alternate (default 2)'), budget=NUM('most new battles to simulate (default 200); pairs beyond it are sampled'), time=NUM('battle time limit, seconds (default 30)'),
+                 quality=STR('fast, normal or fine (default fast)'), stadium=dict(description='stadium (default: the ruleset stadium, bb10 for WBO)'), designs=dict(type='boolean', description='add workspace designs to the pool'),
+                 seed=NUM('seed'), battle=STR('override battle type: 3on3, 1on1, p3c1, counter'), to=NUM('override points to win a set'), sets=NUM('override sets to win the match'), wait=NUM('seconds to wait'))
+
+
+def _compete_job(kind, a):
+    j = api.start_job(kind, {k: v for k, v in a.items() if k not in ('wait', 'detail')})
+    return compact(api.wait(j['id'], a.get('wait', 300)), a.get('detail'))
+
+
+TOOLS.update({
+    'list_rulesets': ('Competitive rulesets: WBO Metal Fight Standard, Limited and 4D (sourced ban lists with as_of dates), house formats, and saved custom rulesets. Pass id for the full ruleset.',
+                      S(id=STR('ruleset id for the full ruleset')), lambda a: api.ruleset(a['id']) if a.get('id') else api.rulesets()),
+    'save_ruleset': ('Save a custom ruleset. Fields: id, label, points {over, spin, separation}, match {to, sets}, battle (3on3, 1on1, p3c1, counter), deck_size, duplicates (parts, wheels_bottoms, none), '
+                     'banned_parts [{kind: wheel|ring|track|tip|face, name, reason?, source?, as_of?, verified?}], banned_beys, banned_combos [{parts: [...], reason}], allowed_series, allowed_systems, releases (takara, hasbro), '
+                     'allow_custom, class (team, metal, open or limits), stadium, launcher {spin_match, allowed, note}, time, notes, source, as_of, verified. Unknown fields and bad values are rejected.',
+                     S(spec=OBJ('ruleset object', True)), lambda a: api.save_ruleset(a['spec'])),
+    'check_legality': ('Check a deck against a ruleset: per bey and per part violations (banned parts, combos, series, system, release, custom parts) and deck violations (size, duplicate parts) with reasons and sources.',
+                       S(deck=ARR(DECK_DOC, req=True), ruleset=dict(description=RULESET_DOC)), lambda a: api.legality(a['deck'], a.get('ruleset'))),
+    'run_meta': ('Round-robin meta over a pool of legal beys. Results are cached on disk per bey config and engine version, so reruns only simulate new pairs. '
+                 'Returns win-rate matrix, finish breakdown, Bradley-Terry Elo with 95% intervals, S to D tier list and the best counters for each bey.', S(**COMPETE_P), None),
+    'build_deck': ('Best legal decks against the meta: match win probability by dynamic programming over game states under the ruleset match length, battle type and deck order rules, '
+                   'as the expected value against the field or the worst case (objective maximin). Uses meta (a finished run_meta job id) or runs one first.',
+                   S(meta=STR('finished run_meta job id'), include=ARR('refs that must be in the deck (must be in the meta pool)'), field=OBJ('opponent weights {bey id: weight}; default by rating'),
+                     objective=STR('expected or maximin'), candidates=NUM('top beys considered (default 10)'), field_decks=NUM('opponent decks (default 6)'), top=NUM('decks returned (default 10)'), **COMPETE_P),
+                   lambda a: _compete_job('deck', a)),
+    'simulate_match': ('Play a full rules-accurate match between two decks with the physics engine: battle order by battle type, points by finish, draws replayed, first to N, sets. Returns a battle-by-battle log.',
+                       S(a=ARR(DECK_DOC, req=True), b=ARR(DECK_DOC, req=True), ruleset=dict(description=RULESET_DOC), meta=STR('finished run_meta job id for odds and pick strategy'),
+                         time=NUM('battle time limit'), quality=STR('fast, normal or fine'), stadium=dict(description='stadium'), seed=NUM('seed'), max_battles=NUM('battle cap (default 30)'),
+                         force=dict(type='boolean', description='play even if a deck is illegal'), battle=STR('override battle type'), to=NUM('override points to win'), sets=NUM('override sets'), wait=NUM('seconds to wait')),
+                       lambda a: _compete_job('match', a)),
+})
+
+MEDIA_FIT_P = dict(beys=ARR('beys in the clip, as ids or launch objects ({"id", "rpm"}); rpm defaults to the measured launch rpm', BEY_ITEM, req=True),
+                   rpm_job=dict(description='finished run_media_rpm job id, or one per bey (null for none)'), track_job=STR('finished run_media_track job id'),
+                   rpm=dict(description='measured curves instead of jobs: [{"t": [s], "rpm": [...]}] per bey'), spin_time=ARR('measured spin time per bey, seconds'),
+                   fit=ARR('parameters: tip_scale, drag, grip, restitution (default tip_scale, plus grip with a video)', dict(type='string')), stadium=dict(description='stadium used'),
+                   max_time=NUM('seconds of the clip to compare (default 20)'), budget=NUM('most optimizer evaluations (default 16)'), n=NUM('sims per evaluation (default 1)'),
+                   quality=STR('fast, normal or fine (default fast)'), seed=NUM('seed'), wait=NUM('seconds to wait'))
+TOOLS.update({
+    'run_media_rpm': ('Spin rpm over time from a recording of a spinning bey (wav, m4a, mp3, aac, or the audio of a video): STFT harmonic tracking with a continuity path. '
+                      'Returns t, rpm, confidence, launch_rpm, launch_time, spin_time and decay {a, b, c} for d(omega)/dt = -(a + b omega + c omega^2).',
+                      S(path=STR('audio or video file', True), contacts=NUM('sound pulses per turn: tip contacts, blades or ring contact points (default 1)'),
+                        rpm_hint=NUM('rough launch rpm; detects contacts when contacts is left out'), rpm_min=NUM('lowest rpm (default 300)'), rpm_max=NUM('highest rpm (default 15000)'),
+                        harmonics=NUM('harmonics summed (default 6)'), wait=NUM('seconds to wait')), None),
+    'run_media_track': ('Track 1 or 2 beys in a top-down stadium video (mp4, mov, webm). Returns per-bey x, y (stadium mm, +y up), r, speed (m/s) at video fps, collisions, ring_out and still_from times.',
+                        S(path=STR('video file', True), circle=OBJ('stadium circle {cx, cy, r_px, r_mm} in video pixels; found automatically when left out'), r_mm=NUM('stadium radius in mm (default 200)'),
+                          seeds=ARR('start positions [[x_px, y_px], ...] in video pixels, one per bey'), n_beys=NUM('beys to track (default 2)'),
+                          background=STR('median (default) or start: use the first frames as the empty stadium when a bey sits still for most of the clip'),
+                          bey_mm=NUM('bey radius in mm (default 22)'), max_side=NUM('analysis width in pixels (default 480)'), wait=NUM('seconds to wait')), None),
+    'run_media_fit': ('Fit physics to a real clip: simulates the same matchup and launch and tunes tip friction scale, air drag, stadium grip and contact damping (restitution) '
+                      'to match the measured rpm decay, spin time, radius-over-time distribution and collision count. Returns fitted values, before and after loss and series, and apply.',
+                      S(**MEDIA_FIT_P), None),
+    'apply_media_fit': ('Apply a run_media_fit result: tip scales go into the saved calibration, grip and damping into a saved stadium, drag into each bey.',
+                        S(apply=OBJ('the apply object of a run_media_fit result', True), stadium=dict(description='stadium the clip used'), name=STR('saved stadium name (default calibrated)')),
+                        lambda a: api.media_apply(a['apply'], a.get('stadium'), a.get('name', 'calibrated'))),
+})
+
+TOOLS.update({
+    'cad_solve': ('Solve a 2D constraint sketch. sketch: {entities: [{id, type: point|line|circle|arc|rect|polygon, p|c|r|a|n|rot, construction?}], constraints: [{type, a, b?, value?, axis?, about?, at?}]}. '
+                  'Constraint types: coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, distance, radius, diameter, angle, fix, concentric, point_on, symmetric. '
+                  'Refs: entity id, "<line>.p0|p1", "<circle|arc|polygon>.c", "<arc>.start|end", "<rect>.p0..p3|e0..e3", "<polygon>.vK|eK", origin, x_axis, y_axis. Returns the solved sketch with solve {dof, status, redundant, residual}.',
+                  S(sketch=OBJ('sketch', True), variables=OBJ('variables for =expressions')), lambda a: api.cad_solve(a['sketch'], a.get('variables'))),
+    'cad_build': ('Rebuild one part from its feature history (or the features given) and report each feature: ok, volume, sketch DOF, or the error on the failing feature. '
+                  'Features: sketch, extrude, revolve, cut, hole, fillet, chamfer, shell, pattern, mirror, boolean. rollback builds only the first N.',
+                  S(bey=STR('bey id', True), part=STR('part name', True), features=ARR('feature list, as in bey.toml parts.<name>.features'), rollback=NUM('build only the first N features'), faces=NUM('mesh face budget (default 60000)')),
+                  lambda a: {k: v for k, v in api.cad_build(a['bey'], a['part'], a.get('features'), a.get('rollback'), int(a.get('faces', 60000))).items() if k != 'mesh'}),
+    'export_step': ('Write a STEP file (AP214) of the whole bey (one named solid per part) or one part. Returns {path, parts, open_meshes}.',
+                    S(bey=STR('bey id', True), part=STR('one part only'), out=STR('output file')), lambda a: api.export_step(a['bey'], a.get('part'), a.get('out'))),
+    'interference': ('Fit check: pairwise overlap volume and minimum clearance between parts, flagging overlaps and gaps tighter than the print tolerance, with locations.',
+                     S(bey=STR('bey id', True), tolerance=NUM('print tolerance in mm (default 0.15)')), lambda a: api.interference(a['bey'], a.get('tolerance', .15))),
+})
+
 def compact(j, detail=False):
     if j['state'] != 'done' or detail:
         return j
@@ -141,6 +239,39 @@ def compact(j, detail=False):
     for row in r.get('rows', []):
         row.pop('series', None); row.pop('cfg', None)
     return dict(j, result=r)
+
+
+MFG_PROC = 'binder_jet, bound_fdm (BASF Ultrafuse 316L), metal_x (Markforged), mim, lpbf (SLM/DMLS), sla, fdm, sls; default: each part\'s own process'
+
+
+def _fea_tool(a):
+    j = api.start_job('fea', {k: v for k, v in a.items() if k not in ('wait', 'detail')})
+    r = api.wait(j['id'], a.get('wait', 300))
+    if r.get('result') and not a.get('detail'):
+        r = dict(r, result=dict(r['result'], parts=[{k: v for k, v in p.items() if k != 'surface'} for p in r['result']['parts']]))
+    return r
+
+
+TOOLS.update({
+    'fea_analysis': ('Linear-elastic FEA (quadratic tetrahedra) per part or whole bey: clamped at the shaft bore and mating faces, the hardest battle hit at its contact point and normal, '
+                     'plus centrifugal load at rpm. Returns max von Mises stress, safety factor vs yield, displacement, hot spots and fatigue life in battles (Goodman + Basquin S-N + Miner, sourced constants). '
+                     'detail=true adds per-vertex stress, displacement and safety arrays on a surface mesh.',
+                     S(bey=STR('bey id', True), part=STR('one part (default all)'), rpm=NUM('spin rpm (default 6500)'), force=NUM('hit force N (default: hardest hit in job, else 60)'),
+                       job=STR('finished battle job id for hit force, location and hit count'), quality=STR('fast, normal (default) or fine'),
+                       hits_per_battle=NUM('hits per battle without a job (default 20)'), wait=NUM('seconds to wait'), detail=dict(type='boolean', description='include surface arrays')), _fea_tool),
+    'orient_part': ('Best print orientations per part: sphere and flat-face candidates scored on overhang area, support volume, build height, plate contact and supports on critical surfaces (tip contact, attack faces). '
+                    'Each candidate has down vector, 3x3 rotation and scores.',
+                    S(bey=STR('bey id', True), part=STR('one part (default all)'), process=STR(MFG_PROC), top=NUM('candidates per part (default 5)')),
+                    lambda a: api.orient(a['bey'], a.get('part'), a.get('process'), 160, int(a.get('top', 5)))),
+    'manufacture_plan': ('Manufacturing plan per part: process, sinter shrink compensation (anisotropic X/Y vs Z with sources), best orientation, support volume, machining stock and a machining operation list with tolerances.',
+                         S(bey=STR('bey id', True), process=STR(MFG_PROC), stock=NUM('machining stock in mm (default per process)'), part=STR('one part (default all)')),
+                         lambda a: api.manufacture_plan(a['bey'], a.get('process'), a.get('stock'), a.get('part'))),
+    'manufacture_pack': ('Write a manufacturing zip: per part a shrink-compensated, oriented print STL, supports STL, build 3MF, finished STL and a JSON + markdown traveler with FEA safety factors. Returns {file}.',
+                         S(bey=STR('bey id', True), process=STR(MFG_PROC), stock=NUM('machining stock mm'), fea=dict(type='boolean', description='run FEA for the traveler (default true)'),
+                           job=STR('battle job id for FEA loads'), out=STR('zip path (default $BEYSIM_HOME/manufacture/<bey>-<process>.zip)')),
+                         lambda a: api.manufacture_pack(a['bey'], a.get('process'), a.get('stock'), a.get('fea', True), 'fast', a.get('job'),
+                                                        a.get('out') or str(api.HOME / 'manufacture' / f"{a['bey']}-{a.get('process') or 'auto'}.zip"))),
+})
 
 
 def call(name, a):

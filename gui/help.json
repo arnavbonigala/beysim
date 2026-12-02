@@ -1,0 +1,686 @@
+{
+ "version": 1,
+ "topics": [
+  {
+   "id": "start",
+   "title": "Getting started",
+   "parent": null,
+   "body": "beysim is a complete workshop for Beyblades. You design a bey part by part, battle it in a MuJoCo physics simulation, tune it with analysis tools, and export files ready for metal 3D printing. Everything runs on this computer, and your designs live in your workspace folder.\n\n### Your first ten minutes\n\n1. Open a sample bey from the [Outliner](#design-outliner), or start from one of the 277 stock Metal Saga beys with **File › New Bey**.\n2. Pick a part in the outliner or the 3D view and change its numbers in [Properties](#design-properties). Every change saves on its own.\n3. Switch to the **Simulate** workspace, choose an opponent in [Battle Setup](#sim-battle) and press {{Mod+Enter}} to run battles.\n4. Scrub the replay on the [Timeline](#sim-timeline) and read the [Graphs](#sim-graphs) to see why a bey won.\n5. Open **Make** to check the rules, printability and durability, then download print files.\n\n### Find anything\n\nPress {{F3}} or {{Mod+Shift+P}} to search every command, bey, part and material. Press {{?}} for the full list of keyboard shortcuts. Right-click parts and the 3D view for quick actions.",
+   "show": [
+    {
+     "label": "Open the welcome screen",
+     "run": "welcome"
+    },
+    {
+     "label": "Search commands",
+     "run": "palette"
+    }
+   ]
+  },
+  {
+   "id": "workspaces",
+   "title": "Workspaces and panels",
+   "parent": "start",
+   "body": "The tabs along the top switch workspaces. Each workspace is a layout of panels tuned for one job.\n\n- **Design** ({{Mod+1}}): outliner, library, 3D view, properties and console.\n- **Simulate** ({{Mod+2}}): battle setup, stadium designer, 3D replay, timeline, graphs and results.\n- **Analyze** ({{Mod+3}}): the analysis lab with its chart and compare view.\n- **Make** ({{Mod+4}}): checks, printability, durability, balance and export.\n- **Library** ({{Mod+5}}): Printables search, the part library and agent setup.\n\nDrag any panel tab to dock it somewhere else, split a panel, or stack panels as tabs. Every workspace remembers its own layout. **Window › Reset Workspace Layout** brings back the original. Hold the pointer over a panel and press {{Ctrl+Space}} to maximize it, and press it again to restore. **Window › Panels** opens or closes any panel in the current workspace.\n\nOn a narrow window the panels stack in one column with the most useful panel first.",
+   "show": [
+    {
+     "label": "Design workspace",
+     "run": "tab-design"
+    },
+    {
+     "label": "Simulate workspace",
+     "run": "tab-battle"
+    },
+    {
+     "label": "Reset layout",
+     "run": "reset-layout"
+    }
+   ]
+  },
+  {
+   "id": "design",
+   "title": "Design",
+   "parent": null,
+   "body": "The Design workspace is where a bey takes shape. A bey is a stack of parts. Each part is either a library template driven by numbers or a mesh file you imported, plus a material, a print process and an optional mechanism.\n\n- [Outliner](#design-outliner): every bey and its parts\n- [Properties](#design-properties): the numbers behind the selected part or bey\n- [Library parts](#design-parts): templates, materials and processes\n- [Variables and expressions](#design-variables): one number drives many\n- [Profile sketcher](#design-profile): draw a cross-section\n- [CAD import](#design-import): STL, STEP, 3MF, OBJ, GLB, ZIP and links\n- [Stock catalog](#design-catalog): 277 Metal Saga beys and their parts\n- [Measure, section, explode, dimensions](#design-view-tools)\n- [Mass properties](#design-mass)\n- [Collision view](#design-collision)\n- [Mechanisms](#design-mechanisms): free, sliding, toggling and locking parts",
+   "show": [
+    {
+     "label": "Go to Design",
+     "run": "tab-design"
+    }
+   ]
+  },
+  {
+   "id": "design-outliner",
+   "title": "Outliner",
+   "parent": "design",
+   "body": "The outliner lists every bey in your workspace. Click a bey to open it and expand it to see its parts in stack order, bottom to top. Each part row shows its material color and mass.\n\n- Click a part to select it. The 3D view highlights it and Properties shows its settings.\n- The eye button hides or shows a part in the 3D view. {{H}} hides the selected part and {{Shift+H}} shows all.\n- Right-click a part to rename, duplicate, reshape it as a profile, change its material, isolate it or remove it.\n- Right-click a bey to open, duplicate, download print files or delete it.\n- **Edit › Add Part** ({{Mod+Alt+N}}) adds a library part to the open bey.\n\nToggle the outliner with {{Mod+B}}.",
+   "show": [
+    {
+     "label": "Show the outliner",
+     "run": "panel-outliner"
+    },
+    {
+     "label": "Add a part",
+     "run": "add-part"
+    }
+   ],
+   "keywords": "tree parts list"
+  },
+  {
+   "id": "design-properties",
+   "title": "Properties",
+   "parent": "design",
+   "body": "Properties edits the open bey. Its tabs:\n\n- **Part**: template parameters, material, process, mass override, offset and rotation, attachment and mechanism for the selected part. Numbers accept plain values or [expressions](#design-variables) that start with `=`.\n- **Bey**: name, spin direction, class rules, stack order, launch defaults, modes and timed moves.\n- **Variables**: named numbers that drive the whole design.\n- **History**: saved versions, snapshots, restore and diff. See [History and versions](#history).\n- **Mass properties**: the full table. See [Mass properties](#design-mass).\n\nEvery edit saves automatically after a short pause. If a value is invalid the bey is left unchanged and a red box explains why. {{Mod+Z}} undoes and {{Mod+Shift+Z}} redoes, up to 200 steps.\n\nToggle Properties with {{Mod+Alt+B}}.",
+   "show": [
+    {
+     "label": "Show Properties",
+     "run": "panel-props"
+    },
+    {
+     "label": "Variables",
+     "run": "variables"
+    }
+   ],
+   "keywords": "inspector parameters"
+  },
+  {
+   "id": "design-parts",
+   "title": "Library parts, materials and processes",
+   "parent": "design",
+   "body": "The Library panel lists every part template with its parameters, every material with its density, and every print process with its minimum wall.\n\n**Templates** include tips with six contact shapes or a drawn profile, tracks with wings, wheels (smooth, smash, upper and bumps), blades and spikes at any angle, rings, faces, discs, cores, counterweights and any revolved profile. Click a template to add it to the open bey.\n\n**Materials** set density for mass and yield strength for [durability](#make-durability). Pick a part, then click a material to assign it, or use the part's right-click menu.\n\n**Processes** decide the printability rules for a part: laser powder bed, binder jetting, resin, SLS, FDM, CNC machining, plus stock die-cast and injection molded parts and bought parts.",
+   "show": [
+    {
+     "label": "Show the Library panel",
+     "run": "panel-library"
+    }
+   ]
+  },
+  {
+   "id": "design-variables",
+   "title": "Variables and expressions",
+   "parent": "design",
+   "body": "Variables let one number drive many. Set `R = 19` once on the Variables tab, then type `=R + 1` into a wheel's outer radius and `=R / 4` into its height. Change R and every dependent number follows.\n\nExpressions take arithmetic, `sqrt`, `sin`, `cos`, `tan` (degrees), `min`, `max`, `abs`, `round` and `pi`. They work in any numeric part field and in the bey file itself.\n\nVariables are also the best knobs for the [optimizer](#analyze-optimizer): `variables.R=17:22` searches every radius in that range.",
+   "show": [
+    {
+     "label": "Open Variables",
+     "run": "variables"
+    }
+   ],
+   "keywords": "parametric formula"
+  },
+  {
+   "id": "design-profile",
+   "title": "Profile sketcher",
+   "parent": "design",
+   "body": "Any part can become a revolve of a cross-section you draw. Choose **Edit › Edit Profile** or right-click a part and pick **Reshape as a Profile**.\n\nFor a mesh part, beysim traces the outline through the spin axis first, so you start from the real shape. Drag points to reshape. Click a line to add a point, select a point and press {{Delete}} to remove it, use the arrow keys to nudge by the snap size and {{Shift+Arrows}} to nudge 1 mm. {{Mod+Z}} undoes inside the sketch.\n\nApply turns the part into that revolve and keeps its place in the stack. Tip profiles drive the contact shape the physics uses.",
+   "show": [
+    {
+     "label": "Edit the selected part's profile",
+     "run": "edit-profile"
+    }
+   ],
+   "keywords": "sketch revolve cross-section"
+  },
+  {
+   "id": "design-import",
+   "title": "CAD import",
+   "parent": "design",
+   "body": "Bring parts in from Fusion 360, Onshape, SolidWorks, FreeCAD or any CAD tool as STL, 3MF, STEP, OBJ, GLB or a ZIP of them. Drag files onto the window or use **File › Open or Import** ({{Mod+O}}).\n\n- Export each part in assembly position with the spin axis on Z. Set the file up axis to Y for SolidWorks' default orientation.\n- A whole assembly splits into parts automatically. Parts laid out flat for printing are centered and stacked in file order; check the stack afterwards.\n- Units are detected from the size of the model.\n- Importing into an open bey adds the files as new parts.\n\n**File › Import from Link** ({{Mod+Shift+O}}) takes a Printables model link or a direct file link. Files from Thingiverse, Cults3D or MakerWorld import by dragging in the download. A `.bey` share file opens as a new bey, see [Sharing](#make-share).",
+   "show": [
+    {
+     "label": "Import files",
+     "run": "import-files"
+    },
+    {
+     "label": "Import from a link",
+     "run": "import-link"
+    }
+   ],
+   "keywords": "step stl 3mf obj fusion onshape solidworks"
+  },
+  {
+   "id": "design-catalog",
+   "title": "Stock catalog",
+   "parent": "design",
+   "body": "The catalog holds 277 stock Metal Saga beys from Metal Fusion, Metal Masters, Metal Fury, 4D and Hasbro releases. Every part uses its published weight, and shapes are built from each part's type and dimensions.\n\n- **File › New Bey** and choose a stock bey as the starting point.\n- Swap any stock tip, track, fusion or 4D wheel, or energy ring into any bey. Gimmicks and modes come along with the part.\n- Search by name, part or series.\n\nFrom the command line: `beysim catalog \"storm pegasus\"` and `beysim swap my-bey track C145`.",
+   "show": [
+    {
+     "label": "New bey",
+     "run": "new"
+    }
+   ],
+   "keywords": "metal saga stock beys parts swap"
+  },
+  {
+   "id": "design-view-tools",
+   "title": "Measure, section, explode and dimensions",
+   "parent": "design",
+   "body": "The 3D view has tools along its left edge and toggles in its top bar.\n\n- **Measure** ({{M}}): click two points to read the distance between them.\n- **Section** ({{X}} cycles X, Y, Z and off): cut the model with a plane to see inside, including sealed voids.\n- **Explode** ({{E}}): spread the parts along the spin axis.\n- **Dimensions** ({{D}}): overall diameter and height callouts.\n- **Move** ({{G}}): drag the selected part. Moves are stored as a shift, so the part keeps its place in the automatic stack.\n- **Views**: {{I}} iso, {{T}} top, {{F}} front, {{S}} side, {{P}} orthographic, {{Z}} fit, and {{W}} cycles shaded, wireframe and X-ray.\n- **Mass axes** ({{C}}) and **collision shapes** ({{K}}) overlays.\n\nThe mouse navigation style follows **Preferences › Navigation**, with presets for beysim, Blender, Fusion 360 and SolidWorks.",
+   "show": [
+    {
+     "label": "Measure",
+     "run": "measure"
+    },
+    {
+     "label": "Section on X",
+     "run": "section-x"
+    },
+    {
+     "label": "Dimensions",
+     "run": "overlay-dims"
+    }
+   ],
+   "keywords": "3d view viewport camera orbit"
+  },
+  {
+   "id": "design-mass",
+   "title": "Mass properties",
+   "parent": "design",
+   "body": "The Mass properties tab gives the full table per part and for the whole bey: mass, volume, density, center of mass, inertia tensor, principal moments and axes, and radii of gyration. It also shows the wobble-out rpm, the speed below which the bey can no longer hold itself upright.\n\nMass and inertia come from the exact geometry and the published or measured weights. Set a mass override on a part when you know its real weight; beysim fits the density to match.\n\nAgents get the same numbers from `bey_properties` over MCP or `beysim api properties`.",
+   "show": [
+    {
+     "label": "Mass axes overlay",
+     "run": "overlay-com"
+    }
+   ],
+   "keywords": "inertia center of mass moments"
+  },
+  {
+   "id": "design-collision",
+   "title": "Collision view",
+   "parent": "design",
+   "body": "The collision view shows exactly what the physics engine touches. Each part collides as a set of convex pieces cut by angle, height and radius, which stays within 15 percent of the true volume for every library part. The tip shows its contact sphere.\n\nTurn it on with {{K}} or **View › Collision Shapes**. If an imported part collides oddly, look here first.",
+   "show": [
+    {
+     "label": "Collision shapes",
+     "run": "overlay-collision"
+    }
+   ],
+   "keywords": "hull convex physics"
+  },
+  {
+   "id": "design-mechanisms",
+   "title": "Mechanisms and modes",
+   "parent": "design",
+   "body": "Any part can move. On the Part tab choose a mechanism:\n\n- **Free**: spins or slides on its own joint, like a bearing tip, free wings or a floating disk.\n- **Toggle**: moves on command over one of the Core's 16 channels, like a tip that changes height or blades that extend.\n- **Lock**: holds until released.\n- **Impulse**: a jump.\n\nTriggers fire automatically: once spin drops below a speed (Final Drive), while spin stays above a speed (centrifugal claws), once tilt passes an angle, or on every hard hit. Modes are set before launch, like flipping a 4D frame. Timed moves on the Bey tab play a channel at set seconds during a battle.",
+   "keywords": "joint hinge slide trigger channel"
+  },
+  {
+   "id": "simulate",
+   "title": "Simulate",
+   "parent": null,
+   "body": "The Simulate workspace battles 2 to 6 beys in a stadium and replays every battle in 3D.\n\n- [Battle setup](#sim-battle)\n- [Launchers and launch control](#sim-launchers)\n- [Stadium designer](#sim-stadium)\n- [Timeline and replay](#sim-timeline)\n- [Graphs](#sim-graphs)\n- [Results and hits](#sim-hits)",
+   "show": [
+    {
+     "label": "Go to Simulate",
+     "run": "tab-battle"
+    }
+   ]
+  },
+  {
+   "id": "sim-battle",
+   "title": "Battle setup",
+   "parent": "simulate",
+   "body": "Battle Setup picks the beys, the stadium and the run settings.\n\n- **Beys**: 2 to 6 slots. Each slot sets launch rpm, style (attack, stamina, defense or random), tilt, a launcher or person profile, a mode and timed moves.\n- **Stadium**: any built-in or saved stadium, with quick overrides.\n- **Runs**: how many battles to run. Each run uses its own seed, so runs differ the way real launches do.\n- **Time limit** and **judge**: battles that reach the limit are placed by spin left relative to each bey's own wobble-out speed, or called a draw.\n- **Quality**: fast, normal or fine physics step. Defaults come from **Preferences › Simulation**.\n\nPress **Run** or {{Mod+Enter}}. Battles run in parallel on every core but one, and the first few keep full replays.",
+   "show": [
+    {
+     "label": "Show Battle Setup",
+     "run": "panel-battle"
+    },
+    {
+     "label": "Run a battle",
+     "run": "run-battle"
+    }
+   ],
+   "keywords": "match opponent run"
+  },
+  {
+   "id": "sim-launchers",
+   "title": "Launchers and launch control",
+   "parent": "simulate",
+   "body": "beysim models the Metal Saga launchers: Light Launcher, Light Launcher 2, the Hasbro ripcord, the String Launcher and Beylauncher LR, plus the Launcher Grip and Angle Compass.\n\n- Launch rpm comes from the pull: hand speed through the gearing, pull energy and the launcher's ceiling. A heavy wheel with high spin inertia launches slower from the same pull.\n- A person profile is a launcher, a pull (weak, normal, strong or a force in newtons), a technique (flat, bank, sliding or angled), a consistency from 0 to 1 and a grip. Each run draws its rpm, tilt, sideways speed, aim and starting spot from that person.\n- Numbers you set yourself, such as rpm, override the sampled ones.\n\nSee [Robustness](#analyze-robustness) for win rates across many sampled launches.",
+   "keywords": "ripcord string launcher pull technique"
+  },
+  {
+   "id": "sim-stadium",
+   "title": "Stadium designer",
+   "parent": "simulate",
+   "body": "Every stadium is a spec, and the physics floor is built from it exactly. Start from a preset and change any field: shape (bowl, cone, flat or a drawn profile), radius, depth and wall, exit pockets, tornado ridges, a center dimple, floor bumps, a tilted table, grip and grip zones.\n\nThe preview shows the cross-section and a top-down height map. Save a stadium under a name and use that name anywhere a stadium goes: battles, the lab, the CLI and MCP. Presets include the BB-10 Attack Type, BB-46 Standard Type, Rip Grind and Lightning Force stadiums, with the measurements they come from.\n\nSaved stadiums live as JSON in `stadiums/` in your workspace.",
+   "show": [
+    {
+     "label": "Open the Stadium Designer",
+     "run": "panel-stadium"
+    }
+   ],
+   "keywords": "arena bowl ridge dimple pocket"
+  },
+  {
+   "id": "sim-timeline",
+   "title": "Timeline and replay",
+   "parent": "simulate",
+   "body": "Pick a battle in Results to load its replay. The timeline shows the whole battle with hits and finishes marked.\n\n- {{Space}} play or pause, {{J}} {{K}} {{L}} shuttle backward, pause and forward (press again for faster).\n- {{Left}} and {{Right}} step one frame, {{Shift+Left}} and {{Shift+Right}} jump one second, {{Home}} and {{End}} go to the start and end.\n- {{I}} and {{O}} set a loop, {{X}} clears it.\n- {{=}} and {{-}} zoom the timeline, {{Z}} shows the whole battle.\n- Playback speed, follow camera, trails, force vectors and hit markers live in the replay bar.\n\n**File › Export** saves the battle as CSV, JSON or a video.",
+   "show": [
+    {
+     "label": "Show the Timeline",
+     "run": "panel-timeline"
+    }
+   ],
+   "keywords": "scrub playback video"
+  },
+  {
+   "id": "sim-graphs",
+   "title": "Graphs",
+   "parent": "simulate",
+   "body": "Graphs plot the recorded channels of the loaded battle against time, one line per bey. Every 0.05 s beysim records rpm, tilt, position, horizontal speed, distance from the center and kinetic energy. Pick which channels to show, and the playhead follows the replay.",
+   "show": [
+    {
+     "label": "Show Graphs",
+     "run": "panel-graphs"
+    }
+   ],
+   "keywords": "chart rpm tilt energy"
+  },
+  {
+   "id": "sim-hits",
+   "title": "Results and hits",
+   "parent": "simulate",
+   "body": "Results summarizes a set of battles: wins, win rate, points, how each bey won or went out, draws, average battle time, hits per battle and the hardest and typical impact in newtons.\n\nBelow the summary, every battle is listed with its winner, finish, time and hit count. Pick one to watch it. The hits table lists each impact with its peak force, when it peaked and where it landed. The hardest hit feeds the [durability check](#make-durability).",
+   "show": [
+    {
+     "label": "Show Results",
+     "run": "panel-hits"
+    }
+   ],
+   "keywords": "results impacts forces"
+  },
+  {
+   "id": "analyze",
+   "title": "Analyze",
+   "parent": null,
+   "body": "The Analyze workspace runs many simulations to answer one question. Each tool runs as a background job with a progress bar, and the chart panel plots the result.\n\n- [Optimizer](#analyze-optimizer)\n- [Robustness](#analyze-robustness)\n- [Stamina test](#analyze-stamina)\n- [Tournament](#analyze-tournament)\n- [Sweep a setting](#analyze-sweep)\n- [Combo finder](#analyze-combos)\n- [Calibrate](#analyze-calibrate)\n- [Compare](#analyze-compare)",
+   "show": [
+    {
+     "label": "Go to Analyze",
+     "run": "tab-lab"
+    }
+   ]
+  },
+  {
+   "id": "analyze-optimizer",
+   "title": "Optimizer",
+   "parent": "analyze",
+   "body": "Pick the numbers to tune and a goal, and beysim searches the designs for you.\n\n- **Knobs**: any number in the bey file with a range, such as `variables.R=17:22` or `parts.tip.mass`. Add a step or mark a knob as whole numbers.\n- **Goals**: longest spin (stamina), highest win rate against opponents, or a weighted mix.\n- **Limits**: every candidate must pass the class rules plus any mass, diameter, height or wobble limits you add. Candidates that break a limit are rejected before any simulation runs.\n- **Search**: a Latin hypercube batch covers the range, then each round samples around the best design and narrows in. Every candidate runs with the same seeds.\n- **Results**: ranked candidates, a convergence chart, how strongly each knob moves the score, and the best design ready to save as a new bey.",
+   "show": [
+    {
+     "label": "Open the optimizer",
+     "run": "lab-optimize"
+    }
+   ],
+   "keywords": "optimize search tune"
+  },
+  {
+   "id": "analyze-robustness",
+   "title": "Robustness",
+   "parent": "analyze",
+   "body": "Robustness runs a bey over many launches sampled from a person profile, against an opponent or solo. You get the win rate with a 95% confidence interval, spin time percentiles, which launch variable moves the result most, and a launch window: a grid of rpm against tilt showing where the bey wins.",
+   "show": [
+    {
+     "label": "Open robustness",
+     "run": "lab-robust"
+    }
+   ],
+   "keywords": "monte carlo launch window confidence"
+  },
+  {
+   "id": "analyze-stamina",
+   "title": "Stamina test",
+   "parent": "analyze",
+   "body": "A solo spin test for each bey you pick. Results show average, shortest and longest spin time, finish types, drift from the center and the rpm decay curve. Use it to compare tips and weight distributions.",
+   "show": [
+    {
+     "label": "Open the stamina test",
+     "run": "lab-stamina"
+    }
+   ]
+  },
+  {
+   "id": "analyze-tournament",
+   "title": "Tournament",
+   "parent": "analyze",
+   "body": "A round robin between any number of beys. Every pair battles from both sides, and the result is a standings table and a win matrix.",
+   "show": [
+    {
+     "label": "Open the tournament",
+     "run": "lab-tournament"
+    }
+   ],
+   "keywords": "round robin standings"
+  },
+  {
+   "id": "analyze-sweep",
+   "title": "Sweep a setting",
+   "parent": "analyze",
+   "body": "Vary one setting across a list of values and see how the outcome moves. The path can point at anything in the battle setup: `beys.0.rpm`, `stadium.grip`, `beys.1.style` or `time`.",
+   "show": [
+    {
+     "label": "Open the sweep",
+     "run": "lab-sweep"
+    }
+   ],
+   "keywords": "parameter study"
+  },
+  {
+   "id": "analyze-combos",
+   "title": "Combo finder",
+   "parent": "analyze",
+   "body": "Pick alternatives for each slot, such as three tips and two tracks, and beysim tries every combination. Each combo is checked for legality, then tested for stamina and, with an opponent, win rate. Results are ranked with legal combos first.",
+   "show": [
+    {
+     "label": "Open the combo finder",
+     "run": "lab-combos"
+    }
+   ],
+   "keywords": "combinations parts"
+  },
+  {
+   "id": "analyze-calibrate",
+   "title": "Calibrate",
+   "parent": "analyze",
+   "body": "Flat tip friction depends on how much of the flat really touches the floor. Time a few real beys with a stopwatch, enter the launch rpm and spin time, and beysim fits its friction model to your stadium and launcher. The result saves to `calibration.json` and applies to every later simulation. Reset brings back the default.",
+   "show": [
+    {
+     "label": "Open calibration",
+     "run": "lab-calibrate"
+    }
+   ],
+   "keywords": "stopwatch friction real"
+  },
+  {
+   "id": "analyze-compare",
+   "title": "Compare",
+   "parent": "analyze",
+   "body": "Compare puts any beys side by side: mass, diameter, height, center of mass height, Iz, I⊥, their ratio, wobble rpm, imbalance, tip and materials, with the winner on each metric.",
+   "show": [
+    {
+     "label": "Show Compare",
+     "run": "panel-compare"
+    }
+   ],
+   "keywords": "side by side"
+  },
+  {
+   "id": "make",
+   "title": "Make",
+   "parent": null,
+   "body": "The Make workspace gets a design ready to manufacture.\n\n- [Rules](#make-rules)\n- [Printability](#make-print)\n- [Durability](#make-durability)\n- [Balance](#make-balance)\n- [Print export](#make-export)\n- [Design report](#make-report)\n- [Sharing .bey files](#make-share)",
+   "show": [
+    {
+     "label": "Go to Make",
+     "run": "tab-check"
+    }
+   ]
+  },
+  {
+   "id": "make-rules",
+   "title": "Rules",
+   "parent": "make",
+   "body": "The check measures mass, diameter with every moving part at full travel, height, wobble-out rpm, Iz over I⊥ and imbalance, then tests the bey against its class: team, stock-style, open or your own limits. Imbalance and axis tilt are reported as advice. Choose the ruleset under **Check against** or on the Bey tab.",
+   "show": [
+    {
+     "label": "Run checks",
+     "run": "check"
+    }
+   ],
+   "keywords": "legal class limits"
+  },
+  {
+   "id": "make-print",
+   "title": "Printability",
+   "parent": "make",
+   "body": "Each part is checked for the process you chose: thinnest wall against the process minimum, best print orientation and support area, and sealed voids that would trap powder. Fix a warning by thickening the wall, changing the process or adding a drain hole.",
+   "keywords": "dfm wall support powder"
+  },
+  {
+   "id": "make-durability",
+   "title": "Durability",
+   "parent": "make",
+   "body": "For each outer part beysim estimates contact pressure at the hitting edge and bending at blade roots for a 60 N hit, or the hardest hit from your battles. It compares them to the material's yield and gives a safety factor and a plain verdict with a fix, such as a thicker root or a stronger material. Confirm final strength numbers in FEA.",
+   "keywords": "strength stress safety factor"
+  },
+  {
+   "id": "make-balance",
+   "title": "Balance",
+   "parent": "make",
+   "body": "Balance finds exactly where to add a tungsten counterweight or drill a hole. One plane fixes the center of mass; two planes cancel axis tilt too. Each suggestion shows the residual imbalance. Apply adds the counterweights as real parts, and the change is saved as a version you can undo.",
+   "keywords": "counterweight imbalance tilt"
+  },
+  {
+   "id": "make-export",
+   "title": "Print export",
+   "parent": "make",
+   "body": "**File › Export › Print Files** ({{Mod+E}}) writes one STL per part in its best print orientation, plus `REPORT.md` and `bey.toml`, as a ZIP. Send a print vendor the STEP files from your CAD along with the report.",
+   "show": [
+    {
+     "label": "Download print files",
+     "run": "export-print"
+    }
+   ],
+   "keywords": "stl zip vendor"
+  },
+  {
+   "id": "make-report",
+   "title": "Design report",
+   "parent": "make",
+   "body": "A design report is one self-contained HTML file you can email, post or print to PDF. It opens with a cover and a top and side drawing, then covers the parts table, full mass properties, rules and balance, durability, printability and recent versions. Finished battle, stamina, robustness and optimizer jobs add their own sections with charts. Everything is inline, so it works offline and prints cleanly on A4 or Letter.",
+   "show": [
+    {
+     "label": "Export a report",
+     "run": "export-report"
+    }
+   ],
+   "keywords": "pdf html document"
+  },
+  {
+   "id": "make-share",
+   "title": "Sharing .bey files",
+   "parent": "make",
+   "body": "A `.bey` file packs a whole design into one file: `bey.toml`, every part file it uses, a thumbnail and a manifest with checksums. Opening one always creates a new bey, so nothing gets overwritten. Packages are checked before anything touches disk: unsafe paths, unknown file types, oversized or bomb-style zips and files that fail their checksum are refused.",
+   "show": [
+    {
+     "label": "Share as .bey",
+     "run": "share-bey"
+    }
+   ],
+   "keywords": "package export import"
+  },
+  {
+   "id": "library",
+   "title": "Library and Discover",
+   "parent": null,
+   "body": "The Library workspace finds designs and parts.\n\n- **Discover** searches Printables from inside the app. Results show the author and license, and one click imports the model as a new bey with that information kept.\n- **Library** lists part templates, materials and processes. See [Library parts](#design-parts).\n- **Agents** shows how to connect an AI agent. See [MCP](#agents-mcp).",
+   "show": [
+    {
+     "label": "Go to Library",
+     "run": "tab-discover"
+    }
+   ],
+   "keywords": "printables search community"
+  },
+  {
+   "id": "history",
+   "title": "History and versions",
+   "parent": null,
+   "body": "Every save keeps the previous config as a version, up to 200 per bey. The History tab in Properties lists them newest first with mass and diameter.\n\n- **Snapshot** saves the current config under a name, like \"before tip change\".\n- **Restore** brings back any version. The current config is kept as a version first, so restore is always safe.\n- **Diff** compares two versions: every added, removed or changed setting plus the change in mass, diameter, height, wobble speed and Iz.\n\nUndo and redo ({{Mod+Z}}, {{Mod+Shift+Z}}) cover the current session. Versions cover everything.",
+   "show": [
+    {
+     "label": "Show Properties",
+     "run": "panel-props"
+    }
+   ],
+   "keywords": "undo snapshot restore diff"
+  },
+  {
+   "id": "workflow",
+   "title": "Working faster",
+   "parent": null,
+   "body": "- [Command palette](#palette)\n- [Keyboard shortcuts](#shortcuts)\n- [Preferences](#preferences)\n- [Scripting console](#console)\n- [Autosave and crash recovery](#recovery)"
+  },
+  {
+   "id": "palette",
+   "title": "Command palette",
+   "parent": "workflow",
+   "body": "Press {{F3}} or {{Mod+Shift+P}} to open the palette. Type a few letters of any menu command, bey, part, template or material. Matches are ranked by word starts, and recent commands float to the top. {{Up}} and {{Down}} move, {{Enter}} runs and {{Esc}} closes. Each row shows its shortcut, so the palette also teaches the keys.",
+   "show": [
+    {
+     "label": "Open the palette",
+     "run": "palette"
+    }
+   ],
+   "keywords": "search commands f3"
+  },
+  {
+   "id": "shortcuts",
+   "title": "Keyboard shortcuts",
+   "parent": "workflow",
+   "body": "Press {{?}} for the complete list. The essentials:\n\n- {{Mod+N}} new bey, {{Mod+O}} import, {{Mod+E}} print files, {{Mod+Shift+R}} design report\n- {{Mod+Z}} undo, {{Mod+Shift+Z}} redo, {{F2}} rename part, {{Mod+D}} duplicate part\n- {{Mod+1}} to {{Mod+5}} workspaces, {{Mod+B}} outliner, {{Mod+Alt+B}} properties\n- {{Mod+Enter}} run battle, {{Mod+K}} run checks\n- {{F3}} command palette\n\nMod is ⌘ on Mac and Ctrl on Windows. Change any shortcut in **Preferences › Keyboard**; beysim warns you when a combo is already taken.",
+   "show": [
+    {
+     "label": "Show all shortcuts",
+     "run": "shortcuts"
+    },
+    {
+     "label": "Change shortcuts",
+     "run": "preferences"
+    }
+   ],
+   "keywords": "keys hotkeys keymap"
+  },
+  {
+   "id": "preferences",
+   "title": "Preferences",
+   "parent": "workflow",
+   "body": "Preferences hold settings that apply to every bey. Open them from the app menu or the palette. Changes apply as you make them, and each section has its own reset.\n\n- **General**: display units, language, welcome screen, telemetry (beysim sends nothing).\n- **Appearance**: dark, light or system theme, and Mac or Windows menu bar style.\n- **Viewport**: antialiasing, shadows, pixel ratio cap, background and grid.\n- **Navigation**: mouse presets for beysim, Blender, Fusion 360 and SolidWorks, and zoom direction.\n- **Keyboard**: change, remove or reset any shortcut, with conflict detection.\n- **Simulation**: default quality, time limit, stadium and launcher for new jobs, and worker processes.\n- **Manufacturing**: print tolerance, default process and material.\n- **Files & Recovery**: draft autosave interval, journal size and console limits.\n\nPreferences live in `prefs.json` in your workspace. The CLI reads and writes them with `beysim prefs`, and agents use `get_prefs` and `set_prefs`.",
+   "show": [
+    {
+     "label": "Open Preferences",
+     "run": "preferences"
+    }
+   ],
+   "keywords": "settings options config"
+  },
+  {
+   "id": "console",
+   "title": "Scripting console",
+   "parent": "workflow",
+   "body": "The console runs Python inside beysim with everything loaded:\n\n- `api`: every beysim function, the same ones the app and agents use\n- `engine` and `np`: the physics engine and numpy\n- `beys()`: ids of every bey in the workspace\n- `bey(id)`: a bey you can read and edit. `b.parts`, `b[\"name\"] = \"New\"`, `b.save()`, `b.check()`, `b.props()`, `b.summary()`, `b.versions()`, `b.stamina()`, `b.battle(\"stock-attack\")`\n- `run(kind, *beys, **params)`: run any job (battle, stamina, tournament, sweep, combos, robustness, optimize, calibrate) and get its result\n- `show(id)`: open a bey in the app\n\n{{Enter}} runs, {{Shift+Enter}} adds a line, and a line ending in a colon continues the block on its own. {{Tab}} completes names and attributes, {{Up}} and {{Down}} walk history. Variables stay between commands until you reset the session. Each command has a time limit, set in Preferences.\n\n**Scripts**: name the code in the input and choose Save script to keep it in `scripts/` in your workspace. Open, run or delete saved scripts from the sidebar.\n\n**Security**: the console runs code with your permissions. It only runs while beysim listens on this computer (the default) and every request carries this session's token. Turning on **Allow console on a network address** lifts the address check; leave it off unless you know why you need it.",
+   "show": [
+    {
+     "label": "Show the console",
+     "run": "panel-console"
+    }
+   ],
+   "keywords": "python repl scripting code"
+  },
+  {
+   "id": "recovery",
+   "title": "Autosave and crash recovery",
+   "parent": "workflow",
+   "body": "Every edit saves to the bey file within a second. On top of that, beysim keeps a journal of every saved config in `.journal/` in your workspace, saves unsaved drafts (a sketch in progress, an optimizer setup, a stadium spec, form values) every few seconds, and records each running job so it can run again.\n\nIf beysim closes without a clean shutdown, the next start offers to recover:\n\n- **Bey edits** from the journal that are newer than the bey file\n- **Drafts** you had not applied yet\n- **Jobs** that were running, ready to run again with the same settings\n\nRecover restores what you pick; Discard clears it. The journal rotates at the size set in **Preferences › Files & Recovery**. From the command line, `beysim recover` lists the same items, `beysim recover restore` brings them back and `beysim recover discard` clears them.\n\nErrors from the app and the server go to `logs/beysim.log` with rotation. `beysim logs` prints the latest lines, which is the first thing to attach to a bug report.",
+   "keywords": "crash restore journal autosave logs"
+  },
+  {
+   "id": "agents",
+   "title": "CLI and MCP for agents",
+   "parent": null,
+   "body": "Three interfaces share one workspace, so anything an agent makes shows up in the app.\n\n- [MCP server](#agents-mcp) for chat agents such as Claude\n- [Command line](#agents-cli) with JSON output\n- [HTTP API](#agents-http) while the app runs\n- [File formats](#formats)",
+   "show": [
+    {
+     "label": "Agent setup",
+     "run": "agents-help"
+    }
+   ]
+  },
+  {
+   "id": "agents-mcp",
+   "title": "MCP server",
+   "parent": "agents",
+   "body": "Add beysim to Claude Code or any MCP client:\n\n```\nclaude mcp add beysim -- python3 /path/to/beysim/beysim.py mcp\n```\n\nTools cover everything: listing and editing beys, the stock catalog, Printables import, checks, mass properties, durability, balance, versions, compare, reports, .bey packages, stadiums, preferences, logs and every simulation (`run_battle`, `run_stamina`, `run_tournament`, `run_sweep`, `run_combos`, `run_calibrate`, `run_optimize`, `run_robustness`). Simulations wait up to `wait` seconds, then return a job id for `get_job`.\n\nThe scripting console is left out of MCP on purpose: agents already reach every function as a tool, and a code runner would let text inside an imported design steer an agent into running arbitrary code.",
+   "keywords": "claude agent tools"
+  },
+  {
+   "id": "agents-cli",
+   "title": "Command line",
+   "parent": "agents",
+   "body": "Every feature works from a terminal, and `--json` makes any command print JSON.\n\n```\npython3 beysim.py list\npython3 beysim.py check azrael\npython3 beysim.py battle azrael stock-attack -n 8 --rpm 6500,7900\npython3 beysim.py optimize my-bey --knob variables.R=17:22 --goal stamina\npython3 beysim.py prefs set sim.quality fast\npython3 beysim.py recover\npython3 beysim.py logs -n 50\npython3 beysim.py api properties '{\"bid\": \"azrael\"}'\n```\n\n`beysim api FUNCTION JSON` calls any api function directly, including `run_script`, `console_exec` and the recovery functions.",
+   "keywords": "terminal shell json"
+  },
+  {
+   "id": "agents-http",
+   "title": "HTTP API",
+   "parent": "agents",
+   "body": "While the app runs, the same functions answer at `/api/…` on its address. Every request needs the `X-Token` header from this session, and the server only accepts connections addressed to this computer. Routes include `/api/beys`, `/api/jobs`, `/api/prefs`, `/api/prefs/schema`, `/api/recovery`, `/api/drafts/KEY`, `/api/logs`, `/api/client-error`, `/api/console/exec`, `/api/console/complete` and `/api/scripts`.",
+   "keywords": "rest token server"
+  },
+  {
+   "id": "formats",
+   "title": "File formats and folders",
+   "parent": "agents",
+   "body": "Your workspace is `~/beysim` (set `BEYSIM_HOME` to move it).\n\n- `beys/ID/bey.toml`: one folder per bey with its config and part files (STL and friends). Part fields: `file` or `template` + `params`, `material`, `process`, `mass`, `offset`, `rotate`, `shift`, `center`, `attach`, `role`, `joint`, `action`, `channel`, `trigger`, `impulse`, `profile`. Top level: `name`, `spin`, `rules`, `stack`, `variables`, `launch`, `modes`, `moves`.\n- `beys/ID/.versions/`: version history, one TOML per version.\n- `stadiums/NAME.json`: saved stadiums.\n- `calibration.json`: the fitted friction model.\n- `prefs.json`: preferences that differ from the defaults.\n- `scripts/NAME.py`: console scripts.\n- `reports/` and `packages/`: design reports and .bey files.\n- `.journal/`: crash recovery journal, drafts, job records and the session lock.\n- `logs/beysim.log`: error log with rotation.\n\nA `.bey` file is a ZIP with `bey.toml`, the part files, an optional thumbnail and a `manifest.json` with SHA-256 checksums.",
+   "keywords": "toml folder workspace beysim_home"
+  },
+  {
+   "id": "troubleshooting",
+   "title": "Troubleshooting",
+   "parent": null,
+   "body": "**The app will not start.** Run `python3 beysim.py gui` in a terminal to see the error. beysim needs Python 3.11 or newer. The first launch installs packages, which takes a few minutes.\n\n**A change will not save.** A red box under Properties explains which value is invalid. Fix it or undo. Imported meshes that are not closed solids can fail to load; check the outliner for errors.\n\n**An imported part sits in the wrong place.** Export parts in assembly position with the spin axis on Z, or set the file up axis to Y. Use Move ({{G}}) to shift a part without leaving the stack.\n\n**Battles are slow.** Use fast quality while exploring, fewer runs, or a shorter time limit. Set worker processes in **Preferences › Simulation**.\n\n**Spin times look wrong.** [Calibrate](#analyze-calibrate) with a stopwatch and a few real beys.\n\n**Something crashed.** Restart beysim and accept the recovery offer, see [crash recovery](#recovery). `beysim logs` shows the error with its traceback.",
+   "keywords": "problems errors help fix"
+  },
+  {
+   "id": "new",
+   "title": "New and in progress",
+   "parent": null,
+   "body": "These features are arriving in this release. Each page describes what the feature does; details may still change.\n\n- [Video and sound calibration](#new-av-calibration)\n- [Feature history CAD](#new-cad)\n- [Moving parts and tip wear](#new-wear)\n- [FEA and manufacturing](#new-fea)\n- [Competitive play](#new-competitive)",
+   "status": "new"
+  },
+  {
+   "id": "new-av-calibration",
+   "title": "Video and sound calibration",
+   "parent": "new",
+   "body": "Measure a real bey without a stopwatch. Record a launch with your phone and beysim reads spin speed from the video frames or from the pitch of the spinning bey in the audio track. The measured rpm curve over time feeds [calibration](#analyze-calibrate), so the friction model fits the whole decay curve.",
+   "status": "new",
+   "keywords": "video audio sound camera rpm measure"
+  },
+  {
+   "id": "new-cad",
+   "title": "Feature history CAD",
+   "parent": "new",
+   "body": "Build parts as a history of features with sketch constraints: dimensions, coincident, tangent and symmetric constraints drive the sketch, and later features update when an earlier one changes. Parts export as STEP for your CAD and print vendor. Fit checks test how mating parts go together at the print tolerance from Preferences and flag interference or loose fits.",
+   "status": "new",
+   "keywords": "constraints sketch step fit tolerance parametric"
+  },
+  {
+   "id": "new-wear",
+   "title": "Moving parts and tip wear",
+   "parent": "new",
+   "body": "Moving parts get richer physics during battles, and tips wear over many battles: contact time and pressure wear down the tip, which changes its contact shape and the bey's stamina over a tournament.",
+   "status": "new",
+   "keywords": "wear tip degradation"
+  },
+  {
+   "id": "new-fea",
+   "title": "FEA and manufacturing",
+   "parent": "new",
+   "body": "Finite element analysis checks stress in each part under battle loads with a stress map in the 3D view, going past the quick [durability](#make-durability) estimate. Manufacturing tools add process-aware cost and lead time estimates and vendor-ready exports.",
+   "status": "new",
+   "keywords": "stress finite element cost"
+  },
+  {
+   "id": "new-competitive",
+   "title": "Competitive play: rule sets, meta and decks",
+   "parent": "new",
+   "body": "Tournament rule sets from real organized play, a meta view of which combos win against the field, and a deck builder for three-bey formats that checks part conflicts across a deck and simulates deck against deck.",
+   "status": "new",
+   "keywords": "deck meta tournament rules format"
+  }
+ ]
+}

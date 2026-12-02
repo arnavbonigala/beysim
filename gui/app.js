@@ -10,6 +10,7 @@ import { createDock } from './dock.js';
 import { openPalette, flattenMenus } from './palette.js';
 import { bindContextMenu } from './ctxmenu.js';
 import { lineChart, heatmap, barChart, scatter } from './charts.js';
+import * as CHARTS from './charts.js';
 
 const TOKEN = document.querySelector('meta[name="beysim-token"]').content;
 const PANES = [...document.querySelectorAll('#panels > .pane')];
@@ -48,25 +49,33 @@ const V = { ov: { com: false, collision: false, dims: false, trails: true, vecto
 const VIEWS = { iso: [1, .8, 1], top: [0, 1, .0001], front: [0, 0, 1], side: [1, 0, 0] };
 const SEC_N = { x: [-1, 0, 0], y: [0, 0, 1], z: [0, -1, 0] };
 const typing = e => e.target.closest?.('input, textarea, select, [contenteditable="true"]') || $('#modal').open;
-const MATCOL = { tungsten: 0x5d6268, steel: 0xa9b1b8, maraging: 0x8c949b, titanium: 0x9aa0a6, aluminum: 0xc8ced4, zinc: 0xb3b9be, brass: 0xc9a44b, dlc_steel: 0x33383e, ceramic: 0xefeee8, rubber: 0x26282b };
+const MATCOL = { tungsten: 0x6f747a, steel: 0xc4cacf, maraging: 0xa3abb2, titanium: 0xb1aca3, aluminum: 0xd9dee3, zinc: 0xc2c8cc, brass: 0xd8b25c, dlc_steel: 0x2c3035, ceramic: 0xf1efe8, rubber: 0x1f2124 };
+const MATROUGH = { tungsten: .42, steel: .3, maraging: .34, titanium: .38, aluminum: .33, zinc: .31, brass: .28, dlc_steel: .22, ceramic: .3, rubber: .85 };
 const PLASTIC = new Set(['abs', 'pc', 'pom', 'nylon', 'resin', 'pla', 'petg']);
 
 function initViewer() {
   const canvas = $('#gl');
-  V.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  V.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   V.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   V.renderer.localClippingEnabled = true;
+  V.renderer.shadowMap.enabled = true;
+  V.renderer.shadowMap.type = THREE.VSMShadowMap;
   V.scene = new THREE.Scene();
-  V.scene.environment = new THREE.PMREMGenerator(V.renderer).fromScene(new RoomEnvironment(), .04).texture;
+  V.scene.environment = new THREE.PMREMGenerator(V.renderer).fromScene(new RoomEnvironment(), .02).texture;
   V.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  V.renderer.toneMappingExposure = 1.05;
   V.camera = V.persp = new THREE.PerspectiveCamera(35, 1, 1, 5000);
   V.camera.position.set(80, 70, 90);
   V.controls = new OrbitControls(V.camera, canvas);
   V.controls.enableDamping = true;
   V.controls.addEventListener('change', () => { V.dirty = true; });
-  V.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 1.6));
-  const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(60, 140, 80); V.scene.add(d);
-  const d2 = new THREE.DirectionalLight(0xffffff, .7); d2.position.set(-80, 40, -60); V.scene.add(d2);
+  V.scene.add(new THREE.HemisphereLight(0xeef3ff, 0x5b6170, .9));
+  const d = new THREE.DirectionalLight(0xfff6ea, 2.6); d.position.set(70, 160, 60); d.castShadow = true;
+  d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 6; d.shadow.blurSamples = 16; d.shadow.bias = -.0004; d.shadow.normalBias = .02;
+  V.scene.add(d, d.target); V.key = d;
+  const d2 = new THREE.DirectionalLight(0xdfe8ff, .8); d2.position.set(-90, 50, -70); V.scene.add(d2);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(-20, 60, -140); V.scene.add(rim);
+  fitShadow(60);
   V.world = new THREE.Group(); V.world.rotation.x = -Math.PI / 2; V.scene.add(V.world);
   V.loader = new GLTFLoader();
   V.glb = new Map();
@@ -156,6 +165,18 @@ async function loadGLB(id) {
   return (await V.glb.get(key)).clone(true);
 }
 
+function fitShadow(r, cx = 0, cz = 0) {
+  const c = V.key?.shadow.camera; if (!c) return;
+  c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = 600; c.updateProjectionMatrix();
+  V.key.target.position.set(cx, 0, cz); V.key.position.set(cx + 70, 160, cz + 60); V.dirty = true;
+}
+function groundCatcher(r) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 96), new THREE.ShadowMaterial({ color: 0x000000, opacity: .32 }));
+  m.receiveShadow = true; m.position.z = .01; m.raycast = () => {}; m.userData.ground = true;
+  return m;
+}
+function shade(o, cast = true, receive = true) { o.traverse(c => { if (c.isMesh) { c.castShadow = cast; c.receiveShadow = receive; } }); }
+
 function paint(group, cfg, beyColor, highlight) {
   V.dirty = true;
   const meshes = []; group.traverse(o => { if (o.isMesh && !o.userData.cap) meshes.push(o); });
@@ -168,14 +189,20 @@ function paint(group, cfg, beyColor, highlight) {
     const color = plastic ? new THREE.Color(beyColor) : new THREE.Color(MATCOL[mat] ?? 0x9aa0a6);
     if (mat === 'pom' || mat === 'nylon') color.lerp(new THREE.Color(0xffffff), .65);
     const xray = V.display === 'xray' && !V.replay;
-    o.material = new THREE.MeshStandardMaterial({
-      color, metalness: plastic || mat === 'ceramic' || mat === 'rubber' ? .05 : .85, roughness: plastic ? .45 : mat === 'rubber' ? .9 : .32,
-      transparent: mat === 'pc' || xray, opacity: xray ? .22 : mat === 'pc' ? .55 : 1, depthWrite: !xray, side: V.section ? THREE.FrontSide : THREE.DoubleSide,
+    const metal = !plastic && mat !== 'ceramic' && mat !== 'rubber', clear = mat === 'pc' && !xray && V.display !== 'wire';
+    if (clear) color.lerp(new THREE.Color(0xffffff), .45);
+    o.material = new THREE.MeshPhysicalMaterial({
+      color, metalness: metal ? 1 : 0, roughness: plastic ? (clear ? .08 : .36) : MATROUGH[mat] ?? .3,
+      clearcoat: plastic && !clear ? .55 : mat === 'ceramic' ? .4 : 0, clearcoatRoughness: .18, envMapIntensity: metal ? 1.35 : 1,
+      transmission: clear ? .9 : 0, thickness: clear ? 1.6 : 0, ior: 1.585, attenuationColor: clear ? color : new THREE.Color(1, 1, 1), attenuationDistance: clear ? 14 : Infinity,
+      specularIntensity: plastic ? .6 : 1, sheen: mat === 'rubber' ? .3 : 0,
+      transparent: xray, opacity: xray ? .22 : 1, depthWrite: !xray, side: V.section ? THREE.FrontSide : THREE.DoubleSide,
       wireframe: V.display === 'wire' && !V.replay,
       emissive: highlight && node.name === highlight ? new THREE.Color(0x6a5cff) : new THREE.Color(0), emissiveIntensity: highlight && node.name === highlight ? .45 : .18,
       clippingPlanes: V.section ? V.clip : null,
     });
     o.userData.part = node.name;
+    o.castShadow = !xray; o.receiveShadow = !xray;
     for (const c of [...o.children]) if (c.userData.cap) o.remove(c);
     if (V.section && !V.replay) {
       const cap = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: color.clone().multiplyScalar(.55), side: THREE.BackSide, clippingPlanes: V.clip }));
@@ -192,7 +219,8 @@ async function showBey(id, cfg) {
     clearWorld(); updateClip();
     paint(g, cfg, S.lib.colors[0], S.highlight);
     V.beyGroup = new THREE.Group(); V.beyGroup.add(g); V.world.add(V.beyGroup);
-    const grid = new THREE.GridHelper(120, 24, 0x6b7280, 0x40454c); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .55; V.world.add(grid);
+    const grid = new THREE.GridHelper(120, 24, 0x6b7280, 0x40454c); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .32; grid.material.depthWrite = false; V.world.add(grid); V.grid = grid;
+    V.world.add(groundCatcher(90)); fitShadow(45);
     const ring = new THREE.Mesh(new THREE.RingGeometry(22.3, 22.5, 128), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: .55, side: THREE.DoubleSide }));
     V.world.add(ring);
     V.nodes = {};
@@ -399,6 +427,7 @@ function selectPart(name) {
   repaint(); renderSelBar(); renderRail(); renderProps(); renderStatusBar();
   if (name && DOCK && !DOCK.isOpen('props') && S.tab === 'design') DOCK.show('props');
   if (panelOpen('library')) renderLibrary(P('library'));
+  if (panelOpen('features')) renderMod('features');
 }
 
 function drawMeasure() {
@@ -509,11 +538,11 @@ function stadiumMesh(st) {
   const s = Object.assign({}, S.lib.stadiums.classic, typeof st === 'string' ? S.lib.stadiums[st] : (S.lib.stadiums[st?.preset] || {}), typeof st === 'object' ? st : {});
   const g = new THREE.Group();
   const pts = []; for (let i = 0; i <= 64; i++) { const r = s.radius * i / 64; pts.push(new THREE.Vector2(r, floorZ(s, r))); }
-  const mat = new THREE.MeshStandardMaterial({ color: 0x6c7480, roughness: .55, metalness: .25, side: THREE.DoubleSide });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x5f6875, roughness: .42, metalness: 0, clearcoat: .7, clearcoatRoughness: .12, side: THREE.DoubleSide });
   const bowl = new THREE.Mesh(new THREE.LatheGeometry(pts, 128), mat); bowl.rotation.x = Math.PI / 2; g.add(bowl);
   const top = s.depth + s.wall, R2 = s.radius * 1.12;
   const wallPts = [new THREE.Vector2(s.radius, s.depth), new THREE.Vector2(s.radius, top), new THREE.Vector2(R2, top)];
-  const wmat = new THREE.MeshStandardMaterial({ color: 0x4a5059, roughness: .6, side: THREE.DoubleSide, transparent: true, opacity: .55 });
+  const wmat = new THREE.MeshPhysicalMaterial({ color: 0x8fa3bd, roughness: .1, metalness: 0, transmission: .7, thickness: 2, ior: 1.5, side: THREE.DoubleSide, transparent: true, opacity: .8 });
   const n = s.pockets || 0, pw = (s.pocket_width || 40) * Math.PI / 180;
   const segs = n ? [...Array(n)].map((_, k) => [2 * Math.PI * k / n + pw / 2, 2 * Math.PI / n - pw]) : [[0, 2 * Math.PI]];
   for (const [a0, len] of segs) { const w = new THREE.Mesh(new THREE.LatheGeometry(wallPts, 48, a0 + Math.PI / 2, len), wmat); w.rotation.x = Math.PI / 2; g.add(w); }
@@ -521,16 +550,30 @@ function stadiumMesh(st) {
 }
 
 async function stadiumModel(spec) {
-  const pr = await call('POST', 'stadium/preview', { spec: spec || 'classic', grid: 96 });
-  const g = new THREE.Group(), n = pr.grid.n, ext = pr.grid.extent;
-  const geo = new THREE.PlaneGeometry(2 * ext, 2 * ext, n - 1, n - 1), pos = geo.attributes.position;
-  for (let iy = 0; iy < n; iy++) for (let ix = 0; ix < n; ix++) pos.setZ(iy * n + ix, pr.grid.z[n - 1 - iy][ix]);
-  geo.computeVertexNormals();
-  const cols = new Float32Array(pos.count * 3), lo = new THREE.Color(0x5c636d), hi = new THREE.Color(0x8b939e), wall = new THREE.Color(0x3d424a);
-  for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i), r = Math.hypot(pos.getX(i), pos.getY(i)); const c = r > pr.radius ? wall : lo.clone().lerp(hi, Math.min(1, Math.max(0, z / (pr.depth || 1)))); cols.set([c.r, c.g, c.b], i * 3); }
-  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-  g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2, side: THREE.DoubleSide })));
-  for (const f of pr.features || []) if (f.type === 'ridge') for (const rg of [].concat(f.ridges || f)) { if (!rg.r) continue; const ring = new THREE.Mesh(new THREE.RingGeometry(rg.r - .4, rg.r + .4, 160), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: .5, side: THREE.DoubleSide })); ring.position.z = Math.max(...pr.section.filter(p => Math.abs(p[0] - rg.r) < 2).map(p => p[1]), 0) + .3; g.add(ring); }
+  const pr = await call('POST', 'stadium/preview', { spec: spec || 'classic', grid: 160, samples: 241 });
+  const g = new THREE.Group(), n = pr.grid.n, ext = pr.grid.extent, R = pr.radius, top = pr.depth + pr.wall, Z = pr.grid.z;
+  const sec = pr.section, secZ = r => { let k = 1; while (k < sec.length - 1 && sec[k][0] < r) k++; const [r0, z0] = sec[k - 1], [r1, z1] = sec[k]; return z0 + (z1 - z0) * ((r - r0) / ((r1 - r0) || 1)); };
+  const gridZ = (x, y) => { const fx = (x + ext) / (2 * ext) * (n - 1), fy = (y + ext) / (2 * ext) * (n - 1), i = Math.max(0, Math.min(n - 2, Math.floor(fx))), j = Math.max(0, Math.min(n - 2, Math.floor(fy))), u = fx - i, v = fy - j; return (Z[j][i] * (1 - u) + Z[j][i + 1] * u) * (1 - v) + (Z[j + 1][i] * (1 - u) + Z[j + 1][i + 1] * u) * v; };
+  const bumpy = (pr.features || []).some(f => f.type === 'bumps');
+  const NR = 96, NA = 192, pos = [], idx = [];
+  for (let i = 0; i <= NR; i++) for (let k = 0; k <= NA; k++) {
+    const r = R * i / NR, a = 2 * Math.PI * k / NA, x = r * Math.cos(a), y = r * Math.sin(a);
+    pos.push(x, y, bumpy && r < R * .97 ? Math.max(secZ(r), gridZ(x, y)) : secZ(r));
+  }
+  for (let i = 0; i < NR; i++) for (let k = 0; k < NA; k++) { const q = i * (NA + 1) + k, w = q + NA + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const floor = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0x334055, roughness: .3, metalness: 0, clearcoat: .9, clearcoatRoughness: .1, envMapIntensity: .8, side: THREE.DoubleSide }));
+  g.add(floor);
+  const pk = (pr.features || []).find(f => f.type === 'pockets'), np = pk?.n || 0, pw = (pk?.width || 40) * Math.PI / 180;
+  const centers = np ? (pk.centers || [...Array(np)].map((_, k) => 360 * k / np)).map(d => d * Math.PI / 180) : [];
+  const segs = np ? centers.map((c, k) => { const nx = centers[(k + 1) % np] + (k + 1 === np ? 2 * Math.PI : 0); return [c + pw / 2, nx - c - pw]; }) : [[0, 2 * Math.PI]];
+  const R2 = R * 1.12, edge = secZ(R);
+  const wallPts = [new THREE.Vector2(R, edge), new THREE.Vector2(R, top), new THREE.Vector2(R + 2.5, top + 1.2), new THREE.Vector2(R2, top + 1.2), new THREE.Vector2(R2, edge - 4)];
+  const wmat = new THREE.MeshPhysicalMaterial({ color: 0x8fb4e8, roughness: .06, metalness: 0, transmission: .82, thickness: 3, ior: 1.49, side: THREE.DoubleSide });
+  for (const [a0, len] of segs) { const w = new THREE.Mesh(new THREE.LatheGeometry(wallPts, Math.max(12, Math.round(96 * len / (2 * Math.PI))), a0 - Math.PI / 2, len), wmat); w.rotation.x = Math.PI / 2; g.add(w); }
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(R, .6, 10, 192), new THREE.MeshPhysicalMaterial({ color: 0x2b3442, roughness: .4, clearcoat: .6 })); lip.position.z = edge; g.add(lip);
+  for (const f of pr.features || []) if (f.type === 'ridge' && f.r) { const ring = new THREE.Mesh(new THREE.TorusGeometry(f.r, .35, 8, 192), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: .55 })); ring.position.z = secZ(f.r) + .2; g.add(ring); }
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(R2 + 6, R2 + 10, 4, 96), new THREE.MeshPhysicalMaterial({ color: 0x1d232c, roughness: .55, clearcoat: .3 })); base.rotation.x = Math.PI / 2; base.position.z = Math.min(0, ...sec.map(p => p[1])) - 3; g.add(base);
   return { group: g, s: { radius: pr.radius, depth: pr.depth, wall: pr.wall }, pr };
 }
 
@@ -538,6 +581,7 @@ async function showBattle(result, replay, beyIds, cfgs, stadium) {
   clearWorld();
   let sm; try { sm = await stadiumModel(stadium); } catch { sm = stadiumMesh(stadium); }
   const { group, s } = sm;
+  shade(group, false, true); fitShadow(s.radius * 1.15);
   V.world.add(group); V.stadiumS = s; V.replay = replay; updateClip();
   V.partObjs = []; V.beyStart = [];
   for (let i = 0; i < beyIds.length; i++) {
@@ -795,18 +839,91 @@ const getPath = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
 /* ---------- workspaces ---------- */
 const T = (...panels) => ({ type: 'tabs', panels, active: panels[0] });
 const WS = {
-  design: { type: 'row', sizes: [.18, .56, .26], children: [T('outliner', 'library'), { type: 'col', sizes: [.8, .2], children: [T('viewport'), T('console', 'graphs')] }, T('props')] },
+  design: { type: 'row', sizes: [.18, .56, .26], children: [T('outliner', 'features', 'library'), { type: 'col', sizes: [.78, .22], children: [T('viewport'), T('console', 'pyconsole', 'graphs')] }, T('props')] },
   battle: { type: 'row', sizes: [.22, .56, .22], children: [T('battle', 'stadium', 'outliner'), { type: 'col', sizes: [.6, .17, .23], children: [T('viewport'), T('timeline'), T('graphs')] }, T('hits', 'console')] },
-  lab: { type: 'row', sizes: [.32, .68], children: [T('lab'), { type: 'col', sizes: [.6, .4], children: [T('chart', 'compare'), T('viewport', 'console')] }] },
-  check: { type: 'row', sizes: [.18, .5, .32], children: [T('outliner'), T('viewport'), T('check', 'props')] },
+  lab: { type: 'row', sizes: [.32, .68], children: [T('lab', 'calibrate'), { type: 'col', sizes: [.6, .4], children: [T('chart', 'compare'), T('viewport', 'console', 'pyconsole')] }] },
+  check: { type: 'row', sizes: [.18, .5, .32], children: [T('outliner'), T('viewport'), T('check', 'fab', 'wear', 'props')] },
+  compete: { type: 'row', sizes: [.64, .36], children: [T('compete'), T('library', 'pyconsole')] },
   discover: { type: 'row', sizes: [.7, .3], children: [T('discover'), T('library', 'agents')] },
 };
-const PANELS = { stadium: 'Stadium Designer', compare: 'Compare', outliner: 'Outliner', library: 'Library', viewport: '3D View', props: 'Properties', timeline: 'Timeline', graphs: 'Graphs', battle: 'Battle Setup', hits: 'Results', check: 'Make', lab: 'Analyze', chart: 'Chart', discover: 'Discover', agents: 'Agents', console: 'Console' };
+const MODS = {
+  features: { file: 'features', fn: 'renderFeatureTree', css: 'cad', title: 'Feature Tree' },
+  calibrate: { file: 'calibrate', fn: 'renderCalibrate', css: 'calibrate', title: 'Calibration' },
+  wear: { file: 'wear', fn: 'renderWear', css: 'wear', title: 'Tip Wear' },
+  fab: { file: 'manufacture', fn: 'renderManufacture', css: 'manufacture', title: 'Manufacturing' },
+  compete: { file: 'compete', fn: 'renderCompete', css: 'compete', title: 'Competitive' },
+  pyconsole: { file: 'console', fn: 'renderConsole', css: 'basics', title: 'Script Console' },
+};
+const MODCACHE = {};
+async function loadMod(file, css) {
+  if (css && !document.querySelector(`link[data-mod="${css}"]`)) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${css}.css" data-mod="${css}">`);
+  return MODCACHE[file] ||= import(`./${file}.js`);
+}
+function modCtx() {
+  return {
+    call, runJob, status, esc, fmt, modal, closeModal, THREE, clone,
+    charts: CHARTS,
+    get beys() { return S.beys; }, get lib() { return S.lib; }, get bey() { return S.id; }, get id() { return S.id; }, get cfg() { return S.cfg; }, get part() { return curPart(); }, get battle() { return S.battle?.result; },
+    run: id => runCommand(id), selectBey: id => selectBey(id), refresh: async () => { await refreshBeys?.(); if (S.id) await selectBey(S.id); },
+    showOverlayMesh, clearOverlayMesh, panel: id => P(id),
+  };
+}
+const STARTER = [{ type: 'sketch', name: 'Profile', plane: 'XY', entities: [{ id: 'c1', type: 'circle', c: [0, 0], r: 12 }], constraints: [{ type: 'coincident', a: 'c1.c', b: 'origin' }, { type: 'radius', a: 'c1', value: 12 }] }, { type: 'extrude', name: 'Body', sketch: 'Profile', distance: 4 }];
+async function renderFeatures(el) {
+  const part = curPart(), key = `${S.id}|${part}|${S.cfg?.parts?.[part]?.features ? 'f' : 'n'}`;
+  if (!S.id || !S.cfg) { el.innerHTML = '<p class="muted pad">Open a bey to model its parts.</p>'; el.dataset.fkey = ''; return; }
+  if (!part) {
+    el.dataset.fkey = '';
+    el.innerHTML = `<div class="pad"><p class="muted">Pick a part in the Outliner to see its feature history, or start a new part modeled from a sketch.</p><div class="actions"><button class="btn primary" data-act="feat-new">New modeled part</button></div></div>`;
+    return;
+  }
+  if (el.dataset.fkey === key && el.childElementCount) return;
+  el.dataset.fkey = key;
+  const spec = S.cfg.parts[part];
+  if (!spec.features) {
+    el.innerHTML = `<div class="pad"><p class="muted">${esc(part)} comes from ${spec.file ? 'a CAD file' : spec.profile ? 'a drawn profile' : 'a template'}. Add features to cut, fillet, pattern or shell it. They apply on top of its current shape.</p><div class="actions"><button class="btn primary" data-act="feat-start">Add features to ${esc(part)}</button></div></div>`;
+    return;
+  }
+  await loadMod('features', 'cad');
+  const m = await loadMod('features');
+  el.innerHTML = `<div class="sec-head pad"><h2>${esc(part)}</h2><span class="muted">feature history</span></div><div class="ft-host"></div>`;
+  m.renderFeatureTree(el.querySelector('.ft-host'), {
+    bid: S.id, part, features: spec.features, rollback: spec.rollback, variables: S.cfg.variables || {}, call,
+    onPreview: r => { if (r.error && r.mesh) showOverlayMesh(r.mesh); else clearOverlayMesh(); },
+    onChange: (features, rollback, { ok }) => {
+      if (!ok) { status('That feature fails, so the part keeps its last good shape until you fix it.'); return; }
+      S.cfg.parts[part].features = features;
+      if (rollback == null) delete S.cfg.parts[part].rollback; else S.cfg.parts[part].rollback = rollback;
+      el.dataset.fkey = `${S.id}|${part}|f`;
+      scheduleSave();
+    },
+  });
+}
+async function renderMod(id) {
+  const el = P(id), m = MODS[id]; if (!el || !m) return;
+  if (id === 'features') return renderFeatures(el).catch(e => { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; });
+  try { const mod = await loadMod(m.file, m.css); await mod[m.fn](el, modCtx()); }
+  catch (e) { el.innerHTML = `<div class="error-box">${esc(m.title)} could not load: ${esc(e.message)}</div>`; console.error(e); }
+}
+function showOverlayMesh(mesh, colors) {
+  clearOverlayMesh();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(mesh.vertices.flat(), 3));
+  g.setIndex(mesh.faces.flat());
+  if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(colors.flat ? colors.flat() : colors, 3));
+  g.computeVertexNormals();
+  V.overlayMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!colors, color: colors ? 0xffffff : 0x5b8cff, roughness: .55, metalness: .1, side: THREE.DoubleSide }));
+  V.world.add(V.overlayMesh);
+  if (V.beyGroup) V.beyGroup.visible = false;
+  return V.overlayMesh;
+}
+function clearOverlayMesh() { if (V.overlayMesh) { V.world.remove(V.overlayMesh); V.overlayMesh.geometry.dispose(); V.overlayMesh = null; } if (V.beyGroup) V.beyGroup.visible = true; }
+const PANELS = { ...Object.fromEntries(Object.entries(MODS).map(([k, v]) => [k, v.title])), stadium: 'Stadium Designer', compare: 'Compare', outliner: 'Outliner', library: 'Library', viewport: '3D View', props: 'Properties', timeline: 'Timeline', graphs: 'Graphs', battle: 'Battle Setup', hits: 'Results', check: 'Make', lab: 'Analyze', chart: 'Chart', discover: 'Discover', agents: 'Agents', console: 'Console' };
 let DOCK = null;
 const MOBILE = () => innerWidth < 760;
 const panelsOf = l => l.type === 'tabs' ? l.panels : l.children.flatMap(panelsOf);
-const LEAD = { design: ['viewport', 'props'], battle: ['viewport', 'timeline', 'battle'], lab: ['lab', 'chart'], check: ['viewport', 'check'], discover: ['discover'] };
-const wsKey = ws => 'beysim.ws.' + ws + (MOBILE() ? '.m' : '');
+const LEAD = { compete: ['compete'], design: ['viewport', 'props'], battle: ['viewport', 'timeline', 'battle'], lab: ['lab', 'chart'], check: ['viewport', 'check'], discover: ['discover'] };
+const wsKey = ws => 'beysim.ws3.' + ws + (MOBILE() ? '.m' : '');
 function wsLayout(ws) {
   if (!MOBILE()) return WS[ws];
   const all = panelsOf(WS[ws]), lead = LEAD[ws].filter(p => all.includes(p));
@@ -846,13 +963,14 @@ function renderPanel(id) {
   if (id === 'agents' && !el.childElementCount) renderAgents(el);
   if (id === 'compare') renderCompare(el);
   if (id === 'stadium') renderStadiumEditor(el);
+  if (MODS[id] && (id !== 'pyconsole' || !el.childElementCount)) renderMod(id);
 }
 
 /* ---------- render ---------- */
 function render(full = false) {
   $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
   renderRail(); renderProps();
-  if (full) for (const id of ['library', 'battle', 'hits', 'check', 'lab', 'discover', 'agents', 'compare', 'stadium']) if (panelOpen(id)) renderPanel(id);
+  if (full) for (const id of ['library', 'battle', 'hits', 'check', 'lab', 'discover', 'agents', 'compare', 'stadium', ...Object.keys(MODS).filter(k => k !== 'pyconsole')]) if (panelOpen(id)) renderPanel(id);
   if (S.tab !== 'lab' && V.chart && !V.replay) V.chart = null;
   requestAnimationFrame(resize);
   renderViewBar(); renderStatusBar(); syncTools();
@@ -1056,7 +1174,7 @@ async function sdPreview(show = true) {
     $('#sd-msg').innerHTML = `<p class="muted">Ø ${fmt(2 * pr.radius / 10, 1)} cm, ${fmt(pr.depth, 1)} mm deep${(pr.features || []).length ? ', ' + pr.features.map(f => f.type.replace('_', ' ')).join(', ') : ''}.</p>`;
     if (SD.chart) SD.chart.destroy();
     SD.chart = lineChart($('#sd-chart canvas'), { series: [{ name: 'Floor', x: pr.section.map(p => p[0]), y: pr.section.map(p => p[1]) }], xLabel: 'Distance from center', xUnit: 'mm', yLabel: 'Height', yUnit: 'mm' });
-    if (show) { clearWorld(); const m = await stadiumModel(SD.spec); V.world.add(m.group); V.stadiumS = m.s; frame(new THREE.Box3(new THREE.Vector3(-m.s.radius, -m.s.radius, 0), new THREE.Vector3(m.s.radius, m.s.radius, m.s.depth + m.s.wall)).applyMatrix4(V.world.matrixWorld), 1.1, [.8, .9, .9]); V.stadiumPreview = true; }
+    if (show) { clearWorld(); const m = await stadiumModel(SD.spec); shade(m.group, false, true); fitShadow(m.s.radius * 1.15); V.world.add(m.group); V.stadiumS = m.s; frame(new THREE.Box3(new THREE.Vector3(-m.s.radius, -m.s.radius, 0), new THREE.Vector3(m.s.radius, m.s.radius, m.s.depth + m.s.wall)).applyMatrix4(V.world.matrixWorld), 1.1, [.8, .9, .9]); V.stadiumPreview = true; }
   } catch (e) { $('#sd-msg').innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
 async function refreshStadiums() { try { S.stadiums = await call('GET', 'stadiums'); } catch { } }
@@ -1152,6 +1270,7 @@ function partHTML(name, spec) {
         ${mech !== 'toggle' ? F('Bearing drag', input(`${P}.joint.damping`, j.damping, 'num', 'placeholder="0.000001"'), 'N·m·s per radian. Higher is stickier.') : ''}
         ${mech === 'free' ? field(`Limits (${j.type === 'slide' ? 'mm' : '°'})`, `<div class="row-2">${[0, 1].map(i => `<input type="text" inputmode="decimal" spellcheck="false" aria-label="Limit ${i ? 'max' : 'min'}" data-vec="${esc(P)}.joint.range" data-i="${i}" value="${j.range?.[i] ?? ''}" placeholder="${i ? 'max' : 'min'}">`).join('')}</div>`, 'Blank for no limit', '') : ''}` : ''}
       ${mech === 'impulse' ? F('Impulse (N·s)', input(`${P}.impulse`, spec.impulse, 'num', 'placeholder="0.14"')) : ''}
+      ${WEARMOD ? WEARMOD.jointsUI({ name, spec, cfg: S.cfg }) : ''}
       ${['toggle', 'lock', 'impulse'].includes(mech) ? `
         ${F('Core channel', input(`${P}.channel`, spec.channel, 'num', 'min="1" max="16" placeholder="none"'), 'For timed moves')}
         ${F('Trigger', select(`_trig.${name}`, trig || '', [['', 'Only by channel'], ['below_rpm', 'Once spin drops below'], ['while_above_rpm', 'Out while spin is above (centrifugal)'], ['above_rpm', 'Once spin is above'], ['above_tilt', 'Once tilt passes (°)'], ['on_hit', 'On every hit over (N)']]))}
@@ -1374,7 +1493,12 @@ function renderBattleResults() {
   <h3 style="margin-top:14px">Battles</h3><p class="muted">Pick a battle to watch it.</p>
   <table><thead><tr><th>#</th><th>Winner</th><th>Finish</th><th class="n">Time</th><th class="n">Hits</th></tr></thead><tbody>
   ${r.results.map((x, k) => `<tr class="click ${S.battle.watch === k ? 'sel' : ''}" tabindex="0" data-act="watch" data-k="${k}"><td>${k + 1}</td><td>${x.winner == null ? 'Draw' : esc(x.beys[x.winner])}</td><td>${x.finish.startsWith('time') || x.winner == null ? esc(x.finish) : x.eliminations.map(e => esc(e.name) + ' ' + esc(e.how)).join(', ')}</td><td class="n">${x.time} s</td><td class="n">${x.hits}</td></tr>`).join('')}
-  </tbody></table><div id="hits-table">${hitsHTML()}</div>`;
+  </tbody></table>${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
+}
+function modeEventsHTML() {
+  const ev = WEARMOD && V.result ? WEARMOD.gimmickEventsForTimeline(V.result) : [];
+  if (!ev.length) return '';
+  return `<h3 style="margin-top:14px">Gimmicks</h3><table><thead><tr><th class="n">Time</th><th>Bey</th><th>What happened</th></tr></thead><tbody>${ev.map(x => `<tr class="click" tabindex="0" data-act="seek-t" data-t="${x.t}"><td class="n">${fmt(x.t, 2)} s</td><td>${esc(S.battle?.result?.summary?.beys?.[x.bey]?.name ?? 'Bey ' + (x.bey + 1))}</td><td>${esc(x.label)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 async function watch(k) {
@@ -1793,6 +1917,10 @@ async function importFiles(files, name) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
+  const wa = e.target.closest('[data-wear-act]');
+  if (wa && WEARMOD && S.cfg) { if (WEARMOD.jointsAction(wa, S.cfg)) { scheduleSave(); renderProps(); } return; }
+  const st = e.target.closest('[data-act="seek-t"]');
+  if (st && V.replay) { seek(+st.dataset.t); return; }
   const tab = e.target.closest('.tabs [data-tab]');
   if (tab) { setWorkspace(tab.dataset.tab); return; }
   const eye = e.target.closest('[data-eye]');
@@ -1850,6 +1978,8 @@ document.addEventListener('click', async e => {
     if (act === 'ver-snap') { const note = prompt('Name this version', ''); if (note !== null) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions`, { note }); renderVersions(); status('Version saved'); } }
     if (act === 'ver-diff') { renderVersions(a.dataset.v); }
     if (act === 'ver-restore') { e.stopPropagation(); if (confirm('Restore this version? The current design is saved as a version first.')) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions/${encodeURIComponent(a.dataset.v)}/restore`); S.version[S.id] = (S.version[S.id] || 0) + 1; await selectBey(S.id); S.propTab = 'history'; renderProps(); status('Version restored'); } }
+    if (act === 'feat-start') { const n = curPart(); S.cfg.parts[n].features = [{ type: 'fillet', name: 'Round top edge', radius: 0.5, edges: 'top' }]; scheduleSave(true); P('features').dataset.fkey = ''; setTimeout(() => renderMod('features'), 600); }
+    if (act === 'feat-new') { let k = 1; while (S.cfg.parts['body' + k]) k++; const n = 'body' + k; S.cfg.parts[n] = { features: clone(STARTER), material: 'zinc' }; scheduleSave(true); setTimeout(() => selectPart(n), 900); }
     if (act === 'sd-preview') await sdPreview(true);
     if (act === 'sd-draw') { sdRead(); const pr = await call('POST', 'stadium/preview', { spec: SD.spec, samples: 41 }); modal('', true); openSketch($('#modal-body'), { points: pr.section.filter((p, k) => k % 2 === 0 || k === pr.section.length - 1).map(p => [p[0], p[1]]), title: 'Stadium cross-section', onApply: async str => { SD.spec.shape = 'profile'; SD.spec.profile = str.split(' ').map(p => p.split(',').map(Number)).sort((a, b) => a[0] - b[0]).filter((p, k, arr) => k === 0 || p[0] > arr[k - 1][0]); delete SD.spec.radius; delete SD.spec.depth; closeModal(); renderStadiumEditor(); sdPreview(true); } }); }
     if (act === 'sd-save') { sdRead(); const name = $('#sd-name').value.trim(); if (!name) throw new Error('Name the stadium first.'); SD.name = name; await call('POST', 'stadiums', { name, spec: SD.spec }); await refreshStadiums(); status(`Saved stadium ${name}`); renderStadiumEditor(); }
@@ -1901,7 +2031,7 @@ $('#file-pick').addEventListener('change', async e => {
     else { status('Importing…'); await afterImport(await importFiles(files)); }
   } catch (err) { status(err.message); alert(err.message); }
 });
-$('#modal').addEventListener('close', () => { $('#modal-body').innerHTML = ''; $('#modal').classList.remove('wide'); });
+$('#modal').addEventListener('close', () => { if ($('#modal').open) return; $('#modal-body').innerHTML = ''; $('#modal').classList.remove('wide'); });
 $('#vbar').addEventListener('click', e => {
   const v = e.target.closest('[data-view]'); if (v) return setView(v.dataset.view);
   const o = e.target.closest('[data-ov]'); if (o) return toggleOverlay(o.dataset.ov);
@@ -1975,6 +2105,56 @@ function goTab(t) { $(`.tabs [data-tab="${t}"]`)?.click(); }
 
 function curPart() { return V.sel || [...S.open].reverse().find(n => S.cfg?.parts?.[n]) || null; }
 
+let PREFS = {}, WEARMOD = null;
+loadMod('wear', 'wear').then(m => { WEARMOD = m; if (S.cfg) renderProps(); }).catch(() => {});
+async function openPrefs() { await loadMod('prefs', 'basics'); const m = await loadMod('prefs'); m.openPreferences({ call, modal, closeModal, status, esc, applyPrefs }); }
+async function openHelpFor(topic) { await loadMod('help', 'basics'); const m = await loadMod('help'); m.openHelp({ modal, closeModal, status, esc, run: id => runCommand(id) }, topic ?? m.helpFor(V.hoverPanel || '')); }
+async function applyPrefs(p) {
+  const old = PREFS; PREFS = p || {};
+  const m = await loadMod('prefs');
+  const th = m.resolveTheme(PREFS.theme);
+  if (th !== (document.documentElement.dataset.theme || 'dark')) setTheme(th);
+  if (MENUSPEC && (JSON.stringify(old.keymap || {}) !== JSON.stringify(PREFS.keymap || {}) || (old.menubar || 'auto') !== (PREFS.menubar || 'auto'))) {
+    $('#menubar').replaceChildren();
+    mountMenuBar($('#menubar'), { spec: m.applyKeymap(MENUSPEC, PREFS.keymap || {}), run: window.beysimRun, state: commandState, ...(PREFS.menubar && PREFS.menubar !== 'auto' ? { platform: PREFS.menubar === 'windows' ? 'win' : 'mac' } : {}) });
+  }
+  V.navPreset = PREFS['nav.preset'] || 'beysim';
+  if (V.controls) V.controls.mouseButtons = m.navButtons(V.navPreset, {}, THREE.MOUSE);
+  if (V.renderer && PREFS['viewport.pixel_ratio']) { V.renderer.setPixelRatio(Math.min(devicePixelRatio, +PREFS['viewport.pixel_ratio'])); resize(); }
+  if (V.grid && PREFS['viewport.grid'] != null) { V.grid.visible = !!PREFS['viewport.grid']; V.dirty = true; }
+  lsSet('beysim.welcomed', PREFS.welcome === false);
+}
+async function checkRecovery() {
+  let r; try { r = await call('GET', 'recovery'); } catch { return; }
+  r.items = (r?.items || []).filter(it => it.kind !== 'draft' || r.crashed);
+  if (!r.items.length) return;
+  const label = it => it.id.startsWith('journal:') ? `Unsaved changes to ${esc(it.bey || it.id.slice(8))}` : it.id.startsWith('draft:') ? `Draft: ${esc(it.id.slice(6))}` : `Interrupted ${esc(it.kind || 'job')}`;
+  modal(`<h2>${r.crashed ? 'beysim closed unexpectedly' : 'Recovered work'}</h2><p>These were saved automatically. Pick what to restore.</p>
+  <ul class="list">${r.items.map(it => `<li><label class="check-row"><input type="checkbox" data-rec="${esc(it.id)}" checked> ${label(it)}</label><span class="muted">${esc(new Date((it.time || 0) * 1000).toLocaleString())}</span></li>`).join('')}</ul>
+  <div class="actions"><button class="btn" id="rec-discard">Discard all</button><button class="btn primary" id="rec-go">Restore selected</button></div>`);
+  $('#rec-discard').onclick = async () => { await call('POST', 'recovery/discard', {}); closeModal(); status('Discarded recovered work'); };
+  $('#rec-go').onclick = async () => {
+    const items = $$('[data-rec]').filter(i => i.checked).map(i => i.dataset.rec);
+    const out = await call('POST', 'recovery/recover', { items });
+    await call('POST', 'recovery/discard', { items: $$('[data-rec]').filter(i => !i.checked).map(i => i.dataset.rec) }).catch(() => {});
+    closeModal();
+    const g = out.drafts?.gui; if (g) { if (g.battle && S.battle) Object.assign(S.battle, g.battle); if (g.stadium) SD.spec = g.stadium; if (g.lab) S.lab = g.lab; if (g.bey && S.beys.some(b => b.id === g.bey)) S.id = g.bey; }
+    await refreshBeys(); if (out.restored?.length) await selectBey(out.restored[0]);
+    status(`Restored ${items.length} item${items.length === 1 ? '' : 's'}`);
+  };
+}
+function draftState() { return { tab: S.tab, battle: S.battle && { slots: S.battle.slots, stadium: S.battle.stadium }, stadium: SD.spec, lab: S.lab, bey: S.id }; }
+function startDraftAutosave() {
+  let last = '';
+  const tick = () => { const d = JSON.stringify(draftState()); if (d !== last) { last = d; call('PUT', 'drafts/gui', { data: JSON.parse(d) }).catch(() => {}); } setTimeout(tick, 1000 * Math.max(5, +PREFS['autosave.interval'] || 30)); };
+  setTimeout(tick, 5000);
+}
+function reportErrors() {
+  const send = (message, extra = {}) => { try { call('POST', 'client-error', { message: String(message).slice(0, 2000), url: location.pathname, ...extra }).catch(() => {}); } catch { } };
+  addEventListener('error', e => send(e.message, { source: e.filename, line: e.lineno, col: e.colno, stack: e.error?.stack }));
+  addEventListener('unhandledrejection', e => send(e.reason?.message || e.reason, { stack: e.reason?.stack }));
+}
+
 function welcomeDialog() {
   const pick = ['azrael', 'stock-attack', 'stock-stamina'].filter(id => S.beys.some(b => b.id === id));
   modal(`<h2>Welcome to beysim</h2>
@@ -2030,7 +2210,7 @@ async function runCommand(id) {
     'toggle-rail': () => DOCK.isOpen('outliner') ? DOCK.close('outliner') : DOCK.show('outliner'), 'toggle-inspector': () => DOCK.isOpen('props') ? DOCK.close('props') : DOCK.show('props'),
     fullscreen: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(),
     'run-battle': async () => { if (S.tab !== 'battle') goTab('battle'); await new Promise(r => requestAnimationFrame(r)); $('[data-act="run-battle"]')?.click(); },
-    check: () => goTab('check'), shortcuts: () => shortcutsDialog(), welcome: () => welcomeDialog(), 'agents-help': () => { DOCK.show('agents'); renderPanel('agents'); }, about: () => aboutDialog(),
+    check: () => goTab('check'), shortcuts: () => shortcutsDialog(), welcome: () => welcomeDialog(), preferences: () => openPrefs(), help: () => openHelpFor(), 'console-open': () => { DOCK.show('pyconsole'); renderPanel('pyconsole'); }, 'agents-help': () => { DOCK.show('agents'); renderPanel('agents'); }, about: () => aboutDialog(),
   }[id];
   if (fn) await fn(); else status(`Unknown command ${id}`);
 }
@@ -2112,7 +2292,8 @@ window.beysimRun = id => runCommand(id).catch(e => status(e.message));
   if (lsGet('beysim.theme') === 'light') document.documentElement.dataset.theme = 'light';
   initViewer();
   try { MENUSPEC = await (await fetch('menus.json')).json(); mountMenuBar($('#menubar'), { spec: MENUSPEC, run: window.beysimRun, state: commandState }); } catch (e) { console.warn('menu bar', e); }
-  document.addEventListener('keydown', e => { if (e.key === 'F3' && !typing(e)) { e.preventDefault(); paletteOpen(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'F3' && !typing(e)) { e.preventDefault(); paletteOpen(); } if (e.key === 'F1') { e.preventDefault(); openHelpFor(); } });
+  $('#gl').addEventListener('pointerdown', e => { if (V.navPreset && V.navPreset !== 'beysim') loadMod('prefs').then(m => { V.controls.mouseButtons = m.navButtons(V.navPreset, e, THREE.MOUSE); }); }, true);
   bindContextMenu(P('outliner'), e => { const n = e.target.closest('[data-pnode]')?.dataset.pnode; const b = e.target.closest('[data-bey]')?.dataset.bey; if (n) return partMenu(n); if (b) return [{ id: 'ctxbey-open', label: 'Open' }, { id: 'duplicate', label: 'Duplicate' }, { id: 'export-print', label: 'Download Print Files' }, { sep: true }, { id: 'delete', label: 'Delete…' }]; return null; },
     { run: (id, e) => { const t = LASTCTX; if (t.n) return runPartCmd(t.n, id); if (id === 'ctxbey-open') return selectBey(t.b); return (S.id === t.b ? Promise.resolve() : selectBey(t.b)).then(() => window.beysimRun(id)); }, state: id => commandState(id) });
   bindContextMenu($('#gl'), e => {
@@ -2135,6 +2316,10 @@ window.beysimRun = id => runCommand(id).catch(e => status(e.message));
     await refreshBeys();
     if (S.beys.length) await selectBey(S.beys.find(b => b.id === 'azrael')?.id || S.beys[0].id); else render(true);
     render(true);
-    if (!lsGet('beysim.welcomed') && !new URLSearchParams(location.search).has('nowelcome')) welcomeDialog();
+    try { await applyPrefs(await call('GET', 'prefs')); } catch (e) { console.warn('prefs', e); }
+    reportErrors(); startDraftAutosave();
+    const q = new URLSearchParams(location.search);
+    if (!q.has('nowelcome')) await checkRecovery();
+    if (!lsGet('beysim.welcomed') && !q.has('nowelcome') && !$('#modal').open) welcomeDialog();
   } catch (e) { $('#dock').innerHTML = `<div class="error-box" style="margin:16px">Could not start: ${esc(e.message)}</div>`; console.error(e); }
 })();

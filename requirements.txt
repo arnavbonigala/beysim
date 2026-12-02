@@ -8,3 +8,5 @@ lxml
 networkx
 fast-simplification
 cascadio
+av
+tetgen

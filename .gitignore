@@ -6,3 +6,4 @@ print/
 .versions/
 .DS_Store
 *.log
+_skipped.*

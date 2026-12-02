@@ -39,6 +39,7 @@ function h(tag, attrs, text) {
   return n;
 }
 
+let MB_AC = null;
 export function mountMenuBar(el, { spec, run, state, platform = detectPlatform() }) {
   const visible = it => it[platform] !== false;
   const keyOf = it => (platform === 'win' && it.win_key) || it.key;
@@ -47,7 +48,7 @@ export function mountMenuBar(el, { spec, run, state, platform = detectPlatform()
   spec.menus.filter(visible).forEach(m => collect(m.items));
 
   let openTop = null, returnFocus = null, altAlone = false, tops = [];
-
+  MB_AC?.abort(); MB_AC = new AbortController(); const sig = { signal: MB_AC.signal };
   document.addEventListener('keydown', e => {
     altAlone = e.key === 'Alt';
     if (platform === 'win' && e.key === 'F10' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && tops.length) { e.preventDefault(); focusTop(tops[0]); return; }
@@ -61,7 +62,7 @@ export function mountMenuBar(el, { spec, run, state, platform = detectPlatform()
     if (s.disabled || s.hidden) return;
     if (openTop) leave();
     run(it.id);
-  });
+  }, sig);
 
   if (new URLSearchParams(location.search).get('native') === 'mac') { el.hidden = true; return; }
 
@@ -239,13 +240,13 @@ export function mountMenuBar(el, { spec, run, state, platform = detectPlatform()
     if (handled) { e.preventDefault(); e.stopPropagation(); }
   });
 
-  document.addEventListener('pointerdown', e => { altAlone = false; if (openTop && !el.contains(e.target)) closeAll(); }, true);
-  addEventListener('resize', closeAll);
+  document.addEventListener('pointerdown', e => { altAlone = false; if (openTop && !el.contains(e.target)) closeAll(); }, { capture: true, signal: MB_AC.signal });
+  addEventListener('resize', closeAll, sig);
   bar.addEventListener('scroll', closeAll);
   document.addEventListener('keyup', e => {
     if (platform !== 'win' || e.key !== 'Alt' || !altAlone) return;
     altAlone = false;
     e.preventDefault();
     el.contains(document.activeElement) ? leave() : focusTop(tops[0]);
-  });
+  }, sig);
 }
