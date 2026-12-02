@@ -71,6 +71,8 @@ class Run:
         import burst
         self.lock = burst.Lock(M, info)
         self.roots = {I['bid']: i for i, I in enumerate(info)}
+        import xseries
+        self.dash = xseries.Dash(M, info, xseries.CURRENT)
         for i, I in enumerate(info):
             b = I['b']
             tag = I['tag'] + '_'
@@ -112,6 +114,7 @@ class Run:
         self.mode[i] = to
 
     def pre(self, D):
+        self.dash.pre(D, self.dtc)
         self.w = [abs(D.qvel[I['v'] + 5]) * 60 / 2 / math.pi for I in self.info]
 
     def post(self, D, t, now, inc, impacts):
@@ -172,7 +175,7 @@ class Run:
         for x in impacts:
             if 'spin_rpm' in x:
                 per[x['a']].append(x['spin_rpm'][0]); per[x['b']].append(x['spin_rpm'][1])
-        return dict(mode_events=self.events, burst=self.lock.result(),
+        return dict(mode_events=self.events, burst=self.lock.result(), xdash=self.dash.result(),
                     spin_transfer=dict(contacts=sum('spin_rpm' in x for x in impacts), per_contact=[round(sum(d) / len(d), 1) if d else 0.0 for d in per],
                                        total=[round(float(sum(d)), 1) for d in per]),
                     contact_work=[{pn: dict(slide_m=round(float(w[0]), 4), impulse_Ns=round(float(w[1]), 4), work_J=round(float(w[2]), 5), contact_s=round(float(w[3]), 3),

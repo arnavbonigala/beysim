@@ -1,0 +1,5719 @@
+[
+ {
+  "name": "AFC 6-70H",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "6-70",
+   "Bit": "Hexa",
+   "LockChip": "AFC",
+   "MainBlade": "Courage",
+   "AssistBlade": "Slash"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "AFC Six Seventy Hexa",
+  "code": "G3607",
+  "source": "https://beyblade.fandom.com/wiki/AFC_6-70H"
+ },
+ {
+  "name": "AeroPegasus 3-70A",
+  "weight_g": 47.2,
+  "parts": {
+   "BladeX": "AeroPegasus",
+   "Ratchet": "3-70",
+   "Bit": "Accel"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Beyblade-X-Rare-Bey-Get-Battle-CobaltDrake-AeroPegasus-ValkyrieVolt",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "AeroPegasus Three Seventy AccelAero Pegasus (anime/manga, English)",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/AeroPegasus_3-70A"
+ },
+ {
+  "name": "Antler Stag B 2-60HN",
+  "weight_g": 44.2,
+  "parts": {
+   "Ratchet": "2-60",
+   "Bit": "High Needle",
+   "LockChip": "Stag",
+   "MainBlade": "Antler",
+   "AssistBlade": "Bumper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Antler Stag Bumper Two Sixty High Needle",
+  "code": "G1684",
+  "source": "https://beyblade.fandom.com/wiki/Antler_Stag_B_2-60HN"
+ },
+ {
+  "name": "Arrow Wizard 4-80O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Arrow Wizard",
+   "Ratchet": "4-80",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": null,
+  "code": "G1755",
+  "source": "https://beyblade.fandom.com/wiki/Arrow_Wizard_4-80O"
+ },
+ {
+  "name": "BahamutBlitz BK1-50I",
+  "weight_g": 48.1,
+  "parts": {
+   "Ratchet": "1-50",
+   "Bit": "Ignition",
+   "LockChip": "Bahamut",
+   "AssistBlade": "Knuckle",
+   "MetalBlade": "Blitz",
+   "OverBlade": "Break"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-13-Starter-BahamutBlitz-BK1-50I",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Bahamut Blitz Break Knuckle One Fifty IgnitionBlitz Bahamut BK 1-50I (Hasbro)Blitz Bahamut (anime/manga, English)Black Dragon",
+  "code": "CX-13 (Takara Tomy)G4572 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/BahamutBlitz_BK1-50I"
+ },
+ {
+  "name": "BearScratch 5-60F",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "BearScratch",
+   "Ratchet": "5-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-37-Double-Xtreme-Stadium-Set-BearScratch-5-60F",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "BearScratch Five Sixty FlatSavage Bear 5-60F (Hasbro)Savage Bear (anime, English)",
+  "code": "BX-37 (Takara Tomy)G2735 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/BearScratch_5-60F"
+ },
+ {
+  "name": "BisonValor DB",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Disk Ball",
+   "RatchetBlade": "BisonValor"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "BisonValor Disk Ball",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/BisonValor_DB"
+ },
+ {
+  "name": "Bite Croc 3-60LF",
+  "weight_g": 42.5,
+  "parts": {
+   "BladeX": "Bite Croc",
+   "Ratchet": "3-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": null,
+  "code": "G0199",
+  "source": "https://beyblade.fandom.com/wiki/Bite_Croc_3-60LF"
+ },
+ {
+  "name": "BlackShell 4-60D",
+  "weight_g": 40.7,
+  "parts": {
+   "BladeX": "BlackShell",
+   "Ratchet": "4-60",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "BlackShell Four Sixty DotBlackTurtle 4-60D (Youngtoys)Obsidian Shell 4-60D (Hasbro)Obsidian Shell (anime, English)",
+  "code": "BX-35 (Takara Tomy)G1533 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/BlackShell_4-60D"
+ },
+ {
+  "name": "BlackShell 7-70WB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "BlackShell",
+   "Ratchet": "7-70",
+   "Bit": "Wall Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "BlackShell Seven Seventy Wall Ball",
+  "code": "CX-08",
+  "source": "https://beyblade.fandom.com/wiki/BlackShell_7-70WB"
+ },
+ {
+  "name": "BlackShell 9-80B",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "BlackShell",
+   "Ratchet": "9-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "BlackShell Nine Eighty Ball",
+  "code": "BX-35",
+  "source": "https://beyblade.fandom.com/wiki/BlackShell_9-80B"
+ },
+ {
+  "name": "BrachioWhip OW5-70Nr",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "5-70",
+   "Bit": "Narrow",
+   "LockChip": "Brachio",
+   "AssistBlade": "Wheel",
+   "MetalBlade": "Whip",
+   "OverBlade": "Outer"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "BrachioWhip Outer Wheel Five Seventy NarrowWhip Brachio OW 5-70Nr (Hasbro)Whip Brachio (anime/manga, English)",
+  "code": "CX-18 (Takara Tomy)G4566 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/BrachioWhip_OW5-70Nr"
+ },
+ {
+  "name": "BucksAntlers B2-60D",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "2-60",
+   "Bit": "Dot",
+   "LockChip": "Bucks",
+   "MainBlade": "Antlers",
+   "AssistBlade": "Bumper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "BucksAntlers Bumper 2-60 Dot",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/BucksAntlers_B2-60D"
+ },
+ {
+  "name": "BulletGriffon H",
+  "weight_g": 63.2,
+  "parts": {
+   "Bit": "Hexa",
+   "RatchetBlade": "BulletGriffon"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-19-Starter-BulletGryphon-H",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "BulletGriffon HexaBulletGryphon H (Official alternate spelling)Rocket Griffon H (Hasbro)Rocket Griffon (anime/manga, English)",
+  "code": "UX-19 (Takara Tomy)G4561 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/BulletGriffon_H"
+ },
+ {
+  "name": "Bumblebee 1-60W",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Bumblebee",
+   "Ratchet": "1-60",
+   "Bit": "Wedge"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Bumblebee One Sixty Wedge",
+  "code": "G3797BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Bumblebee_1-60W"
+ },
+ {
+  "name": "Bumblebee 3-60GP",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Bumblebee",
+   "Ratchet": "3-60",
+   "Bit": "Gear Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Bumblebee Three Sixty Gear Point",
+  "code": "G1692",
+  "source": "https://beyblade.fandom.com/wiki/Bumblebee_3-60GP"
+ },
+ {
+  "name": "Buster Dran 5-70DB",
+  "weight_g": 46.4,
+  "parts": {
+   "BladeX": "Buster Dran",
+   "Ratchet": "5-70",
+   "Bit": "Disk Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "DranBuster 5-70DB",
+  "code": "G1751",
+  "source": "https://beyblade.fandom.com/wiki/Buster_Dran_5-70DB"
+ },
+ {
+  "name": "Captain America 4-70GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Captain America",
+   "Ratchet": "4-70",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Captain America Four Seventy Gear Ball",
+  "code": "G1690",
+  "source": "https://beyblade.fandom.com/wiki/Captain_America_4-70GB"
+ },
+ {
+  "name": "CerberusDark W1-60F",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "1-60",
+   "Bit": "Flat",
+   "LockChip": "Cerberus",
+   "MainBlade": "Dark",
+   "AssistBlade": "Wheel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "CerberusDark Wheel One Sixty Flat",
+  "code": "CX-08",
+  "source": "https://beyblade.fandom.com/wiki/CerberusDark_W1-60F"
+ },
+ {
+  "name": "CerberusFlame W5-80WB",
+  "weight_g": 46.9,
+  "parts": {
+   "Ratchet": "5-80",
+   "Bit": "Wall Ball",
+   "LockChip": "Cerberus",
+   "MainBlade": "Flame",
+   "AssistBlade": "Wheel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "CerberusFlame Wheel Five Eighty Wall BallFlame Cerberus W 5-80WB (Hasbro)Flame Cerberus (anime/manga, English)",
+  "code": "CX-08 (Takara Tomy)G2747 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CerberusFlame_W5-80WB"
+ },
+ {
+  "name": "CerberusReaper B0-80WB",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "0-80",
+   "Bit": "Wall Ball",
+   "LockChip": "Cerberus",
+   "MainBlade": "Reaper",
+   "AssistBlade": "Bumper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "CerberusReaper Bumper Zero Eighty Wall Ball",
+  "code": "BX-50",
+  "source": "https://beyblade.fandom.com/wiki/CerberusReaper_B0-80WB"
+ },
+ {
+  "name": "Chewbacca 4-80LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Chewbacca",
+   "Ratchet": "4-80",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Chewbacca Four Eighty Low Flat",
+  "code": "G1695",
+  "source": "https://beyblade.fandom.com/wiki/Chewbacca_4-80LF"
+ },
+ {
+  "name": "Circle Ghost 4-60LR",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Circle Ghost",
+   "Ratchet": "4-60",
+   "Bit": "Low Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Circle Ghost Four Sixty Low Rush",
+  "code": "G2755",
+  "source": "https://beyblade.fandom.com/wiki/Circle_Ghost_4-60LR"
+ },
+ {
+  "name": "Clamp Crab 9-65S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Clamp Crab",
+   "Ratchet": "9-65",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Clamp Crab Nine Sixty Five Spike",
+  "code": "G2759",
+  "source": "https://beyblade.fandom.com/wiki/Clamp_Crab_9-65S"
+ },
+ {
+  "name": "ClockMirage 4-55MO",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ClockMirage",
+   "Ratchet": "4-55",
+   "Bit": "Metal Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ClockMirage Four Fifty Five Metal Orb",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/ClockMirage_4-55MO"
+ },
+ {
+  "name": "ClockMirage 4-55S",
+  "weight_g": 44.5,
+  "parts": {
+   "BladeX": "ClockMirage",
+   "Ratchet": "4-55",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ClockMirage Four Fifty Five Spike",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/ClockMirage_4-55S"
+ },
+ {
+  "name": "ClockMirage 9-65B",
+  "weight_g": 44.3,
+  "parts": {
+   "BladeX": "ClockMirage",
+   "Ratchet": "9-65",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ClockMirage Nine Sixty FiveMirage Clock 9-65B (Hasbro)Mirage Clock (anime/manga, English)PackunMirage (Packun's; anime, Japanese)Mirage Packun (Packun's; anime, English)",
+  "code": "UX-16 (Takara Tomy)G2737 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ClockMirage_9-65B"
+ },
+ {
+  "name": "CobaltDragoon 2-60C",
+  "weight_g": 46.1,
+  "parts": {
+   "BladeX": "CobaltDragoon",
+   "Ratchet": "2-60",
+   "Bit": "Cyclone"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-34-DX-Starter-CobaltDragoon-2-60C",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "CobaltDragoon Two Sixty CycloneCobalt Dragoon 2-60C (Hasbro)Cobalt Dragoon (anime, English)",
+  "code": "BX-34 (Takara Tomy)G1491 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDragoon_2-60C"
+ },
+ {
+  "name": "CobaltDragoon 4-55WB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CobaltDragoon",
+   "Ratchet": "4-55",
+   "Bit": "Wall Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "left",
+  "type": "stamina",
+  "aka": "CobaltDragoon Four Fifty Five Wall Ball",
+  "code": "CX-08",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDragoon_4-55WB"
+ },
+ {
+  "name": "CobaltDragoon 9-60F",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CobaltDragoon",
+   "Ratchet": "9-60",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "CobaltDragoon Nine Sixty Flat",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDragoon_9-60F"
+ },
+ {
+  "name": "CobaltDragoon 9-80F",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CobaltDragoon",
+   "Ratchet": "9-80",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "CobaltDragoon Nine Eighty Flat",
+  "code": "BX-48",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDragoon_9-80F"
+ },
+ {
+  "name": "CobaltDrake 4-60F",
+  "weight_g": 46.5,
+  "parts": {
+   "BladeX": "CobaltDrake",
+   "Ratchet": "4-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-Cobalt-Drake-4-60F-Rare-Bey-Get-Battle-Prize",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "CobaltDrake Four Sixty FlatCobalt Drake 4-60F (Hasbro)Cobalt Drake (anime/manga, English)",
+  "code": "BX-00 (Takara Tomy)G2736 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDrake_4-60F"
+ },
+ {
+  "name": "CobaltDrake 9-60R",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CobaltDrake",
+   "Ratchet": "9-60",
+   "Bit": "Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "CobaltDrake Nine Sixty Rush",
+  "code": "BX-46",
+  "source": "https://beyblade.fandom.com/wiki/CobaltDrake_9-60R"
+ },
+ {
+  "name": "Crest Leon 4-55A",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Crest Leon",
+   "Ratchet": "4-55",
+   "Bit": "Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Crest Leon Four Fifty Five Accel",
+  "code": "G2759",
+  "source": "https://beyblade.fandom.com/wiki/Crest_Leon_4-55A"
+ },
+ {
+  "name": "CrimsonGaruda 4-70TP",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CrimsonGaruda",
+   "Ratchet": "4-70",
+   "Bit": "Trans Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "CrimsonGaruda Four Seventy Trans PointScarlet Garuda 4-70TP (Hasbro)Scarlet Garuda (anime; English)",
+  "code": "BX-38 (Takara Tomy)G1673 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CrimsonGaruda_4-70TP"
+ },
+ {
+  "name": "CrimsonGaruda 7-80GU",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "CrimsonGaruda",
+   "Ratchet": "7-80",
+   "Bit": "Gear Unite"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "CrimsonGaruda Seven Eighty Gear Unite",
+  "code": "CX-17",
+  "source": "https://beyblade.fandom.com/wiki/CrimsonGaruda_7-80GU"
+ },
+ {
+  "name": "CrocoCrunch 2-60Q",
+  "weight_g": 42.5,
+  "parts": {
+   "BladeX": "CrocoCrunch",
+   "Ratchet": "2-60",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "CrocoCrunch Two Sixty QuakeEmerald BeyCrocCrunch 2-60Q (Alternate official naming)Bite Croc 2-60Q (Hasbro)",
+  "code": "BX-00 (Takara Tomy)G3083 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CrocoCrunch_2-60Q"
+ },
+ {
+  "name": "CrocoTread TQ5-50GN",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "5-50",
+   "Bit": "Gear Needle",
+   "LockChip": "Croco",
+   "AssistBlade": "Quell",
+   "MetalBlade": "Tread",
+   "OverBlade": "Tough"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "CrocoTread Tough Quell Five Fifty Gear NeedleTread Croc TQ 5-50GN (Hasbro)Tread Croc (anime/manga, English)",
+  "code": "CX-19 (Takara Tomy)G4565 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/CrocoTread_TQ5-50GN"
+ },
+ {
+  "name": "Cutter Shinobi GF",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Gear Flat",
+   "RatchetBlade": "Cutter Shinobi"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Cutter Shinobi Gear Flat",
+  "code": "G3745",
+  "source": "https://beyblade.fandom.com/wiki/Cutter_Shinobi_GF"
+ },
+ {
+  "name": "Cutter Shinobi LF",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Low Flat",
+   "RatchetBlade": "Cutter Shinobi"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Cutter Shinobi Low Flat",
+  "code": "G1940",
+  "source": "https://beyblade.fandom.com/wiki/Cutter_Shinobi_LF"
+ },
+ {
+  "name": "Dagger Dran 4-70Q",
+  "weight_g": 44.7,
+  "parts": {
+   "BladeX": "Dagger Dran",
+   "Ratchet": "4-70",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": null,
+  "code": "G1670",
+  "source": "https://beyblade.fandom.com/wiki/Dagger_Dran_4-70Q"
+ },
+ {
+  "name": "Dagger Dran 7-55K",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Dagger Dran",
+   "Ratchet": "7-55",
+   "Bit": "Kick"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Dagger Dran Seven Fifty Five Kick",
+  "code": "G2763",
+  "source": "https://beyblade.fandom.com/wiki/Dagger_Dran_7-55K"
+ },
+ {
+  "name": "Darth Vader 4-60P",
+  "weight_g": 39.2,
+  "parts": {
+   "BladeX": "Darth Vader",
+   "Ratchet": "4-60",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Darth Vader Four Sixty Point",
+  "code": "G0290 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Darth_Vader_4-60P"
+ },
+ {
+  "name": "Doctor Doom 0-80LO",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Doctor Doom",
+   "Ratchet": "0-80",
+   "Bit": "Low Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Doctor Doom Zero Eighty Low Orb",
+  "code": "G3063BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Doctor_Doom_0-80LO"
+ },
+ {
+  "name": "DracielShield 7-60D",
+  "weight_g": 37.1,
+  "parts": {
+   "BladeX": "DracielShield",
+   "Ratchet": "7-60",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "DracielShield Seven Sixty DotDraciel Shield 7-60D (Hasbro)",
+  "code": "BX-00 (Takara Tomy)G2218 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DracielShield_7-60D"
+ },
+ {
+  "name": "DragoonStorm 4-60RA",
+  "weight_g": 34.5,
+  "parts": {
+   "BladeX": "DragoonStorm",
+   "Ratchet": "4-60",
+   "Bit": "Rubber Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "DragoonStorm Four Sixty Rubber AccelDragoon Storm 4-60RA (Hasbro)",
+  "code": "BX-00 (Takara Tomy)G1844 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DragoonStorm_4-60RA"
+ },
+ {
+  "name": "DrakeBrave G4-70I",
+  "weight_g": 53.3,
+  "parts": {
+   "Ratchet": "4-70",
+   "Bit": "Ignition",
+   "LockChip": "Drake",
+   "MainBlade": "Brave",
+   "AssistBlade": "Gravity"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Beyblade-X-Rare-Bey-Get-Battle",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DrakeBrave Gravity Four Seventy IgnitionCourage Drake (anime, English)Brave Drake (VIZ English manga typo)",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/DrakeBrave_G4-70I"
+ },
+ {
+  "name": "DranArc S2-70K",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "2-70",
+   "Bit": "Kick",
+   "LockChip": "Dran",
+   "MainBlade": "Arc",
+   "AssistBlade": "Slash"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "DranArc Slash Two Seventy Kick",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranArc_S2-70K"
+ },
+ {
+  "name": "DranBrave H6-60V",
+  "weight_g": 49.0,
+  "parts": {
+   "Ratchet": "6-60",
+   "Bit": "Vortex",
+   "LockChip": "Dran",
+   "MainBlade": "Brave",
+   "AssistBlade": "Heavy"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranBrave Heavy Six Sixty VortexCourage Dran H 6-60V (Hasbro)DranBrave Heavy (anime, Japanese)DranBrave EmperorMight Custom (manga, Japanese)Courage Dran (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/DranBrave_H6-60V"
+ },
+ {
+  "name": "DranBrave S6-60V",
+  "weight_g": 45.9,
+  "parts": {
+   "Ratchet": "6-60",
+   "Bit": "Vortex",
+   "LockChip": "Dran",
+   "MainBlade": "Brave",
+   "AssistBlade": "Slash"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-01-Starter-DranBrave-S6-60V",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranBrave Slash Six Sixty VortexCourage Dran S 6-60V (Hasbro)Courage Dran (anime, English)",
+  "code": "CX-01 (Takara Tomy)G1677 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranBrave_S6-60V"
+ },
+ {
+  "name": "DranBuster 1-60A",
+  "weight_g": 45.1,
+  "parts": {
+   "BladeX": "DranBuster",
+   "Ratchet": "1-60",
+   "Bit": "Accel"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-01-Starter-DranBuster-1-60A",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranBuster One Sixty AccelBuster Dran 1-60A (Hasbro)Buster Dran (anime, English)PackunBuster (Packun's; anime, Japanese)Buster Packun (Packun's; anime, English)",
+  "code": "UX-01 (Takara Tomy)G1536 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranBuster_1-60A"
+ },
+ {
+  "name": "DranBuster 2-80Q",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranBuster",
+   "Ratchet": "2-80",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranBuster Two Eighty Quake",
+  "code": "BX-48",
+  "source": "https://beyblade.fandom.com/wiki/DranBuster_2-80Q"
+ },
+ {
+  "name": "DranBuster 3-70N",
+  "weight_g": 44.9,
+  "parts": {
+   "BladeX": "DranBuster",
+   "Ratchet": "3-70",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "DranBuster Three Seventy Needle",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranBuster_3-70N"
+ },
+ {
+  "name": "DranBuster 5-80MN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranBuster",
+   "Ratchet": "5-80",
+   "Bit": "Metal Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "DranBuster Five Eighty Metal Needle",
+  "code": "CX-08",
+  "source": "https://beyblade.fandom.com/wiki/DranBuster_5-80MN"
+ },
+ {
+  "name": "DranDagger 2-80GP",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranDagger",
+   "Ratchet": "2-80",
+   "Bit": "Gear Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "DranDagger Two Eighty Gear Point",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranDagger_2-80GP"
+ },
+ {
+  "name": "DranDagger 4-60R",
+  "weight_g": 43.2,
+  "parts": {
+   "BladeX": "DranDagger",
+   "Ratchet": "4-60",
+   "Bit": "Rush"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-20-DranDagger-Deck-Set-DranDagger-4-60R",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranDagger Four Sixty RushDagger Dran 4-60R (Hasbro)Dagger Dran (anime, English)",
+  "code": "BX-20 (Takara Tomy)F9588 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranDagger_4-60R"
+ },
+ {
+  "name": "DranDagger 4-70P",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranDagger",
+   "Ratchet": "4-70",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranDagger Four Seventy Point",
+  "code": "BX-31",
+  "source": "https://beyblade.fandom.com/wiki/DranDagger_4-70P"
+ },
+ {
+  "name": "DranDagger 7-55G",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranDagger",
+   "Ratchet": "7-55",
+   "Bit": "Glide"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "DranDagger Seven Fifty Five Glide",
+  "code": "UX-18",
+  "source": "https://beyblade.fandom.com/wiki/DranDagger_7-55G"
+ },
+ {
+  "name": "DranDagger 9-60LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranDagger",
+   "Ratchet": "9-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranDagger Nine Sixty Low Flat",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranDagger_9-60LF"
+ },
+ {
+  "name": "DranStrike 4-50FF",
+  "weight_g": 49.4,
+  "parts": {
+   "Ratchet": "4-50",
+   "Bit": "Free Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-49-Started-DranStrike-4-50FF",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranStrike Four Fifty Free FlatStrike Dran 4-50FF (Hasbro)Strike Dran (anime/manga, English)",
+  "code": "BX-49 (Takara Tomy)G2742 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranStrike_4-50FF"
+ },
+ {
+  "name": "DranSword 1-60V",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranSword",
+   "Ratchet": "1-60",
+   "Bit": "Vortex"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranSword One Sixty Vortex",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranSword_1-60V"
+ },
+ {
+  "name": "DranSword 3-60F",
+  "weight_g": 43.2,
+  "parts": {
+   "BladeX": "DranSword",
+   "Ratchet": "3-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-01-Starter-Dran-Sword-3-60F",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "DranSword Three Sixty FlatSword Dran 3-60F (Hasbro)Sword Dran (anime, English)DranSword Metal Coat: Blue (Metal Coat: Blue; anime/manga, Japanese)Blue Sword Dran (Metal Coat: Blue; anime, English)Sword Dran Metal Coated Blue (Metal Coat: Blue, VIZ English manga)Sword Dran Metal Coat: Blue (Metal Coat: Blue; video games, English)DranSword V2 (Version 2.0; anime, Japanese)",
+  "code": "BX-01 (Takara Tomy)F9580 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranSword_3-60F"
+ },
+ {
+  "name": "DranSword 3-80B",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranSword",
+   "Ratchet": "3-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "DranSword Three Eighty BallSword Dran 3-80B (Hasbro)",
+  "code": "BX-14 (Takara Tomy)G1543 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DranSword_3-80B"
+ },
+ {
+  "name": "DranSword 4-80DB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "DranSword",
+   "Ratchet": "4-80",
+   "Bit": "Disk Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "DranSword Four Eighty Disk Ball",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/DranSword_4-80DB"
+ },
+ {
+  "name": "DranzerSpiral 3-80T",
+  "weight_g": 37.0,
+  "parts": {
+   "BladeX": "DranzerSpiral",
+   "Ratchet": "3-80",
+   "Bit": "Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Booster-Dranzer-Spiral-3-80T",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "DranzerSpiral Three Eighty TaperDranzer Spiral 3-80T (Hasbro)",
+  "code": "BX-00 (Takara Tomy, blue)F9584 (Hasbro, red)F9585 (Hasbro, green)G1842 (Hasbro, blue)",
+  "source": "https://beyblade.fandom.com/wiki/DranzerSpiral_3-80T"
+ },
+ {
+  "name": "DrigerSlash 4-80P",
+  "weight_g": 37.8,
+  "parts": {
+   "BladeX": "DrigerSlash",
+   "Ratchet": "4-80",
+   "Bit": "Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Booster-Driger-Slash-4-80P",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "DrigerSlash Four Eighty PointDriger Slash 4-80P (Hasbro)",
+  "code": "BX-00 (Takara Tomy)G1843 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/DrigerSlash_4-80P"
+ },
+ {
+  "name": "EmperorMight HOp",
+  "weight_g": 59.7,
+  "parts": {
+   "LockChip": "Emperor",
+   "MainBlade": "Might",
+   "AssistBlade": "Heavy"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-11-EmperorMight-Deck-Set-EmperorMight-HOp",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "EmperorMight Heavy OperateMight Emperor H Op (Hasbro)Might Emperor (anime/manga, English)Conqueror's Bey (anime, Japanese)The King of All Beys (anime, English)",
+  "code": "CX-11 (Takara Tomy)G3028 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/EmperorMight_HOp"
+ },
+ {
+  "name": "EvaArc B0-70E",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "0-70",
+   "Bit": "Elevate",
+   "LockChip": "Eva",
+   "MainBlade": "Arc",
+   "AssistBlade": "Bumper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "EvaArc Bumper Zero Seventy Elevate",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/EvaArc_B0-70E"
+ },
+ {
+  "name": "EvaBrave A1-70V",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "1-70",
+   "Bit": "Vortex",
+   "LockChip": "Eva",
+   "MainBlade": "Brave",
+   "AssistBlade": "Assault"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "EvaBrave Assault One Seventy Vortex",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/EvaBrave_A1-70V"
+ },
+ {
+  "name": "EvaBrush T2-70A",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "2-70",
+   "Bit": "Accel",
+   "LockChip": "Eva",
+   "MainBlade": "Brush",
+   "AssistBlade": "Turn"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "EvaBrush Turn Two Seventy Accel",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/EvaBrush_T2-70A"
+ },
+ {
+  "name": "Fang Leon T 4-60U",
+  "weight_g": 46.3,
+  "parts": {
+   "Ratchet": "4-60",
+   "Bit": "Unite",
+   "LockChip": "Leon",
+   "MainBlade": "Fang",
+   "AssistBlade": "Turn"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G2748-Fang-Leon-T-4-60U",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Fang Leon Turn Four Sixty Unite",
+  "code": "G2748",
+  "source": "https://beyblade.fandom.com/wiki/Fang_Leon_T_4-60U"
+ },
+ {
+  "name": "Fort Hornet R 7-60T",
+  "weight_g": 44.7,
+  "parts": {
+   "Ratchet": "7-60",
+   "Bit": "Taper",
+   "LockChip": "Hornet",
+   "MainBlade": "Fort",
+   "AssistBlade": "Round"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Fort Hornet Round Seven Sixty TaperHornetFort R7-60T (Takara Tomy)",
+  "code": "G1682 (Hasbro)CX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Fort_Hornet_R_7-60T"
+ },
+ {
+  "name": "FoxBlast R6-70A",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "6-70",
+   "Bit": "Accel",
+   "LockChip": "Fox",
+   "MainBlade": "Blast",
+   "AssistBlade": "Round"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "LeonFang Turn Nine Sixty Five High Taper",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/FoxBlast_R6-70A"
+ },
+ {
+  "name": "FoxBrush J0-80DB",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "0-80",
+   "Bit": "Disk Ball",
+   "LockChip": "Fox",
+   "MainBlade": "Brush",
+   "AssistBlade": "Jaggy"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "FoxBrush Jaggy Zero Eighty Disk Ball",
+  "code": "CX-06",
+  "source": "https://beyblade.fandom.com/wiki/FoxBrush_J0-80DB"
+ },
+ {
+  "name": "FoxBrush J2-60U",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "2-60",
+   "Bit": "Unite",
+   "LockChip": "Fox",
+   "MainBlade": "Brush",
+   "AssistBlade": "Jaggy"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "FoxBrush Jaggy Two Sixty Unite",
+  "code": "CX-06",
+  "source": "https://beyblade.fandom.com/wiki/FoxBrush_J2-60U"
+ },
+ {
+  "name": "FoxBrush J9-70GR",
+  "weight_g": 45.3,
+  "parts": {
+   "Ratchet": "9-70",
+   "Bit": "Gear Rush",
+   "LockChip": "Fox",
+   "MainBlade": "Brush",
+   "AssistBlade": "Jaggy"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "FoxBrush Jaggy Nine Seventy Gear RushBrush Fox J9-70GR (Hasbro)Brush Fox (anime/manga, English)",
+  "code": "CX-06 (Takara Tomy)G1681 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/FoxBrush_J9-70GR"
+ },
+ {
+  "name": "General Grievous 3-80HN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "General Grievous",
+   "Ratchet": "3-80",
+   "Bit": "High Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "General Grievous Three Eighty High Needle",
+  "code": "G1694 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/General_Grievous_3-80HN"
+ },
+ {
+  "name": "GhostCircle 0-80GB",
+  "weight_g": 36.3,
+  "parts": {
+   "BladeX": "GhostCircle",
+   "Ratchet": "0-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "GhostCircle Zero Eighty Gear BallCircle Ghost 0-80GB (Hasbro)Circle Ghost (anime/manga, English)",
+  "code": "UX-12 (Takara Tomy)G1687 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/GhostCircle_0-80GB"
+ },
+ {
+  "name": "GhostCircle 4-60H",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "GhostCircle",
+   "Ratchet": "4-60",
+   "Bit": "Hexa"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "GhostCircle Four Sixty Hexa",
+  "code": "UX-12",
+  "source": "https://beyblade.fandom.com/wiki/GhostCircle_4-60H"
+ },
+ {
+  "name": "GhostCircle M-85DS",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "GhostCircle",
+   "Ratchet": "M-85",
+   "Bit": "Disk Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "GhostCircle M Eighty Five Disk Spike",
+  "code": "BX-50",
+  "source": "https://beyblade.fandom.com/wiki/GhostCircle_M-85DS"
+ },
+ {
+  "name": "Gill Shark 4-70O",
+  "weight_g": 38.0,
+  "parts": {
+   "BladeX": "Gill Shark",
+   "Ratchet": "4-70",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": null,
+  "code": "G1686",
+  "source": "https://beyblade.fandom.com/wiki/Gill_Shark_4-70O"
+ },
+ {
+  "name": "Glare Cyclops 7-55FB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Glare Cyclops",
+   "Ratchet": "7-55",
+   "Bit": "Free Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Glare Cyclops Seven Fifty Five Free Ball",
+  "code": "G4569",
+  "source": "https://beyblade.fandom.com/wiki/Glare_Cyclops_7-55FB"
+ },
+ {
+  "name": "GloryValkyrie LF",
+  "weight_g": 45.4,
+  "parts": {
+   "Bit": "Low Flat",
+   "RatchetBlade": "GloryValkyrie"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-20-Starter-GloryValkyrie-LF",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Glory Valkyrie Low FlatGlory Valkerion LF (Hasbro)Glory Valkerion (anime/manga, English)",
+  "code": "UX-20 (Takara Tomy)G4568 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/GloryValkyrie_LF"
+ },
+ {
+  "name": "GoatTackle 7-70T",
+  "weight_g": 41.0,
+  "parts": {
+   "BladeX": "GoatTackle",
+   "Ratchet": "7-70",
+   "Bit": "Taper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "GoatTackle Seven Seventy Taper",
+  "code": "BX-46",
+  "source": "https://beyblade.fandom.com/wiki/GoatTackle_7-70T"
+ },
+ {
+  "name": "GolemRock 1-60UN",
+  "weight_g": 41.9,
+  "parts": {
+   "BladeX": "GolemRock",
+   "Ratchet": "1-60",
+   "Bit": "Under Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-13-Booster-GolemRock-1-60UN",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "GolemRock One Sixty Under NeedleRock Golem 1-60UN (Hasbro)Rock Golem (anime/manga, English)",
+  "code": "UX-13 (Takara Tomy)G1676 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/GolemRock_1-60UN"
+ },
+ {
+  "name": "GolemRock M-85HN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "GolemRock",
+   "Ratchet": "M-85",
+   "Bit": "High Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "GolemRock M Eighty Five High NeedleRock Golem M-85HN (Hasbro)",
+  "code": "CX-11 (Takara Tomy)G3028 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/GolemRock_M-85HN"
+ },
+ {
+  "name": "Green Goblin 9-80HT",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Green Goblin",
+   "Ratchet": "9-80",
+   "Bit": "High Taper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Green Goblin Nine Eighty High Taper",
+  "code": "G1691",
+  "source": "https://beyblade.fandom.com/wiki/Green_Goblin_9-80HT"
+ },
+ {
+  "name": "Grogu 3-85E",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Grogu",
+   "Ratchet": "3-85",
+   "Bit": "Elevate"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Grogu Three Eighty Five Elevate",
+  "code": "G3061",
+  "source": "https://beyblade.fandom.com/wiki/Grogu_3-85E"
+ },
+ {
+  "name": "Gust Bat 3-85GP",
+  "weight_g": 43.2,
+  "parts": {
+   "BladeX": "Gust Bat",
+   "Ratchet": "3-85",
+   "Bit": "Gear Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Gust Bat Three Eighty Five Gear Point",
+  "code": "G2733",
+  "source": "https://beyblade.fandom.com/wiki/Gust_Bat_3-85GP"
+ },
+ {
+  "name": "Hack Viking 4-55O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Hack Viking",
+   "Ratchet": "4-55",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Hack Viking Four Fifty Five Orb",
+  "code": "G2755",
+  "source": "https://beyblade.fandom.com/wiki/Hack_Viking_4-55O"
+ },
+ {
+  "name": "HeavensRing 0-80DS",
+  "weight_g": 48.1,
+  "parts": {
+   "Ratchet": "0-80",
+   "Bit": "Disk Spike"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G4571-Starter-Ring-Aether-0-80DS",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "HeavensRing Zero Eighty Disk SpikeRing Aether 0-80DS (Hasbro)Ring Aether (anime, English)",
+  "code": "BX-50 (Takara Tomy)G4571 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HeavensRing_0-80DS"
+ },
+ {
+  "name": "HeavensRing 6-60TP",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HeavensRing",
+   "Ratchet": "6-60",
+   "Bit": "Trans Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HeavensRing Six Sixty Trans Point",
+  "code": "BX-50",
+  "source": "https://beyblade.fandom.com/wiki/HeavensRing_6-60TP"
+ },
+ {
+  "name": "HellsArc T3-85O",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-85",
+   "Bit": "Orb",
+   "LockChip": "Hells",
+   "MainBlade": "Arc",
+   "AssistBlade": "Turn"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "HellsArc Turn Three Eighty Five Orb",
+  "code": "CX-05",
+  "source": "https://beyblade.fandom.com/wiki/HellsArc_T3-85O"
+ },
+ {
+  "name": "HellsBrave J3-60GF",
+  "weight_g": 46.5,
+  "parts": {
+   "Ratchet": "3-60",
+   "Bit": "Gear Flat",
+   "LockChip": "Hells",
+   "MainBlade": "Brave",
+   "AssistBlade": "Jaggy"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "HellsBrave Jaggy Three Sixty Gear Flat",
+  "code": "UX-15",
+  "source": "https://beyblade.fandom.com/wiki/HellsBrave_J3-60GF"
+ },
+ {
+  "name": "HellsChain 5-60HT",
+  "weight_g": 42.0,
+  "parts": {
+   "BladeX": "HellsChain",
+   "Ratchet": "5-60",
+   "Bit": "High Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-21-HellsChain-Deck-Set-HellsChain-5-60HT",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsChain Five Sixty High TaperChain Incendio 5-60HT (Hasbro)Chain Incendio (anime, English)",
+  "code": "BX-21 (Takara Tomy)G0196 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsChain_5-60HT"
+ },
+ {
+  "name": "HellsChain 9-80O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HellsChain",
+   "Ratchet": "9-80",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "HellsChain Nine Eighty Orb",
+  "code": "BX-31",
+  "source": "https://beyblade.fandom.com/wiki/HellsChain_9-80O"
+ },
+ {
+  "name": "HellsHammer 3-70H",
+  "weight_g": 42.0,
+  "parts": {
+   "BladeX": "HellsHammer",
+   "Ratchet": "3-70",
+   "Bit": "Hexa"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-02-Starter-HellsHammer-3-70H",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsHammer Three Seventy HexaHammer Incendio 3-70H (Hasbro)Hammer Incendio (anime, English)PackunHammer (Packun's; anime, Japanese)Hammer Packun (Packun's; anime, English)",
+  "code": "UX-02 (Takara Tomy)G1752 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsHammer_3-70H"
+ },
+ {
+  "name": "HellsHammer 3-85GU",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HellsHammer",
+   "Ratchet": "3-85",
+   "Bit": "Gear Unite"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsHammer Three Eighty Five Gear Unite",
+  "code": "CX-17",
+  "source": "https://beyblade.fandom.com/wiki/HellsHammer_3-85GU"
+ },
+ {
+  "name": "HellsNether Z",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Zap",
+   "RatchetBlade": "HellsNether"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsNether ZapNether Incendio Z (Hasbro)Nether Incendio (anime/manga, English)",
+  "code": "UX-21 (Takara Tomy)G4564 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsNether_Z"
+ },
+ {
+  "name": "HellsReaper T4-70K",
+  "weight_g": 45.1,
+  "parts": {
+   "Ratchet": "4-70",
+   "Bit": "Kick",
+   "LockChip": "Hells",
+   "MainBlade": "Reaper",
+   "AssistBlade": "Turn"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-05-Random-Booster-Vol-6-Rares-HellsReaper-T4-70K-RhinoReaper-C4-55D",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsReaper Turn Four Seventy KickReaper Incendio T 4-70K (Hasbro)Reaper Incendio (anime, English)",
+  "code": "CX-05 (Takara Tomy)G1678 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsReaper_T4-70K"
+ },
+ {
+  "name": "HellsReaper TOp",
+  "weight_g": 50.6,
+  "parts": {
+   "LockChip": "Hells",
+   "MainBlade": "Reaper",
+   "AssistBlade": "Turn"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsReaper Turn OperateReaper Incendio T Op (Hasbro)HellsReaper Operate (anime, Japanese)HellsReaper EmperorMight Custom (manga, Japanese)Reaper Incendio (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/HellsReaper_TOp"
+ },
+ {
+  "name": "HellsScythe 3-80B",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HellsScythe",
+   "Ratchet": "3-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "HellsScythe Three Eighty BallScythe Incendio 3-80B (Hasbro)",
+  "code": "BX-08 (Takara Tomy)G0285 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsScythe_3-80B"
+ },
+ {
+  "name": "HellsScythe 3-80F",
+  "weight_g": 42.2,
+  "parts": {
+   "BladeX": "HellsScythe",
+   "Ratchet": "3-80",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-HellsScythe-3-80F-SP-X-Bey-CoroCoro-Mail-Order-Bey",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "HellsScythe Three Eighty FlatSP X BeySpecial Cross Bey",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/HellsScythe_3-80F"
+ },
+ {
+  "name": "HellsScythe 3-85GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HellsScythe",
+   "Ratchet": "3-85",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "HellsScythe Three Eighty Five Gear Ball",
+  "code": "BX-48",
+  "source": "https://beyblade.fandom.com/wiki/HellsScythe_3-85GB"
+ },
+ {
+  "name": "HellsScythe 4-60T",
+  "weight_g": 41.4,
+  "parts": {
+   "BladeX": "HellsScythe",
+   "Ratchet": "4-60",
+   "Bit": "Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-02-Starter-Hells-Scythe-4-60T",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "HellsScythe Four Sixty TaperScythe Incendio 4-60T (Hasbro)Scythe Incendio (anime, English)",
+  "code": "BX-02 (Takara Tomy)F9583 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/HellsScythe_4-60T"
+ },
+ {
+  "name": "HellsScythe 4-80LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HellsScythe",
+   "Ratchet": "4-80",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "HellsScythe Four Eighty Low Flat",
+  "code": "BX-14",
+  "source": "https://beyblade.fandom.com/wiki/HellsScythe_4-80LF"
+ },
+ {
+  "name": "HorusShatter 1-60BS",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "HorusShatter",
+   "Ratchet": "1-60",
+   "Bit": "Bound Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "HorusShatter One Sixty Bound Spike",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/HorusShatter_1-60BS"
+ },
+ {
+  "name": "HorusShatter 3-85MO",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-85",
+   "Bit": "Metal Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "HorusShatter Three Eighty Five Metal OrbShatter Horus 3-85MO (Hasbro)-->Shatter Horus (anime/manga, English)",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/HorusShatter_3-85MO"
+ },
+ {
+  "name": "Hover Wyvern 3-85N",
+  "weight_g": 41.7,
+  "parts": {
+   "BladeX": "Hover Wyvern",
+   "Ratchet": "3-85",
+   "Bit": "Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G0842-Drop-Attack-Battle-Set-Hover-Wyvern-3-85N",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Hover Wyvern Three Eighty Five Needle",
+  "code": "G0842",
+  "source": "https://beyblade.fandom.com/wiki/Hover_Wyvern_3-85N"
+ },
+ {
+  "name": "Hulk 3-85N",
+  "weight_g": 39.7,
+  "parts": {
+   "BladeX": "Hulk",
+   "Ratchet": "3-85",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Hulk Three Eighty Five Needle",
+  "code": "G3064BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Hulk_3-85N"
+ },
+ {
+  "name": "Hurricane Enlil IS 7-55T",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "7-55",
+   "Bit": "Taper",
+   "LockChip": "Enlil",
+   "AssistBlade": "Slash",
+   "MetalBlade": "Hurricane",
+   "OverBlade": "I"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Hurricane Enlil I Slash Seven Fifty Five Taper",
+  "code": "G2750",
+  "source": "https://beyblade.fandom.com/wiki/Hurricane_Enlil_IS_7-55T"
+ },
+ {
+  "name": "ImpactDrake 5-70O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ImpactDrake",
+   "Ratchet": "5-70",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ImpactDrake Five Seventy OrbImpactDrake Stamina Custom (anime, Japanese)Impact Drake Stamina Paradigm (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/ImpactDrake_5-70O"
+ },
+ {
+  "name": "ImpactDrake 7-55FB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ImpactDrake",
+   "Ratchet": "7-55",
+   "Bit": "Free Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ImpactDrake Seven Fifty Five Free Ball",
+  "code": "BX-50",
+  "source": "https://beyblade.fandom.com/wiki/ImpactDrake_7-55FB"
+ },
+ {
+  "name": "ImpactDrake 7-80GP",
+  "weight_g": 49.1,
+  "parts": {
+   "BladeX": "ImpactDrake",
+   "Ratchet": "7-80",
+   "Bit": "Gear Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "ImpactDrake Seven Eighty Gear PointImpactDrake Balance Custom (anime, Japanese)Impact Drake Balance Paradigm (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/ImpactDrake_7-80GP"
+ },
+ {
+  "name": "ImpactDrake 9-60LR",
+  "weight_g": 47.1,
+  "parts": {
+   "BladeX": "ImpactDrake",
+   "Ratchet": "9-60",
+   "Bit": "Low Rush"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-11-Starter-ImpactDrake-9-60LR",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ImpactDrake Nine Sixty Low RushImpact Drake 9-60LR (Hasbro)Impact Drake (anime, English)Demon Dragon (anime, Japanese)Dread Dragon (anime, English)",
+  "code": "UX-11 (Takara Tomy)G0842 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ImpactDrake_9-60LR"
+ },
+ {
+  "name": "Iron Man 4-80B",
+  "weight_g": 41.1,
+  "parts": {
+   "BladeX": "Iron Man",
+   "Ratchet": "4-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Iron Man Four Eighty Ball",
+  "code": "G0287 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Iron_Man_4-80B"
+ },
+ {
+  "name": "KidHunt K4-70TK",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "4-70",
+   "Bit": "Trans Kick",
+   "LockChip": "Kid",
+   "MainBlade": "Hunt",
+   "AssistBlade": "Knuckle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "KidHunt Knuckle Four Seventy Trans Kick",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/KidHunt_K4-70TK"
+ },
+ {
+  "name": "Knife Shinobi 4-80HN",
+  "weight_g": 40.1,
+  "parts": {
+   "BladeX": "Knife Shinobi",
+   "Ratchet": "4-80",
+   "Bit": "High Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Knife Shinobi Four Eighty High NeedleShinobiKnife 4-80HN (Takara Tomy)ShinobiKnife (anime, Japanese)NinjaKnife (anime, Korean)",
+  "code": "G0190",
+  "source": "https://beyblade.fandom.com/wiki/Knife_Shinobi_4-80HN"
+ },
+ {
+  "name": "KnightFortress GV8-70UN",
+  "weight_g": 47.4,
+  "parts": {
+   "Ratchet": "8-70",
+   "Bit": "Under Needle",
+   "LockChip": "Knight",
+   "AssistBlade": "Vertical",
+   "MetalBlade": "Fortress",
+   "OverBlade": "Guard"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-14-Starter-KnightFortress-GV8-70UN",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "KnightFortress Guard Vertical Eight Seventy Under NeedleArmor Knight GV 8-70UN (Hasbro)Armor Knight (anime/manga, English)",
+  "code": "CX-14 (Takara Tomy)G4563 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightFortress_GV8-70UN"
+ },
+ {
+  "name": "KnightLance 3-60LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "KnightLance",
+   "Ratchet": "3-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-21-HellsChain-Deck-Set-HellsChain-5-60HT",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "KnightLance Three Sixty Low FlatLance Knight 3-60LF (Hasbro)",
+  "code": "BX-21 (Takara Tomy)G1671 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightLance_3-60LF"
+ },
+ {
+  "name": "KnightLance 4-60GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "KnightLance",
+   "Ratchet": "4-60",
+   "Bit": "Gear Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-24-Random-Booster-Vol-2-Rare-WyvernGale-5-80GB",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "KnightLance Four Sixty Gear Ball",
+  "code": "BX-24",
+  "source": "https://beyblade.fandom.com/wiki/KnightLance_4-60GB"
+ },
+ {
+  "name": "KnightLance 4-80HN",
+  "weight_g": 42.1,
+  "parts": {
+   "BladeX": "KnightLance",
+   "Ratchet": "4-80",
+   "Bit": "High Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-13-Booster-KnightLance-4-80HN",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "KnightLance Four Eighty High NeedleLance Knight 4-80HN (Hasbro)Lance Knight (anime, English)",
+  "code": "BX-13 (Takara Tomy)G0184 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightLance_4-80HN"
+ },
+ {
+  "name": "KnightMail 3-85BS",
+  "weight_g": 43.4,
+  "parts": {
+   "BladeX": "KnightMail",
+   "Ratchet": "3-85",
+   "Bit": "Bound Spike"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-10-Customize-Set-U-KnightMail-3-85BS-PteraSwing",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "KnightMail Three Eighty-Five Bound SpikeMail Knight 3-85BS (Hasbro)Mail Knight (anime, English)",
+  "code": "UX-10 (Takara Tomy)G3195 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightMail_3-85BS"
+ },
+ {
+  "name": "KnightShield 3-80N",
+  "weight_g": 41.5,
+  "parts": {
+   "BladeX": "KnightShield",
+   "Ratchet": "3-80",
+   "Bit": "Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-04-Starter-Knight-Shield-3-80N",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "KnightShield Three Eighty NeedleHelm Knight 3-80N (Hasbro)Helm Knight (anime, English)",
+  "code": "BX-04 (Takara Tomy)F9581 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightShield_3-80N"
+ },
+ {
+  "name": "KnightShield 4-60LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "KnightShield",
+   "Ratchet": "4-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "KnightShield Four Sixty Low Flat",
+  "code": "BX-14",
+  "source": "https://beyblade.fandom.com/wiki/KnightShield_4-60LF"
+ },
+ {
+  "name": "KnightShield 4-80T",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "KnightShield",
+   "Ratchet": "4-80",
+   "Bit": "Taper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "KnightShield Four Eighty Taper",
+  "code": "BX-08",
+  "source": "https://beyblade.fandom.com/wiki/KnightShield_4-80T"
+ },
+ {
+  "name": "KnightShield 5-80T",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "KnightShield",
+   "Ratchet": "5-80",
+   "Bit": "Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-20-DranDagger-Deck-Set-DranDagger-4-60R",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "KnightShield Five Eighty TaperHelm Knight 5-80T (Hasbro)",
+  "code": "BX-20 (Takara Tomy)G0198 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/KnightShield_5-80T"
+ },
+ {
+  "name": "KrakenWriggle S3-70O",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-70",
+   "Bit": "Orb",
+   "LockChip": "Kraken",
+   "MainBlade": "Wriggle",
+   "AssistBlade": "Slash"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "KrakenWriggle Slash Three Seventy Orb",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/KrakenWriggle_S3-70O"
+ },
+ {
+  "name": "LeonClaw 0-80E",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "LeonClaw",
+   "Ratchet": "0-80",
+   "Bit": "Elevate"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "LeonClaw Zero Eighty Elevate",
+  "code": "UX-12",
+  "source": "https://beyblade.fandom.com/wiki/LeonClaw_0-80E"
+ },
+ {
+  "name": "LeonClaw 3-80HN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "LeonClaw",
+   "Ratchet": "3-80",
+   "Bit": "High Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "LeonClaw Three Eighty High Needle",
+  "code": "BX-24",
+  "source": "https://beyblade.fandom.com/wiki/LeonClaw_3-80HN"
+ },
+ {
+  "name": "LeonClaw 5-60P",
+  "weight_g": 40.2,
+  "parts": {
+   "BladeX": "LeonClaw",
+   "Ratchet": "5-60",
+   "Bit": "Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-15-Starter-LeonClaw-5-60P",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "LeonClaw Five Sixty PointClaw Leon 5-60P (Hasbro)Claw Leon (anime, English)",
+  "code": "BX-15 (Takara Tomy)G0193 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/LeonClaw_5-60P"
+ },
+ {
+  "name": "LeonCrest 7-60GN",
+  "weight_g": 44.1,
+  "parts": {
+   "BladeX": "LeonCrest",
+   "Ratchet": "7-60",
+   "Bit": "Gear Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "LeonCrest Seven Sixty Gear NeedleCrest Leon 7-60GN (Hasbro)Crest Leon (anime, English)",
+  "code": "UX-06 (Takara Tomy)G1685 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/LeonCrest_7-60GN"
+ },
+ {
+  "name": "LeonCrest 9-80K",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "LeonCrest",
+   "Ratchet": "9-80",
+   "Bit": "Kick"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "LeonCrest Nine Eighty Kick",
+  "code": "CX-05",
+  "source": "https://beyblade.fandom.com/wiki/LeonCrest_9-80K"
+ },
+ {
+  "name": "LeonFang T4-60A",
+  "weight_g": 46.4,
+  "parts": {
+   "Ratchet": "4-60",
+   "Bit": "Accel",
+   "LockChip": "Leon",
+   "MainBlade": "Fang",
+   "AssistBlade": "Turn"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "LeonFang Turn Four Sixty AccelFang Leon T 4-60A",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/LeonFang_T4-60A"
+ },
+ {
+  "name": "LeonFang T9-65HT",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "9-65",
+   "Bit": "High Taper",
+   "LockChip": "Leon",
+   "MainBlade": "Fang",
+   "AssistBlade": "Turn"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "LeonFang Turn Nine Sixty Five High Taper",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/LeonFang_T9-65HT"
+ },
+ {
+  "name": "Lightning L-Drago 1-60F (Rapid-Hit Type)",
+  "weight_g": 41.7,
+  "parts": {
+   "BladeX": "Lightning L-Drago (Rapid-Hit Type)",
+   "Ratchet": "1-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Random-Booster-LightningL-Drago-1-60F",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "left",
+  "type": "attack",
+  "aka": "Lightning L-Drago One Sixty Flat (Rapid-Hit Type)",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/Lightning_L-Drago_1-60F_(Rapid-Hit_Type)"
+ },
+ {
+  "name": "Lightning L-Drago 1-60F (Upper Type)",
+  "weight_g": 42.2,
+  "parts": {
+   "BladeX": "Lightning L-Drago (Upper Type)",
+   "Ratchet": "1-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Random-Booster-LightningL-Drago-1-60F",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "left",
+  "type": "attack",
+  "aka": "Lightning L-Drago One Sixty Flat (Upper Type)",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/Lightning_L-Drago_1-60F_(Upper_Type)"
+ },
+ {
+  "name": "Luke Skywalker 4-80B",
+  "weight_g": 39.0,
+  "parts": {
+   "BladeX": "Luke Skywalker",
+   "Ratchet": "4-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Luke Skywalker Four Eighty Ball",
+  "code": "G0290 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Luke_Skywalker_4-80B"
+ },
+ {
+  "name": "LusterDragoon 6-60LC",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "6-60",
+   "Bit": "Low Cyclone"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "LusterDragoon Six Sixty Low CycloneLuster Dragoon (manga, English)",
+  "code": "BX-52TBA (Hasbro)-->",
+  "source": "https://beyblade.fandom.com/wiki/LusterDragoon_6-60LC"
+ },
+ {
+  "name": "Maguro Edge 3-60LF",
+  "weight_g": 43.0,
+  "parts": {
+   "BladeX": "MaguroEdge",
+   "Ratchet": "3-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "MaguroEdge Three Sixty Low FlatKeel Maguro (anime, English)TunaEdge (anime, Korean)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/Maguro_Edge_3-60LF"
+ },
+ {
+  "name": "MammothTusk 2-80E",
+  "weight_g": 42.1,
+  "parts": {
+   "BladeX": "MammothTusk",
+   "Ratchet": "2-80",
+   "Bit": "Elevate"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "MammothTusk Two Eighty Elevate",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/MammothTusk_2-80E"
+ },
+ {
+  "name": "MammothTusk 7-60S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "MammothTusk",
+   "Ratchet": "7-60",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "MammothTusk Seven Sixty Spike",
+  "code": "BX-48",
+  "source": "https://beyblade.fandom.com/wiki/MammothTusk_7-60S"
+ },
+ {
+  "name": "Megatron 4-80B",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Megatron",
+   "Ratchet": "4-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Megatron Four Eighty Ball",
+  "code": "G0353 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Megatron_4-80B"
+ },
+ {
+  "name": "MeteorDragoon 3-70J",
+  "weight_g": 48.0,
+  "parts": {
+   "BladeX": "MeteorDragoon",
+   "Ratchet": "3-70",
+   "Bit": "Jolt"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-17-Starter-MeteorDragoon-3-70J",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "left",
+  "type": "attack",
+  "aka": "MeteorDragoon Three Seventy JoltMeteoroid Dragoon 3-70J (Hasbro)Meteoroid Dragoon (anime/manga, English)",
+  "code": "UX-17 (Takara Tomy)G3491 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/MeteorDragoon_3-70J"
+ },
+ {
+  "name": "Miles Morales 1-60GN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Miles Morales",
+   "Ratchet": "1-60",
+   "Bit": "Gear Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Miles Morales One Sixty Gear Needle",
+  "code": "G1691",
+  "source": "https://beyblade.fandom.com/wiki/Miles_Morales_1-60GN"
+ },
+ {
+  "name": "Mister Fantastic 9-65A",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Mister Fantastic",
+   "Ratchet": "9-65",
+   "Bit": "Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Mister Fantastic Nine Sixty Five Accel",
+  "code": "G3063BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Mister_Fantastic_9-65A"
+ },
+ {
+  "name": "Moff Gideon 3-80N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Moff Gideon",
+   "Ratchet": "3-80",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Moff Gideon Three Eighty Needle",
+  "code": "F9589 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Moff_Gideon_3-80N"
+ },
+ {
+  "name": "Mosasaurus 9-60U",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Mosasaurus",
+   "Ratchet": "9-60",
+   "Bit": "Unite"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Mosasaurus Nine Sixty UniteRidge Triceratops 9-60U (Jurassic World Ver.)-->TriceraSpiky 9-60U (Jurassic World Ver.)",
+  "code": "G1898 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Mosasaurus_9-60U"
+ },
+ {
+  "name": "MummyCurse 4-60C",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "MummyCurse",
+   "Ratchet": "4-60",
+   "Bit": "Cyclone"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "MummyCurse Four Sixty Cyclone",
+  "code": "UX-18",
+  "source": "https://beyblade.fandom.com/wiki/MummyCurse_4-60C"
+ },
+ {
+  "name": "MummyCurse 7-55W",
+  "weight_g": 44.5,
+  "parts": {
+   "BladeX": "MummyCurse",
+   "Ratchet": "7-55",
+   "Bit": "Wedge"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "MummyCurse Seven Fifty Five WedgeCurse Mummy 7-55W (Hasbro)Curse Mummy (anime/manga, English)",
+  "code": "UX-18 (Takara Tomy)G2734 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/MummyCurse_7-55W"
+ },
+ {
+  "name": "NFC 9-60LO",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "9-60",
+   "Bit": "Low Orb",
+   "LockChip": "NFC",
+   "MainBlade": "Arc",
+   "AssistBlade": "Round"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "NFC Nine Sixty Low Orb",
+  "code": "G3607",
+  "source": "https://beyblade.fandom.com/wiki/NFC_9-60LO"
+ },
+ {
+  "name": "Obi-Wan Kenobi 4-60P",
+  "weight_g": 39.2,
+  "parts": {
+   "BladeX": "Obi-Wan Kenobi",
+   "Ratchet": "4-60",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Obi-Wan Kenobi Four Sixty Point",
+  "code": "G1694 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Obi-Wan_Kenobi_4-60P"
+ },
+ {
+  "name": "Obsidian Shell 3-85S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Obsidian Shell",
+   "Ratchet": "3-85",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Obsidian Shell Three Eighty Five Spike",
+  "code": "G2754",
+  "source": "https://beyblade.fandom.com/wiki/Obsidian_Shell_3-85S"
+ },
+ {
+  "name": "Optimus Primal 3-60F",
+  "weight_g": 43.6,
+  "parts": {
+   "BladeX": "Optimus Primal",
+   "Ratchet": "3-60",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Optimus Primal Three Sixty Flat",
+  "code": "G0352 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Optimus_Primal_3-60F"
+ },
+ {
+  "name": "Optimus Prime 4-60P",
+  "weight_g": 40.2,
+  "parts": {
+   "BladeX": "Optimus Prime",
+   "Ratchet": "4-60",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Optimus Prime Four Sixty Point",
+  "code": "G0353 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Optimus_Prime_4-60P"
+ },
+ {
+  "name": "Optimus Prime 7-70L",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Optimus Prime",
+   "Ratchet": "7-70",
+   "Bit": "Level"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Optimus Prime Seven Seventy Level",
+  "code": "G3797BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Optimus_Prime_7-70L"
+ },
+ {
+  "name": "OrochiCluster 6-60LF",
+  "weight_g": 44.8,
+  "parts": {
+   "BladeX": "OrochiCluster",
+   "Ratchet": "6-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-OrochiCluster-6-60LF-CoroCoro-Mail-Order",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "OrochiCluster Six Sixty Low FlatCoil Orochi 6-60LF (Hasbro)Coil Orochi (anime/manga, English)",
+  "code": "UX-00 (Takara Tomy)G2762 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/OrochiCluster_6-60LF"
+ },
+ {
+  "name": "Pearl Tiger 3-85WB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Pearl Tiger",
+   "Ratchet": "3-85",
+   "Bit": "Wall Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Pearl Tiger Three Eighty Five Wall Ball",
+  "code": "G2762",
+  "source": "https://beyblade.fandom.com/wiki/Pearl_Tiger_3-85WB"
+ },
+ {
+  "name": "PegasusBlast ATr",
+  "weight_g": 52.2,
+  "parts": {
+   "LockChip": "Pegasus",
+   "MainBlade": "Blast",
+   "AssistBlade": "Assault"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "PegasusBlast Assault Turbo Blast Pegasus A Tr (Hasbro)Blast Pegasus (anime/manga, English)",
+  "code": "CX-07 (Takara Tomy)G2350 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PegasusBlast_ATr"
+ },
+ {
+  "name": "PegasusBrush M3-85W",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-85",
+   "Bit": "Wedge",
+   "LockChip": "Pegasus",
+   "MainBlade": "Brush",
+   "AssistBlade": "Massive"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "PegasusBrush Massive Three Eighty Five Wedge",
+  "code": "UX-18",
+  "source": "https://beyblade.fandom.com/wiki/PegasusBrush_M3-85W"
+ },
+ {
+  "name": "PerseusDark B6-80W",
+  "weight_g": 46.0,
+  "parts": {
+   "Ratchet": "6-80",
+   "Bit": "Wedge",
+   "LockChip": "Perseus",
+   "MainBlade": "Dark",
+   "AssistBlade": "Bumper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "PerseusDark Bumper Six Eighty WedgeDark Perseus B 6-80W (Hasbro)Dark Perseus (anime, English)",
+  "code": "CX-03 (Takara Tomy)G1680 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PerseusDark_B6-80W"
+ },
+ {
+  "name": "PhoenixFeather 2-60N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "PhoenixFeather",
+   "Ratchet": "2-60",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "PhoenixFeather Two Sixty NeedleFeather Phoenix 2-60N (Hasbro)",
+  "code": "UX-12 (Takara Tomy)G2740 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixFeather_2-60N"
+ },
+ {
+  "name": "PhoenixFeather 3-60F",
+  "weight_g": 42.0,
+  "parts": {
+   "BladeX": "PhoenixFeather",
+   "Ratchet": "3-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CoroCoro-Exclusive-PhoenixFeather-Blade",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "PhoenixFeather Three Sixty FlatFeather Phoenix (anime, English)Crested Phoenix (manga, English (Shogakukan))",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/PhoenixFeather_3-60F"
+ },
+ {
+  "name": "PhoenixFeather 4-60LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "PhoenixFeather",
+   "Ratchet": "4-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "PhoenixFeather Four Sixty Low FlatFeather Phoenix 4-60LF",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/PhoenixFeather_4-60LF"
+ },
+ {
+  "name": "PhoenixFlare Z9-80WW",
+  "weight_g": 48.7,
+  "parts": {
+   "Ratchet": "9-80",
+   "Bit": "Wall Wedge",
+   "LockChip": "Phoenix",
+   "MainBlade": "Flare",
+   "AssistBlade": "Zillion"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "PhoenixFlare Zillion Nine Eighty Wall WedgeRadiance Phoenix Z 9-80WWRadiance Phoenix (anime/manga, English)",
+  "code": "CX-12",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixFlare_Z9-80WW"
+ },
+ {
+  "name": "PhoenixForce WHM-65MT",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "M-65",
+   "Bit": "Metal Taper",
+   "LockChip": "Phoenix",
+   "AssistBlade": "Heavy",
+   "MetalBlade": "Force",
+   "OverBlade": "Weight"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "PhoenixForce Weight Heavy M-65 Metal TaperPhoenix Force (manga, English)",
+  "code": "CX-20",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixForce_WHM-65MT"
+ },
+ {
+  "name": "PhoenixRudder 4-70LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "PhoenixRudder",
+   "Ratchet": "4-70",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "PhoenixRudder Four Seventy Low FlatRudder Phoenix 4-70LF (Hasbro)",
+  "code": "CX-05 (Takara Tomy)G2739 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixRudder_4-70LF"
+ },
+ {
+  "name": "PhoenixRudder 9-70G",
+  "weight_g": 43.3,
+  "parts": {
+   "BladeX": "PhoenixRudder",
+   "Ratchet": "9-70",
+   "Bit": "Glide"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-07-PhoenixRudder-Deck-Set-PhoenixRudder-9-70G",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "PhoenixRudder Nine Seventy GlideRudder Phoenix 9-70G (Hasbro)Rudder Phoenix (anime, English)",
+  "code": "UX-07 (Takara Tomy)G3393 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixRudder_9-70G"
+ },
+ {
+  "name": "PhoenixWing 5-80H",
+  "weight_g": 47.9,
+  "parts": {
+   "BladeX": "PhoenixWing",
+   "Ratchet": "5-80",
+   "Bit": "Hexa"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "PhoenixWing Five Eighty HexaSoar Phoenix 5-80H (Hasbro)",
+  "code": "BX-35 (Takara Tomy)G1756 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixWing_5-80H"
+ },
+ {
+  "name": "PhoenixWing 9-60GF",
+  "weight_g": 46.5,
+  "parts": {
+   "BladeX": "PhoenixWing",
+   "Ratchet": "9-60",
+   "Bit": "Gear Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-23-Starter-PhoenixWing-9-60GF",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "PhoenixWing Nine Sixty Gear FlatPhoenix Soar 9-60GF (Youngtoys)Soar Phoenix 9-60GF (Hasbro)Soar Phoenix (anime, English)",
+  "code": "BX-23 (Takara Tomy)F9324 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixWing_9-60GF"
+ },
+ {
+  "name": "PhoenixWing 9-80DB",
+  "weight_g": 48.1,
+  "parts": {
+   "BladeX": "PhoenixWing",
+   "Ratchet": "9-80",
+   "Bit": "Disk Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-PhoenixWing-9-80DB-Metal-Coat-Navy-CoroCoro-Mail-Order-Bey",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "PhoenixWing Nine Eighty Disk BallBladers Select Bey",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/PhoenixWing_9-80DB"
+ },
+ {
+  "name": "PteraSwing 7-70B",
+  "weight_g": 43.7,
+  "parts": {
+   "BladeX": "PteraSwing",
+   "Ratchet": "7-70",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "PteraSwing Seven Seventy BallTalon Ptera 7-70BTalon Ptera (anime, English)",
+  "code": "UX-10",
+  "source": "https://beyblade.fandom.com/wiki/PteraSwing_7-70B"
+ },
+ {
+  "name": "Quetzalcoatlus 4-55D",
+  "weight_g": 41.1,
+  "parts": {
+   "BladeX": "Quetzalcoatlus",
+   "Ratchet": "4-55",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Quetzalcoatlus Four Fifty Five DotTalon Ptera 4-55D (Jurassic World Ver.)PteraSwing 4-55D (Jurassic World Ver.)",
+  "code": "G1899 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Quetzalcoatlus_4-55D"
+ },
+ {
+  "name": "RagnaRage FE4-55Y",
+  "weight_g": 47.6,
+  "parts": {
+   "Ratchet": "4-55",
+   "Bit": "Yielding",
+   "LockChip": "Ragna",
+   "AssistBlade": "Erase",
+   "MetalBlade": "Rage",
+   "OverBlade": "Flow"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-15-Booster-RagnaRage-FE4-55Y",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Ragna Rage Flow Erase Four Fifty Five YieldingRage Ragna FE 4-55Y (Hasbro)Rage Ragna (anime/manga, English)",
+  "code": "CX-15 (Takara Tomy)G4562 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/RagnaRage_FE4-55Y"
+ },
+ {
+  "name": "Rampart Aegis B",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Ball",
+   "RatchetBlade": "Rampart Aegis"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": null,
+  "code": "G3745",
+  "source": "https://beyblade.fandom.com/wiki/Rampart_Aegis_B"
+ },
+ {
+  "name": "Rampart Aegis GB",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Gear Ball",
+   "RatchetBlade": "Rampart Aegis"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Rampart Aegis GB",
+  "code": "G1940",
+  "source": "https://beyblade.fandom.com/wiki/Rampart_Aegis_GB"
+ },
+ {
+  "name": "Red Hulk 1-80R",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Red Hulk",
+   "Ratchet": "1-80",
+   "Bit": "Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Red Hulk One Eighty Rush",
+  "code": "G1690",
+  "source": "https://beyblade.fandom.com/wiki/Red_Hulk_1-80R"
+ },
+ {
+  "name": "RhinoHorn 3-80S",
+  "weight_g": 41.8,
+  "parts": {
+   "BladeX": "RhinoHorn",
+   "Ratchet": "3-80",
+   "Bit": "Spike"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-19-Booster-RhinoHorn-3-80S",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "RhinoHorn Three Eighty SpikeHorn Rhino 3-80S (Hasbro)Horn Rhino (anime, English)",
+  "code": "BX-19 (Takara Tomy)G0192 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/RhinoHorn_3-80S"
+ },
+ {
+  "name": "RhinoHorn 5-80A",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "RhinoHorn",
+   "Ratchet": "5-80",
+   "Bit": "Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "RhinoHorn Five Eighty AccelRhinoHorn Attack Custom (anime, Japanese)Horn Rhino (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/RhinoHorn_5-80A"
+ },
+ {
+  "name": "RhinoHorn 5-80Q",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "RhinoHorn",
+   "Ratchet": "5-80",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "RhinoHorn Five Eighty Quake",
+  "code": "BX-31",
+  "source": "https://beyblade.fandom.com/wiki/RhinoHorn_5-80Q"
+ },
+ {
+  "name": "RhinoReaper C4-55D",
+  "weight_g": 42.5,
+  "parts": {
+   "Ratchet": "4-55",
+   "Bit": "Dot",
+   "LockChip": "Rhino",
+   "MainBlade": "Reaper",
+   "AssistBlade": "Charge"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "RhinoReaper Charge Four Fifty Five DotReaper Rhino C4-55D (Hasbro)",
+  "code": "CX-05 (Takara Tomy)G2746 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/RhinoReaper_C4-55D"
+ },
+ {
+  "name": "Ridge Triceratops 9-80GN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Ridge Triceratops",
+   "Ratchet": "9-80",
+   "Bit": "Gear Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Ridge Triceratops Nine Eighty Gear NeedleTriceraSpiky 9-80GN (Takara Tomy)",
+  "code": "G3392",
+  "source": "https://beyblade.fandom.com/wiki/Ridge_Triceratops_9-80GN"
+ },
+ {
+  "name": "Roar Tyranno 9-60GF",
+  "weight_g": 44.5,
+  "parts": {
+   "BladeX": "Roar Tyranno",
+   "Ratchet": "9-60",
+   "Bit": "Gear Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "TyrannoRoar 9-60GF (Takara Tomy)",
+  "code": "G0284",
+  "source": "https://beyblade.fandom.com/wiki/Roar_Tyranno_9-60GF"
+ },
+ {
+  "name": "Rock Leone 6-80GN",
+  "weight_g": 38.7,
+  "parts": {
+   "BladeX": "Rock Leone",
+   "Ratchet": "6-80",
+   "Bit": "Gear Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Rock Leone Six Eighty Gear Needle",
+  "code": "BX-00 (Takara Tomy)G4905 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/Rock_Leone_6-80GN"
+ },
+ {
+  "name": "SamuraiCalibur 6-70M",
+  "weight_g": 45.7,
+  "parts": {
+   "BladeX": "SamuraiCalibur",
+   "Ratchet": "6-70",
+   "Bit": "Merge"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-45-Booster-SamuraiCalibur-6-70M",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SamuraiCalibur Six Seventy MergeCalibur Samurai 6-70M (Hasbro)Calibur Samurai (anime/manga, English)",
+  "code": "BX-45 (Takara Tomy)G2754 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SamuraiCalibur_6-70M"
+ },
+ {
+  "name": "SamuraiSaber 2-70L",
+  "weight_g": 45.5,
+  "parts": {
+   "BladeX": "SamuraiSaber",
+   "Ratchet": "2-70",
+   "Bit": "Level"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-09-Starter-SamuraiSaber-2-70L",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SamuraiSaber Two Seventy LevelWarriorSaber 2-70L (Youngtoys)Saber Samurai 2-70L (Hasbro)Saber Samurai (anime; English)PackunSaber (Packun's; anime, Japanese)Saber Packun (Packun's; anime, English)",
+  "code": "UX-09 (Takara Tomy)G1862 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SamuraiSaber_2-70L"
+ },
+ {
+  "name": "SamuraiSaber 5-60K",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "SamuraiSaber",
+   "Ratchet": "5-60",
+   "Bit": "Kick"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SamuraiSaber Five Sixty Kick",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/SamuraiSaber_5-60K"
+ },
+ {
+  "name": "SamuraiSaber 9-65LO",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "SamuraiSaber",
+   "Ratchet": "9-65",
+   "Bit": "Low Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "SamuraiSaber Nine Sixty Five Low Orb",
+  "code": "CX-17",
+  "source": "https://beyblade.fandom.com/wiki/SamuraiSaber_9-65LO"
+ },
+ {
+  "name": "SamuraiSteel 5-70GF",
+  "weight_g": 40.2,
+  "parts": {
+   "BladeX": "SamuraiSteel",
+   "Ratchet": "5-70",
+   "Bit": "Gear Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-SamuraiSteel-5-70GF-Metal-Coat-White-CoroCoro-Mail-Order-Bey",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SamuraiSteel Five Seventy Gear Flat",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/SamuraiSteel_5-70GF"
+ },
+ {
+  "name": "Savage Bear 3-60S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Savage Bear",
+   "Ratchet": "3-60",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": null,
+  "code": "G0286",
+  "source": "https://beyblade.fandom.com/wiki/Savage_Bear_3-60S"
+ },
+ {
+  "name": "ScorpioSpear 0-70Z",
+  "weight_g": 49.6,
+  "parts": {
+   "BladeX": "ScorpioSpear",
+   "Ratchet": "0-70",
+   "Bit": "Zap"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-14-Starter-ScorpioSpear-0-70Z",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "ScorpioSpear Zero Seventy ZapScorpionSpear 0-70Z (Youngtoys)Spear Scorpio 0-70Z (Hasbro)Spear Scorpio (anime/manga, English)",
+  "code": "UX-14 (Takara Tomy)G2758 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ScorpioSpear_0-70Z"
+ },
+ {
+  "name": "Seize Jaguar HN",
+  "weight_g": null,
+  "parts": {
+   "Bit": "High Needle",
+   "RatchetBlade": "Seize Jaguar"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Seize Jaguar High Needle",
+  "code": "G4570",
+  "source": "https://beyblade.fandom.com/wiki/Seize_Jaguar_HN"
+ },
+ {
+  "name": "SharkEdge 1-60Q",
+  "weight_g": 42.7,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "1-60",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SharkEdge One Sixty QuakeKeel Shark 1-60Q (Hasbro)",
+  "code": "BX-31 (Takara Tomy)G1534 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_1-60Q"
+ },
+ {
+  "name": "SharkEdge 2-60GP",
+  "weight_g": 43.0,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "2-60",
+   "Bit": "Gear Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": null,
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_2-60GP"
+ },
+ {
+  "name": "SharkEdge 3-60LF",
+  "weight_g": 43.0,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "3-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-14-Random-Booster-Vol-1-Rare-SharkEdge-3-60LF",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SharkEdge Three Sixty Low FlatKeel Shark 3-60LF (Hasbro)Keel Shark (anime, English)Very Berry Dynamite (Number One's; anime, Japanese)Very Berry Jelly (Number One's; anime, English)",
+  "code": "BX-14 (Takara Tomy)G0194 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_3-60LF"
+ },
+ {
+  "name": "SharkEdge 3-80F",
+  "weight_g": 43.8,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "3-80",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-20-DranDagger-Deck-Set-DranDagger-4-60R",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SharkEdge Three Eighty FlatKeel Shark 3-80F (Hasbro)",
+  "code": "BX-20 (Takara Tomy)G0190 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_3-80F"
+ },
+ {
+  "name": "SharkEdge 4-70E",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "4-70",
+   "Bit": "Elevate"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SharkEdge Four Seventy Elevate",
+  "code": "BX-48",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_4-70E"
+ },
+ {
+  "name": "SharkEdge 4-80N",
+  "weight_g": 43.5,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "4-80",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "SharkEdge Four Eighty Needle",
+  "code": "BX-14",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_4-80N"
+ },
+ {
+  "name": "SharkEdge 5-60GF",
+  "weight_g": 43.5,
+  "parts": {
+   "BladeX": "SharkEdge",
+   "Ratchet": "5-60",
+   "Bit": "Gear Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Booster-SharkEdge-5-60GF-Metal-Coat-Blue-B4-Store-Exclusive",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SharkEdge Five Sixty Gear Flat",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/SharkEdge_5-60GF"
+ },
+ {
+  "name": "SharkGill 5-60FB",
+  "weight_g": 38.1,
+  "parts": {
+   "BladeX": "SharkGill",
+   "Ratchet": "5-60",
+   "Bit": "Free Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "SharkGill Five Sixty Free BallGill Shark 5-60FB (Hasbro)",
+  "code": "CX-11 (Takara Tomy)G3028 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SharkGill_5-60FB"
+ },
+ {
+  "name": "SharkScale 4-50UF",
+  "weight_g": 45.5,
+  "parts": {
+   "BladeX": "SharkScale",
+   "Ratchet": "4-50",
+   "Bit": "Under Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-15-SharkScale-Deck-Set-SharkScale-4-50UF",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SharkScale Four Fifty Under FlatScale Shark 4-50UF (Hasbro)Scale Shark (anime/manga, English)",
+  "code": "UX-15 (Takara Tomy)G2731 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SharkScale_4-50UF"
+ },
+ {
+  "name": "Shatter Horus 9-65GB",
+  "weight_g": 39.4,
+  "parts": {
+   "Ratchet": "9-65",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Shatter Horus Nine Sixty Five Gear Ball",
+  "code": "G4567",
+  "source": "https://beyblade.fandom.com/wiki/Shatter_Horus_9-65GB"
+ },
+ {
+  "name": "ShelterDrake 3-60D",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ShelterDrake",
+   "Ratchet": "3-60",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ShelterDrake Three Sixty DotShelter Drake (anime, English)",
+  "code": "BX-39",
+  "source": "https://beyblade.fandom.com/wiki/ShelterDrake_3-60D"
+ },
+ {
+  "name": "ShelterDrake 5-70O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ShelterDrake",
+   "Ratchet": "5-70",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ShelterDrake Five Seventy OrbShelter Drake 5-70O (Hasbro)Shelter Drake (anime, English)",
+  "code": "BX-39 (Takara Tomy)G2732 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ShelterDrake_5-70O"
+ },
+ {
+  "name": "ShelterDrake 7-80GP",
+  "weight_g": 42.7,
+  "parts": {
+   "BladeX": "ShelterDrake",
+   "Ratchet": "7-80",
+   "Bit": "Gear Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-39-Random-Booster-ShelterDrake-Select-Rare-ShelterDrake-7-80GP",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "ShelterDrake Seven Eighty Gear PointShelter Drake 7-80GP (Hasbro)Shelter Drake (anime/manga, English)",
+  "code": "BX-39 (Takara Tomy)G1675 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ShelterDrake_7-80GP"
+ },
+ {
+  "name": "ShinobiKnife 4-60LF",
+  "weight_g": 39.3,
+  "parts": {
+   "BladeX": "ShinobiKnife",
+   "Ratchet": "4-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ShinobiKnife Four Sixty Low FlatKnife Shinobi 4-60LF",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/ShinobiKnife_4-60LF"
+ },
+ {
+  "name": "ShinobiShadow 1-80MN",
+  "weight_g": 37.7,
+  "parts": {
+   "BladeX": "ShinobiShadow",
+   "Ratchet": "1-80",
+   "Bit": "Metal Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-05-Random-Booster-ShinobiShadow-Select-Rare-ShinobiShadow-1-80MN",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ShinobiShadow One Eighty Metal NeedleNinjaShadow 1-80MN (Youngtoys)Shadow Shinobi 1-80MN (Hasbro)Shadow Shinobi (anime, English)",
+  "code": "UX-05 (Takara Tomy)G1539 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ShinobiShadow_1-80MN"
+ },
+ {
+  "name": "ShinobiShadow 3-70GP",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ShinobiShadow",
+   "Ratchet": "3-70",
+   "Bit": "Gear Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-05-Random-Booster-ShinobiShadow-Select-Rare-ShinobiShadow-1-80MN",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ShinobiShadow Three Seventy Gear Point",
+  "code": "UX-05",
+  "source": "https://beyblade.fandom.com/wiki/ShinobiShadow_3-70GP"
+ },
+ {
+  "name": "ShinobiShadow 3-80F",
+  "weight_g": 37.5,
+  "parts": {
+   "BladeX": "ShinobiShadow",
+   "Ratchet": "3-80",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ShinobiShadow Three Eighty Flat",
+  "code": "UX-12",
+  "source": "https://beyblade.fandom.com/wiki/ShinobiShadow_3-80F"
+ },
+ {
+  "name": "ShinobiShadow 9-60LF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ShinobiShadow",
+   "Ratchet": "9-60",
+   "Bit": "Low Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-05-Random-Booster-ShinobiShadow-Select-Rare-ShinobiShadow-1-80MN",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ShinobiShadow Nine Sixty Low Flat",
+  "code": "UX-05",
+  "source": "https://beyblade.fandom.com/wiki/ShinobiShadow_9-60LF"
+ },
+ {
+  "name": "Shockwave 5-80O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Shockwave",
+   "Ratchet": "5-80",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Shockwave Five Eighty Orb",
+  "code": "G1692",
+  "source": "https://beyblade.fandom.com/wiki/Shockwave_5-80O"
+ },
+ {
+  "name": "SiegSuperion 0-70LP",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "0-70",
+   "Bit": "Low Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G2745-Starter-Suppress-Superion-0-70LP",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SiegSuperion Zero Seventy Low PointSuppress Superion 0-70LP (Hasbro)Suppress Superion (anime, English)Sig Superion (VIZ English manga typo)",
+  "code": "BX-54 (Takara Tomy)G2745 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SiegSuperion_0-70LP"
+ },
+ {
+  "name": "SilverWolf 3-80FB",
+  "weight_g": 45.8,
+  "parts": {
+   "BladeX": "SilverWolf",
+   "Ratchet": "3-80",
+   "Bit": "Free Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-08-Starter-SilverWolf-3-80FB",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "SilverWolf Three Eighty Free BallSterling Wolf 3-80FB (Hasbro)Sterling Wolf (anime, English)",
+  "code": "UX-08 (Takara Tomy)G1674 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SilverWolf_3-80FB"
+ },
+ {
+  "name": "SilverWolf 9-70R",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "9-70",
+   "Bit": "Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SilverWolf Nine Seventy Rush",
+  "code": "UX-21",
+  "source": "https://beyblade.fandom.com/wiki/SilverWolf_9-70R"
+ },
+ {
+  "name": "Snowtrooper 7-60O",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Snowtrooper",
+   "Ratchet": "7-60",
+   "Bit": "Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Snowtrooper Seven Sixty Orb",
+  "code": "G3061",
+  "source": "https://beyblade.fandom.com/wiki/Snowtrooper_7-60O"
+ },
+ {
+  "name": "SolBrave C9-70TP",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "9-70",
+   "Bit": "Trans Point",
+   "LockChip": "Sol",
+   "MainBlade": "Brave",
+   "AssistBlade": "Charge"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SolBrave Charge Nine Seventy Trans Point",
+  "code": "UX-18",
+  "source": "https://beyblade.fandom.com/wiki/SolBrave_C9-70TP"
+ },
+ {
+  "name": "SolEclipse D5-70TK",
+  "weight_g": 48.9,
+  "parts": {
+   "Ratchet": "5-70",
+   "Bit": "Trans Kick",
+   "LockChip": "Sol",
+   "MainBlade": "Eclipse",
+   "AssistBlade": "Dual"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SolEclipse Dual Five Seventy Trans KickSolEclipse Double Upper/Smash Mode (anime/manga, Japanese)Umbra Sol D 5-70TKUmbra Sol Double Uppercut/Smash Mode (anime/manga, English)",
+  "code": "CX-09",
+  "source": "https://beyblade.fandom.com/wiki/SolEclipse_D5-70TK"
+ },
+ {
+  "name": "SphinxCowl 1-80G",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "SphinxCowl",
+   "Ratchet": "1-80",
+   "Bit": "Glide"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "SphinxCowl One Eighty GlideSphinxCowl Stamina Custom (anime, Japanese)Cowl Sphinx (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/SphinxCowl_1-80G"
+ },
+ {
+  "name": "SphinxCowl 1-80GF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "SphinxCowl",
+   "Ratchet": "1-80",
+   "Bit": "Gear Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "SphinxCowl One Eighty Gear FlatCowl Sphinx 1-80GF (Hasbro)",
+  "code": "UX-07 (Takara Tomy)G1685 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SphinxCowl_1-80GF"
+ },
+ {
+  "name": "SphinxCowl 4-80HT",
+  "weight_g": 41.7,
+  "parts": {
+   "BladeX": "SphinxCowl",
+   "Ratchet": "4-80",
+   "Bit": "High Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-27-Random-Booster-SphinxCowl-Select-Rare-SphinxCowl-9-80GN",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "SphinxCowl Four Eighty High Taper",
+  "code": "BX-27",
+  "source": "https://beyblade.fandom.com/wiki/SphinxCowl_4-80HT"
+ },
+ {
+  "name": "SphinxCowl 5-60O",
+  "weight_g": 41.1,
+  "parts": {
+   "BladeX": "SphinxCowl",
+   "Ratchet": "5-60",
+   "Bit": "Orb"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-27-Random-Booster-SphinxCowl-Select-Rare-SphinxCowl-9-80GN",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "SphinxCowl Five Sixty Orb",
+  "code": "BX-27",
+  "source": "https://beyblade.fandom.com/wiki/SphinxCowl_5-60O"
+ },
+ {
+  "name": "SphinxCowl 9-80GN",
+  "weight_g": 41.6,
+  "parts": {
+   "BladeX": "SphinxCowl",
+   "Ratchet": "9-80",
+   "Bit": "Gear Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-27-Random-Booster-SphinxCowl-Select-Rare-SphinxCowl-9-80GN",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "SphinxCowl Nine Eighty Gear NeedleCowl Sphinx 9-80GN (Hasbro)Cowl Sphinx (anime, English)",
+  "code": "BX-27 (Takara Tomy)G1530 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/SphinxCowl_9-80GN"
+ },
+ {
+  "name": "Spider-Man 3-60F",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Spider-Man",
+   "Ratchet": "3-60",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Spider-Man Three Sixty Flat",
+  "code": "G0288 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Spider-Man_3-60F"
+ },
+ {
+  "name": "Spider-Man 6-60R",
+  "weight_g": 41.2,
+  "parts": {
+   "BladeX": "Spider-Man",
+   "Ratchet": "6-60",
+   "Bit": "Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Spider-Man Six Sixty Rush",
+  "code": "G3064BX-00 (Takara Tomy)-->",
+  "source": "https://beyblade.fandom.com/wiki/Spider-Man_6-60R"
+ },
+ {
+  "name": "Spinosaurus 3-85A",
+  "weight_g": 43.3,
+  "parts": {
+   "BladeX": "Spinosaurus",
+   "Ratchet": "3-85",
+   "Bit": "Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Spinosaurus Three Eighty Five AccelRoar Tyranno 3-85A (Jurassic World Ver.)TyrannoRoar 3-85A (Jurassic World Ver.)",
+  "code": "G1899 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Spinosaurus_3-85A"
+ },
+ {
+  "name": "Starscream 3-80N",
+  "weight_g": 38.6,
+  "parts": {
+   "BladeX": "Starscream",
+   "Ratchet": "3-80",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Starscream Three Eighty Needle",
+  "code": "G0352 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Starscream_3-80N"
+ },
+ {
+  "name": "Steel Samurai 4-80T",
+  "weight_g": 40.4,
+  "parts": {
+   "BladeX": "Steel Samurai",
+   "Ratchet": "4-80",
+   "Bit": "Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G0188-Booster-Steel-Samurai-4-80T",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Steel Samurai Four Eighty TaperSamuraiSteel 4-80T (Takara Tomy)",
+  "code": "G0188",
+  "source": "https://beyblade.fandom.com/wiki/Steel_Samurai_4-80T"
+ },
+ {
+  "name": "Sting Unicorn 4-60P",
+  "weight_g": 42.0,
+  "parts": {
+   "BladeX": "Sting Unicorn",
+   "Ratchet": "4-60",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": null,
+  "code": "G0199",
+  "source": "https://beyblade.fandom.com/wiki/Sting_Unicorn_4-60P"
+ },
+ {
+  "name": "Stone Mont Blanc 3-80N",
+  "weight_g": 41.9,
+  "parts": {
+   "BladeX": "Stone Mont Blanc",
+   "Ratchet": "3-80",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Stone Mont Blanc Three Eighty NeedleStone Mountain 3-80N (anime/manga, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/Stone_Mont_Blanc_3-80N"
+ },
+ {
+  "name": "StormPegasis 3-70RA",
+  "weight_g": 40.5,
+  "parts": {
+   "BladeX": "StormPegasis",
+   "Ratchet": "3-70",
+   "Bit": "Rubber Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "StormPegasis Three Seventy Rubber AccelStorm Pegasis 3-70RA (Hasbro)Storm Pegasus 3-70RA (Beyblade X: Xone and EvoBattle; English version)",
+  "code": "BX-00 (Takara Tomy)G1844 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/StormPegasis_3-70RA"
+ },
+ {
+  "name": "StormSpriggan 2-70M",
+  "weight_g": 40.7,
+  "parts": {
+   "BladeX": "StormSpriggan",
+   "Ratchet": "2-70",
+   "Bit": "Merge"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Starter-StormSpriggan-2-70M",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "StormSpriggan Two Seventy MergeStorm Spryzen 2-70M (Beyblade X: EvoBattle; English version)",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/StormSpriggan_2-70M"
+ },
+ {
+  "name": "Stormtrooper 5-70B",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Stormtrooper",
+   "Ratchet": "5-70",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Stormtrooper Five Seventy Ball",
+  "code": "G1695",
+  "source": "https://beyblade.fandom.com/wiki/Stormtrooper_5-70B"
+ },
+ {
+  "name": "Strike Hawk 4-80LF",
+  "weight_g": 40.9,
+  "parts": {
+   "BladeX": "Strike Hawk",
+   "Ratchet": "4-80",
+   "Bit": "Low Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Strike Hawk Four Eighty Low FlatStrike Hawk (anime/manga, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/Strike_Hawk_4-80LF"
+ },
+ {
+  "name": "Stun Medusa 9-60GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Stun Medusa",
+   "Ratchet": "9-60",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Stun Medusa Nine Sixty Gear Ball",
+  "code": "G2738",
+  "source": "https://beyblade.fandom.com/wiki/Stun_Medusa_9-60GB"
+ },
+ {
+  "name": "T. Rex 1-80GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "T. Rex",
+   "Ratchet": "1-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "T. Rex One Eighty Gear BallBeat Tyranno 1-80GB (Jurassic World Ver.)TyrannoBeat 1-80GB (Jurassic World Ver.)",
+  "code": "G1898 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/T._Rex_1-80GB"
+ },
+ {
+  "name": "Tackle Goat 2-70N",
+  "weight_g": 39.8,
+  "parts": {
+   "BladeX": "Tackle Goat",
+   "Ratchet": "2-70",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": null,
+  "code": "G1688",
+  "source": "https://beyblade.fandom.com/wiki/Tackle_Goat_2-70N"
+ },
+ {
+  "name": "Tail Viper 3-85LO",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Tail Viper",
+   "Ratchet": "3-85",
+   "Bit": "Low Orb"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Tail Viper Three Eighty Five Low Orb",
+  "code": "G2758",
+  "source": "https://beyblade.fandom.com/wiki/Tail_Viper_3-85LO"
+ },
+ {
+  "name": "Talon Ptera 3-80B",
+  "weight_g": 43.5,
+  "parts": {
+   "BladeX": "Talon Ptera",
+   "Ratchet": "3-80",
+   "Bit": "Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-G0195-Booster-Talon-Ptera-3-80B",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Talon Ptera Three Eighty BallPteraSwing 3-80B (Takara Tomy)",
+  "code": "G0195",
+  "source": "https://beyblade.fandom.com/wiki/Talon_Ptera_3-80B"
+ },
+ {
+  "name": "Thanos 4-60P",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Thanos",
+   "Ratchet": "4-60",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Thanos Four Sixty Point",
+  "code": "G0287 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Thanos_4-60P"
+ },
+ {
+  "name": "The Mandalorian 3-60F",
+  "weight_g": 38.9,
+  "parts": {
+   "BladeX": "The Mandalorian",
+   "Ratchet": "3-60",
+   "Bit": "Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "The Mandalorian Three Sixty Flat",
+  "code": "F9589 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/The_Mandalorian_3-60F"
+ },
+ {
+  "name": "TigaRage FT3-60T",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-60",
+   "Bit": "Taper",
+   "LockChip": "Tiga",
+   "AssistBlade": "Turn",
+   "MetalBlade": "Rage",
+   "OverBlade": "Flow"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "TigaRage Flow Turn Three Sixty Taper",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/TigaRage_FT3-60T"
+ },
+ {
+  "name": "TriceraPress 4-60DS",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "TriceraPress",
+   "Ratchet": "4-60",
+   "Bit": "Disk Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "TriceraPress Four Sixty Disk Spike",
+  "code": "BX-55",
+  "source": "https://beyblade.fandom.com/wiki/TriceraPress_4-60DS"
+ },
+ {
+  "name": "TriceraPress M-85BS",
+  "weight_g": 49.1,
+  "parts": {
+   "BladeX": "TriceraPress",
+   "Ratchet": "M-85",
+   "Bit": "Bound Spike"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-44-Booster-TriceraPress-M-85BS",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "TriceraPress M Eighty Five Bound SpikeBrace Triceratops M-85BS (Hasbro)Brace Triceratops (anime/manga, English)",
+  "code": "BX-44 (Takara Tomy)G2763 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/TriceraPress_M-85BS"
+ },
+ {
+  "name": "Trypio 3-60N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Trypio",
+   "Ratchet": "3-60",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Trypio Three Sixty Needle",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/Trypio_3-60N"
+ },
+ {
+  "name": "Tusk Mammoth 3-60T",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Tusk Mammoth",
+   "Ratchet": "3-60",
+   "Bit": "Taper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "balance",
+  "aka": "Tusk Mammoth Three Sixty TaperMammothTusk 3-60T (Takara Tomy)",
+  "code": "F9588",
+  "source": "https://beyblade.fandom.com/wiki/Tusk_Mammoth_3-60T"
+ },
+ {
+  "name": "TyrannoBeat 1-60RA",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "TyrannoBeat",
+   "Ratchet": "1-60",
+   "Bit": "Rubber Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "TyrannoBeat One Sixty Rubber Accel",
+  "code": "UX-10",
+  "source": "https://beyblade.fandom.com/wiki/TyrannoBeat_1-60RA"
+ },
+ {
+  "name": "TyrannoBeat 3-60N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "TyrannoBeat",
+   "Ratchet": "3-60",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "TyrannoBeat Three Sixty Needle",
+  "code": "CX-17",
+  "source": "https://beyblade.fandom.com/wiki/TyrannoBeat_3-60N"
+ },
+ {
+  "name": "TyrannoBeat 3-60S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "TyrannoBeat",
+   "Ratchet": "3-60",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "TyrannoBeat Three Sixty Spike",
+  "code": "BX-31",
+  "source": "https://beyblade.fandom.com/wiki/TyrannoBeat_3-60S"
+ },
+ {
+  "name": "TyrannoBeat 4-70Q",
+  "weight_g": 45.6,
+  "parts": {
+   "BladeX": "TyrannoBeat",
+   "Ratchet": "4-70",
+   "Bit": "Quake"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "TyrannoBeat Four Seventy QuakeBeat Tyranno 4-70Q (Hasbro)Beat Tyranno (anime, English)",
+  "code": "BX-31 (Takara Tomy)G1542 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/TyrannoBeat_4-70Q"
+ },
+ {
+  "name": "TyrannoRoar 1-70L",
+  "weight_g": 46.0,
+  "parts": {
+   "BladeX": "TyrannoRoar",
+   "Ratchet": "1-70",
+   "Bit": "Level"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "Tyranno Roar One Seventy Level",
+  "code": "UX-15",
+  "source": "https://beyblade.fandom.com/wiki/TyrannoRoar_1-70L"
+ },
+ {
+  "name": "UnicornDelta PO1-80GR",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "1-80",
+   "Bit": "Gear Rush",
+   "LockChip": "Unicorn",
+   "AssistBlade": "Odd",
+   "MetalBlade": "Delta",
+   "OverBlade": "Peak"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "UnicornDelta Peak Odd One Eighty Gear Rush",
+  "code": "CX-17",
+  "source": "https://beyblade.fandom.com/wiki/UnicornDelta_PO1-80GR"
+ },
+ {
+  "name": "UnicornDelta PO3-60GU",
+  "weight_g": 46.3,
+  "parts": {
+   "Ratchet": "3-60",
+   "Bit": "Gear Unite",
+   "LockChip": "Unicorn",
+   "AssistBlade": "Odd",
+   "MetalBlade": "Delta",
+   "OverBlade": "Peak"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-CX-17-Random-Booster-Vol-10-Rare-UnicornDelta-PO3-60GU",
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "UnicornDelta Peak Odd Three Sixty Gear UniteDelta Unicorn PO 3-60GU (Hasbro)Delta Unicorn (anime/manga, English)",
+  "code": "CX-17 (Takara Tomy)G2752 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/UnicornDelta_PO3-60GU"
+ },
+ {
+  "name": "UnicornSting 3-70D",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "UnicornSting",
+   "Ratchet": "3-70",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "UnicornSting Three Seventy Dot",
+  "code": "BX-35",
+  "source": "https://beyblade.fandom.com/wiki/UnicornSting_3-70D"
+ },
+ {
+  "name": "UnicornSting 3-70GF",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "UnicornSting",
+   "Ratchet": "3-70",
+   "Bit": "Gear Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "UnicornSting Three Seventy Gear FlatUnicornSting Attack Custom (anime, Japanese)Sting Unicorn (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/UnicornSting_3-70GF"
+ },
+ {
+  "name": "UnicornSting 5-60GP",
+  "weight_g": 42.3,
+  "parts": {
+   "BladeX": "UnicornSting",
+   "Ratchet": "5-60",
+   "Bit": "Gear Point"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-26-Booster-UnicornSting-5-60GP",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "UnicornSting Five Sixty Gear PointSting Unicorn 5-60GP (Hasbro)Sting Unicorn (anime, English)",
+  "code": "BX-26 (Takara Tomy)G0283 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/UnicornSting_5-60GP"
+ },
+ {
+  "name": "ValkyrieVolt S4-70V",
+  "weight_g": 49.9,
+  "parts": {
+   "Ratchet": "4-70",
+   "Bit": "Vortex",
+   "LockChip": "Valkyrie",
+   "MainBlade": "Volt",
+   "AssistBlade": "Slash"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ValkyrieVolt Slash Four Seventy VortexVolt Valkerion (anime, English)",
+  "code": "CX-00",
+  "source": "https://beyblade.fandom.com/wiki/ValkyrieVolt_S4-70V"
+ },
+ {
+  "name": "Valor Bison FB",
+  "weight_g": 42.9,
+  "parts": {
+   "Bit": "Free Ball",
+   "RatchetBlade": "Valor Bison"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Valor Bison Free Ball",
+  "code": "G3497",
+  "source": "https://beyblade.fandom.com/wiki/Valor_Bison_FB"
+ },
+ {
+  "name": "VanishLucifer WW",
+  "weight_g": null,
+  "parts": {
+   "Bit": "Wall Wedge",
+   "RatchetBlade": "VanishLucifer"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 4)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "VanishLucifer Wall WedgeVanish Lucius (manga, English)",
+  "code": "UX-22",
+  "source": "https://beyblade.fandom.com/wiki/VanishLucifer_WW"
+ },
+ {
+  "name": "Venom 3-80N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "Venom",
+   "Ratchet": "3-80",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "Venom Three Eighty Needle",
+  "code": "G0288 (Hasbro)BX-00 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/Venom_3-80N"
+ },
+ {
+  "name": "Very Berry Bomb 5-80GB",
+  "weight_g": 41.2,
+  "parts": {
+   "BladeX": "Very Berry Bomb",
+   "Ratchet": "5-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Very Berry Bomb Five Eighty Gear BallVery Berry Cherry (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/Very_Berry_Bomb_5-80GB"
+ },
+ {
+  "name": "VictoryValkyrie 2-60RA",
+  "weight_g": 42.5,
+  "parts": {
+   "BladeX": "VictoryValkyrie",
+   "Ratchet": "2-60",
+   "Bit": "Rubber Accel"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "VictoryValkyrie Two Sixty Rubber AccelVictory Valkyrie 2-60RA (Hasbro)Victory Valtryek 2-60RA (Beyblade X: Xone and EvoBattle; English version)",
+  "code": "BX-00 (Takara Tomy)G1844 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/VictoryValkyrie_2-60RA"
+ },
+ {
+  "name": "ViperTail 3-80HN",
+  "weight_g": 43.4,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "3-80",
+   "Bit": "High Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-16-Random-Booster-ViperTail-Select-Rare-ViperTail-5-80O",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ViperTail Three Eighty High Needle",
+  "code": "BX-16 (Takara Tomy)G0282 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_3-80HN"
+ },
+ {
+  "name": "ViperTail 3-80P",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "3-80",
+   "Bit": "Point"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "ViperTail Three Eighty PointViperTail Balance Custom (anime, Japanese)Tail Viper (anime, English)PackunTail (Packun's; anime, Japanese)Tail Packun (Packun's; anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_3-80P"
+ },
+ {
+  "name": "ViperTail 4-60F",
+  "weight_g": 43.2,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "4-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-16-Random-Booster-ViperTail-Select-Rare-ViperTail-5-80O",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "attack",
+  "aka": "ViperTail Four Sixty Flat",
+  "code": "BX-16",
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_4-60F"
+ },
+ {
+  "name": "ViperTail 5-60F",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "5-60",
+   "Bit": "Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-16-Random-Booster-ViperTail-Select-Rare-ViperTail-5-80O",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ViperTail Five Sixty Flat",
+  "code": "BX-24",
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_5-60F"
+ },
+ {
+  "name": "ViperTail 5-70D",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "5-70",
+   "Bit": "Dot"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "defense",
+  "aka": "ViperTail Five Seventy Dot",
+  "code": "BX-35",
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_5-70D"
+ },
+ {
+  "name": "ViperTail 5-80O",
+  "weight_g": 44.0,
+  "parts": {
+   "BladeX": "ViperTail",
+   "Ratchet": "5-80",
+   "Bit": "Orb"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-16-Random-Booster-ViperTail-Select-Rare-ViperTail-5-80O",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "ViperTail Five Eighty OrbTail Viper 5-80O (Hasbro)Tail Viper (anime, English)",
+  "code": "BX-16 (Takara Tomy)G0197 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/ViperTail_5-80O"
+ },
+ {
+  "name": "WeissTiger 3-60U",
+  "weight_g": 43.1,
+  "parts": {
+   "BladeX": "WeissTiger",
+   "Ratchet": "3-60",
+   "Bit": "Unite"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-33-Booster-WeissTiger-3-60U",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WeissTiger Three Sixty UnitePearlTiger 3-60U (Youngtoys)Pearl Tiger 3-60U (Hasbro)Pearl Tiger (anime, English)",
+  "code": "BX-33 (Takara Tomy)G1686 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WeissTiger_3-60U"
+ },
+ {
+  "name": "WeissTiger 4-80LR",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WeissTiger",
+   "Ratchet": "4-80",
+   "Bit": "Low Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "WeissTiger Four Eighty Low Rush",
+  "code": "UX-18",
+  "source": "https://beyblade.fandom.com/wiki/WeissTiger_4-80LR"
+ },
+ {
+  "name": "WhaleFlame M3-85HT",
+  "weight_g": 42.4,
+  "parts": {
+   "Ratchet": "3-85",
+   "Bit": "High Taper",
+   "LockChip": "Whale",
+   "MainBlade": "Flame",
+   "AssistBlade": "Massive"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WhaleFlame Massive Three Eighty Five High TaperFlame Whale M 3-85HT (Beyblade X: EvoBattle; English)",
+  "code": "CX-08",
+  "source": "https://beyblade.fandom.com/wiki/WhaleFlame_M3-85HT"
+ },
+ {
+  "name": "WhaleWave 1-80GF",
+  "weight_g": 47.2,
+  "parts": {
+   "BladeX": "WhaleWave",
+   "Ratchet": "1-80",
+   "Bit": "Gear Flat"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "WhaleWave One Eighty Gear FlatAbyss Whale Bey",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/WhaleWave_1-80GF"
+ },
+ {
+  "name": "WhaleWave 3-80GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WhaleWave",
+   "Ratchet": "3-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WhaleWave Three Eighty Gear Ball",
+  "code": "BX-36",
+  "source": "https://beyblade.fandom.com/wiki/WhaleWave_3-80GB"
+ },
+ {
+  "name": "WhaleWave 4-70HN",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WhaleWave",
+   "Ratchet": "4-70",
+   "Bit": "High Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "WhaleWave Four Seventy High Needle",
+  "code": "BX-36",
+  "source": "https://beyblade.fandom.com/wiki/WhaleWave_4-70HN"
+ },
+ {
+  "name": "WhaleWave 5-80E",
+  "weight_g": 48.7,
+  "parts": {
+   "BladeX": "WhaleWave",
+   "Ratchet": "5-80",
+   "Bit": "Elevate"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-36-Random-Booster-WhaleWave-Select-Rare-WhaleWave-5-80E",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WhaleWave Five Eighty ElevateTide Whale 5-80E (Hasbro)Tide Whale (anime, English)",
+  "code": "BX-36 (Takara Tomy)G1669 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WhaleWave_5-80E"
+ },
+ {
+  "name": "WhaleWave 7-60K",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WhaleWave",
+   "Ratchet": "7-60",
+   "Bit": "Kick"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WhaleWave Seven Sixty Kick",
+  "code": "CX-05",
+  "source": "https://beyblade.fandom.com/wiki/WhaleWave_7-60K"
+ },
+ {
+  "name": "WizardArc R4-55LO",
+  "weight_g": 42.3,
+  "parts": {
+   "Ratchet": "4-55",
+   "Bit": "Low Orb",
+   "LockChip": "Wizard",
+   "MainBlade": "Arc",
+   "AssistBlade": "Round"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WizardArc Round Four Fifty Five Low OrbArc Wizard R 4-55LO (Hasbro)Arc Mysterious R 4-55LO (ToyPro)Arc Wizard (anime, English)PackunArc (Packun's; anime, Japanese)Arc Packun (Packun's; anime, English)",
+  "code": "CX-02 (Takara Tomy)G1679 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardArc_R4-55LO"
+ },
+ {
+  "name": "WizardArrow 3-60T",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WizardArrow",
+   "Ratchet": "3-60",
+   "Bit": "Taper"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WizardArrow Three Sixty Taper",
+  "code": "BX-14",
+  "source": "https://beyblade.fandom.com/wiki/WizardArrow_3-60T"
+ },
+ {
+  "name": "WizardArrow 4-60N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WizardArrow",
+   "Ratchet": "4-60",
+   "Bit": "Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "WizardArrow Four Sixty NeedleArrow Wizard 4-60N (Hasbro)",
+  "code": "BX-08 (Takara Tomy)G0196 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardArrow_4-60N"
+ },
+ {
+  "name": "WizardArrow 4-80B",
+  "weight_g": 41.0,
+  "parts": {
+   "BladeX": "WizardArrow",
+   "Ratchet": "4-80",
+   "Bit": "Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-03-Starter-Wizard-Arrow-4-80B",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WizardArrow Four Eighty BallArrow Wizard 4-80B (Hasbro)Arrow Mysterious 4-80B (ToyPro)Arrow Wizard (anime, English)",
+  "code": "BX-03 (Takara Tomy)F9582 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardArrow_4-80B"
+ },
+ {
+  "name": "WizardArrow 4-80GB",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WizardArrow",
+   "Ratchet": "4-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-03-Starter-Wizard-Arrow-4-80B",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WizardArrow Four Eighty Gear BallArrow Wizard 4-80GB (Hasbro)",
+  "code": "BX-24 (Takara Tomy)G1531 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardArrow_4-80GB"
+ },
+ {
+  "name": "WizardArrow 4-80N",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WizardArrow",
+   "Ratchet": "4-80",
+   "Bit": "Needle"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-21-HellsChain-Deck-Set-HellsChain-5-60HT",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "WizardArrow Four Eighty Needle",
+  "code": "BX-21 (Takara Tomy)",
+  "source": "https://beyblade.fandom.com/wiki/WizardArrow_4-80N"
+ },
+ {
+  "name": "WizardMight R4-55LO",
+  "weight_g": 46.2,
+  "parts": {
+   "Ratchet": "4-55",
+   "Bit": "Low Orb",
+   "LockChip": "Wizard",
+   "MainBlade": "Might",
+   "AssistBlade": "Round"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WizardMight Round Four Fifty Five Low OrbMight Wizard R 4-55LO (Hasbro)Might Wizard (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/WizardMight_R4-55LO"
+ },
+ {
+  "name": "WizardRod 1-60R",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WizardRod",
+   "Ratchet": "1-60",
+   "Bit": "Rush"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "WizardRod One Sixty RushWand Wizard 1-60R (Hasbro)",
+  "code": "BX-35 (Takara Tomy)G1538 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardRod_1-60R"
+ },
+ {
+  "name": "WizardRod 5-70DB",
+  "weight_g": 45.2,
+  "parts": {
+   "BladeX": "WizardRod",
+   "Ratchet": "5-70",
+   "Bit": "Disk Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-UX-03-Booster-WizardRod-5-70DB",
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WizardRod Five Seventy Disk BallWand Wizard 5-70DB (Hasbro)Wand Mysterious 5-70DB (ToyPro)Wand Wizard (anime, English)Rod Wizard (manga, English (Shogakukan))",
+  "code": "UX-03 (Takara Tomy)G1537 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WizardRod_5-70DB"
+ },
+ {
+  "name": "WolfFlame D9-65L",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "9-65",
+   "Bit": "Level",
+   "LockChip": "Wolf",
+   "MainBlade": "Flame",
+   "AssistBlade": "Dual"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "WolfFlame Dual Nine Sixty Five Level",
+  "code": "BX-50",
+  "source": "https://beyblade.fandom.com/wiki/WolfFlame_D9-65L"
+ },
+ {
+  "name": "WolfHunt F0-60DB",
+  "weight_g": 49.1,
+  "parts": {
+   "Ratchet": "0-60",
+   "Bit": "Disk Ball",
+   "LockChip": "Wolf",
+   "MainBlade": "Hunt",
+   "AssistBlade": "Free"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WolfHunt Free Zero Sixty Disk BallHunt Wolf F0-60DB (Hasbro)Hunt Wolf (manga, English)",
+  "code": "CX-10 (Takara Tomy)G4706 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WolfHunt_F0-60DB"
+ },
+ {
+  "name": "WolfHunt F4-60T",
+  "weight_g": 47.6,
+  "parts": {
+   "Ratchet": "4-60",
+   "Bit": "Taper",
+   "LockChip": "Wolf",
+   "MainBlade": "Hunt",
+   "AssistBlade": "Free"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WolfHunt Free Four Sixty TaperWolfHunt Balance Custom (anime, Japanese)Hunt Wolf (anime, English)",
+  "code": null,
+  "source": "https://beyblade.fandom.com/wiki/WolfHunt_F4-60T"
+ },
+ {
+  "name": "Wriggle Kraken S 3-85O",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "3-85",
+   "Bit": "Orb",
+   "LockChip": "Kraken",
+   "MainBlade": "Wriggle",
+   "AssistBlade": "Slash"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Custom Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "Wriggle Kraken Slash Three Eighty-Five Orb",
+  "code": "G1683",
+  "source": "https://beyblade.fandom.com/wiki/Wriggle_Kraken_S_3-85O"
+ },
+ {
+  "name": "WyvernGale 0-80C",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WyvernGale",
+   "Ratchet": "0-80",
+   "Bit": "Cyclone"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "WyvernGale Zero Eighty Cyclone",
+  "code": "UX-12",
+  "source": "https://beyblade.fandom.com/wiki/WyvernGale_0-80C"
+ },
+ {
+  "name": "WyvernGale 2-60S",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WyvernGale",
+   "Ratchet": "2-60",
+   "Bit": "Spike"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "WyvernGale Two Sixty Spike",
+  "code": "UX-07",
+  "source": "https://beyblade.fandom.com/wiki/WyvernGale_2-60S"
+ },
+ {
+  "name": "WyvernGale 3-60T",
+  "weight_g": null,
+  "parts": {
+   "BladeX": "WyvernGale",
+   "Ratchet": "3-60",
+   "Bit": "Taper"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-24-Random-Booster-Vol-2-Rare-WyvernGale-5-80GB",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 1)",
+  "spin": "right",
+  "type": "balance",
+  "aka": "WyvernGale Three Sixty TaperGale Wyvern 3-60T (Hasbro)",
+  "code": "BX-24 (Takara Tomy)G1543 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WyvernGale_3-60T"
+ },
+ {
+  "name": "WyvernGale 5-80GB",
+  "weight_g": 41.2,
+  "parts": {
+   "BladeX": "WyvernGale",
+   "Ratchet": "5-80",
+   "Bit": "Gear Ball"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-24-Random-Booster-Vol-2-Rare-WyvernGale-5-80GB",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WyvernGale Five Eighty Gear BallGale Wyvern 5-80GB (Hasbro)Gale Wyvern (anime, English)",
+  "code": "BX-24 (Takara Tomy)G0282 (Hasbro)",
+  "source": "https://beyblade.fandom.com/wiki/WyvernGale_5-80GB"
+ },
+ {
+  "name": "WyvernHover 2-80GN",
+  "weight_g": 44.3,
+  "parts": {
+   "BladeX": "WyvernHover",
+   "Ratchet": "2-80",
+   "Bit": "Gear Needle"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "defense",
+  "aka": "WyvernHover Two Eighty Gear Needle",
+  "code": "UX-00",
+  "source": "https://beyblade.fandom.com/wiki/WyvernHover_2-80GN"
+ },
+ {
+  "name": "WyvernHover 8-80B",
+  "weight_g": null,
+  "parts": {
+   "Ratchet": "8-80",
+   "Bit": "Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Unique Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 3)",
+  "spin": "right",
+  "type": "stamina",
+  "aka": "WyvernHover Eight Eighty Ball",
+  "code": "UX-21",
+  "source": "https://beyblade.fandom.com/wiki/WyvernHover_8-80B"
+ },
+ {
+  "name": "XenoXcalibur 3-60GF",
+  "weight_g": 39.7,
+  "parts": {
+   "BladeX": "XenoXcalibur",
+   "Ratchet": "3-60",
+   "Bit": "Gear Flat"
+  },
+  "wbo": "https://worldbeyblade.org/Thread-Product-BX-00-Starter-XenoXcalibur-3-60GF",
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X (Season 2)",
+  "spin": "right",
+  "type": "attack",
+  "aka": "XenoXcalibur Three Sixty Gear FlatXeno Xcalibur 3-60GF (Burst box naming style)Xeno Xcalius 3-60GF (Beyblade X: EvoBattle; English version)",
+  "code": "BX-00",
+  "source": "https://beyblade.fandom.com/wiki/XenoXcalibur_3-60GF"
+ },
+ {
+  "name": "Yell Kong 3-60GB",
+  "weight_g": 39.5,
+  "parts": {
+   "BladeX": "Yell Kong",
+   "Ratchet": "3-60",
+   "Bit": "Gear Ball"
+  },
+  "wbo": null,
+  "system": "X",
+  "line": "Basic Line",
+  "maker": "Takara Tomy",
+  "series": "Beyblade X",
+  "spin": "right",
+  "type": "stamina",
+  "aka": null,
+  "code": "G0198",
+  "source": "https://beyblade.fandom.com/wiki/Yell_Kong_3-60GB"
+ }
+]

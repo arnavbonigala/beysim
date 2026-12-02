@@ -59,6 +59,7 @@ RULESETS = {
     'team':  dict(label='Team class: 45 mm, 100 g', max_diameter=45.0, max_mass=100.0, max_height=None, min_mass=None),
     'metal': dict(label='Stock-style: 50 mm, 70 g', max_diameter=50.0, max_mass=70.0, max_height=None, min_mass=None),
     'burst': dict(label='Burst: no size or mass limits', max_diameter=None, max_mass=None, max_height=None, min_mass=None),
+    'x': dict(label='Beyblade X: no size or mass limits', max_diameter=None, max_mass=None, max_height=None, min_mass=None),
     'open':  dict(label='Open: no limits', max_diameter=None, max_mass=None, max_height=None, min_mass=None),
 }
 
@@ -80,6 +81,12 @@ STADIUMS = {
     'burst_fence': dict(label='Burst Beystadium with spiked fences (Takara Tomy, Burst)', shape='profile', radius=180, depth=32, wall=30, pockets=3, pocket_width=50, grip=1.0,
                         profile=[[0, 0], [60, 2], [115, 8], [135, 13], [160, 22], [180, 32]], ridge=dict(r=135, height=2.5, width=8), bumps=dict(n=6, r=150, height=6, width=10),
                         source='beyblade.fandom.com/wiki/Burst_Beystadium: spiked fences that can be rearranged, made to raise burst finishes. Fences modeled as six bumps at 150 mm; size approximate.'),
+    'xtreme': dict(label='BX-10 Xtreme Stadium (Takara Tomy, Beyblade X)', shape='profile', radius=182.5, depth=16, wall=30, pockets=3, pocket_width=40, grip=1.0,
+                   profile=[[0, 0], [70, 1], [105, 4], [140, 8], [170, 13], [182.5, 16]], ridge=dict(r=105, height=1.0, width=8),
+                   pocket_at=[[270, 60], [210, 38], [330, 38]],
+                   rail=dict(r=165.0, gaps=[[270, 60], [210, 38], [330, 38]]),
+                   zones=[dict(angle=270, width=60, kind='xtreme'), dict(angle=210, width=38, kind='over'), dict(angle=330, width=38, kind='over')],
+                   source='beyblade.fandom.com/wiki/Xtreme_Stadium: 36.5 cm battle zone, 21 cm tornado ridge, three exits on one side (two 12 cm corner Over Zones, one 19 cm central Xtreme Zone), Xtreme Line gear rail around the rest of the edge. Exit arcs computed at the battle zone radius. The rail sits 17.5 mm inside the battle zone edge so a 23 mm blade overhangs it, as on the real stadium; rail radius and floor profile approximate.'),
     'bb46':     dict(label='BB-46 Standard Type BeyStadium (Takara Tomy, Metal Fight)', shape='bowl', radius=165, depth=25, wall=30, pockets=0, pocket_width=40, grip=1.0,
                      source='beysandbricks.com/takara-tomy-metal-fusion-beyblade-standard-type-beystadium-bb-46: about 13 in (33 cm) play surface. Depth and curve approximate.'),
     'rip_grind': dict(label='Rip Grind BeyStadium (Hasbro, Metal Fury)', shape='bowl', radius=207, depth=35, wall=40, pockets=0, pocket_width=40, grip=1.0,

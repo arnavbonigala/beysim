@@ -4,6 +4,7 @@ import numpy as np
 from scipy.optimize import linprog
 import catalog as CAT
 import burst as BU
+import xseries as XS
 import engine as E
 import library as L
 import api
@@ -13,15 +14,17 @@ WIKI_STD = 'beyblade.fandom.com/wiki/WBO_Metal_Fight_Format_Ban_List'
 WIKI_LTD = 'beyblade.fandom.com/wiki/WBO_Metal_Fight_Limited_Format_Ban_List'
 WIKI_4D = 'beyblade.fandom.com/wiki/WBO_Metal_Fight_4D_Format_Ban_List'
 ASOF = '2026-12-01'
-KINDS = ('wheel', 'ring', 'track', 'tip', 'face') + tuple(k for k in BU.KIND if k != 'ring')
-FINISHES = ('over', 'spin', 'separation', 'burst')
+KINDS = ('wheel', 'ring', 'track', 'tip', 'face') + tuple(k for k in BU.KIND if k != 'ring') + tuple(k for k in XS.KIND if k not in BU.KIND)
+SYS = {'burst': BU, 'x': XS}
+SYSNAME = {'metal': 'Metal Saga', 'burst': 'Burst', 'x': 'Beyblade X'}
+FINISHES = ('over', 'spin', 'separation', 'burst', 'xtreme')
 WBO_FORMATS = ('standard', 'gt', 'limited', 'classic')
 BATTLES = ('3on3', '1on1', 'p3c1', 'counter')
 DUPES = ('parts', 'wheels_bottoms', 'none')
 SERIES = ('Metal Fusion', 'Metal Masters', 'Metal Fury')
 SYSTEMS = ('Metal System', 'Hybrid Wheel System', '4D System')
 RELEASES = ('takara', 'hasbro')
-ENGINE_FINISH = {'ring-out': 'over', 'spin-out': 'spin', 'toppled': 'spin', 'burst': 'burst'}
+ENGINE_FINISH = {'ring-out': 'over', 'spin-out': 'spin', 'toppled': 'spin', 'burst': 'burst', 'xtreme': 'xtreme'}
 TIERS = 'SABCD'
 
 
@@ -49,6 +52,13 @@ BURST_BASE = dict(source=BURST_SRC, as_of=ASOF, verified=False, system='burst', 
                   launcher=dict(spin_match=True, note='Launchers must match the bey spin direction.'),
                   notes=['Points: Burst finish 2, Over finish 1, Spin finish 1.', 'Deck: 3 beys and no part used twice.',
                          'Part legality comes from each part page on the Beyblade wiki for this format. Check the current WBO rules before a real event.'])
+
+X_SRC = 'WBO Beyblade X rules, worldbeyblade.org; Takara Tomy B4 scoring; stadium from beyblade.fandom.com/wiki/Xtreme_Stadium'
+X_BASE = dict(source=X_SRC, as_of=ASOF, verified=False, system='x', points=dict(over=2, spin=1, separation=0, burst=2, xtreme=3), match=dict(to=4, sets=1), battle='3on3', deck_size=3,
+              duplicates='parts', stadium='xtreme', releases=list(RELEASES), allow_custom=False, time=30,
+              launcher=dict(spin_match=True, note='Launchers must match the bey spin direction.'),
+              notes=['Points: Xtreme finish 3, Over finish 2, Burst finish 2, Spin finish 1. First to 4 points.', 'Deck: 3 beys and no part used twice.',
+                     'Check the current WBO rules before a real event.'])
 
 BUILTIN = {
     'wbo': dict(WBO_BASE, id='wbo', label='WBO Metal Fight (Standard)', banned_parts=LIGHT + DOME + [MS, RDF]),
@@ -78,6 +88,7 @@ BUILTIN = {
     'wbo-burst-gt': dict(BURST_BASE, id='wbo-burst-gt', label='WBO Burst GT', wbo_format='gt'),
     'wbo-burst-limited': dict(BURST_BASE, id='wbo-burst-limited', label='WBO Burst Limited', wbo_format='limited'),
     'wbo-burst-classic': dict(BURST_BASE, id='wbo-burst-classic', label='WBO Burst Classic', wbo_format='classic'),
+    'wbo-x': dict(X_BASE, id='wbo-x', label='WBO Beyblade X'),
     'open': dict(WBO_BASE, id='open', label='beysim Open: any design', source='beysim house format', verified=True, allow_custom=True, banned_parts=[], duplicates='none', stadium='bb10',
                  notes=['Any stock or custom bey, no bans, no duplicate rule. 3on3, first to 3 points.']),
 }
@@ -122,7 +133,7 @@ FIELDS = {
     'stadium': lambda v: _str(v) or isinstance(v, dict),
     'launcher': lambda v: isinstance(v, dict) and set(v) <= {'spin_match', 'allowed', 'note'} and isinstance(v.get('spin_match', True), bool) and _strs()(v.get('allowed', [])),
     'time': lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and 5 <= v <= 600,
-    'system': lambda v: v in ('metal', 'burst'), 'wbo_format': lambda v: v in WBO_FORMATS,
+    'system': lambda v: v in SYSNAME, 'wbo_format': lambda v: v in WBO_FORMATS,
 }
 REQUIRED = ('id', 'label', 'points', 'match', 'battle', 'deck_size', 'duplicates')
 
@@ -310,45 +321,47 @@ def _combo_entry(c):
                 type=None, cfg=cfg, folder=str(_home()), hash=cfg_hash(cfg))
 
 
-def _burst_part(kind, name, maker):
-    rec = BU.find(kind, name, maker)
-    return dict(kind=kind, name=name, key=BU.norm(rec['name'] if rec else name) + ('hasbro' if rec and rec['maker'] == 'Hasbro' else ''), system=(rec or {}).get('generation'),
+def _burst_part(kind, name, maker, M=BU):
+    rec = M.find(kind, name, maker)
+    return dict(kind=kind, name=name, key=M.norm(rec['name'] if rec else name) + ('hasbro' if rec and rec['maker'] == 'Hasbro' else ''), system=(rec or {}).get('generation') or (rec or {}).get('line'),
                 release='hasbro' if maker == 'Hasbro' else 'takara', series=(rec or {}).get('series'), wbo=(rec or {}).get('wbo'))
 
 
-def _burst_entry(b):
-    cid = BU.bey_id(b)
-    cfg = BU.bey_cfg(cid)
+def _burst_entry(b, M=BU):
+    cid = M.bey_id(b)
+    cfg = M.bey_cfg(cid)
     parts = {}
     for k, v in b['parts'].items():
-        slot = BU.SLOT.get(k)
+        slot = M.SLOT.get(k)
         if slot and slot not in parts:
-            parts[slot] = _burst_part(slot, v, b['maker'])
-    return dict(id=cid, name=b['name'], source='catalog', parts=parts, custom=[], system='burst', release='hasbro' if b['maker'] == 'Hasbro' else 'takara',
+            parts[slot] = _burst_part(slot, v, b['maker'], M)
+    return dict(id=cid, name=b['name'], source='catalog', parts=parts, custom=[], system=cfg['system'], release='hasbro' if b['maker'] == 'Hasbro' else 'takara',
                 series=b.get('series'), type=b.get('type'), code=b.get('code'), cfg=cfg, folder=str(_home()), hash=cfg_hash(cfg))
 
 
 def _burst_design(ref, f, cfg):
+    M = SYS[cfg['system']]
     parts, custom = {}, []
     for k, v in cfg.get('parts', {}).items():
-        if k not in BU.KIND and any(k.startswith(x + '_') for x in BU.KIND):
+        if k not in M.KIND and any(k.startswith(x + '_') for x in M.KIND):
             continue
-        if k in BU.KIND and v.get('label'):
-            parts[k] = _burst_part(k, v['label'], None)
-        elif k in BU.KIND:
+        if k in M.KIND and v.get('label'):
+            parts[k] = _burst_part(k, v['label'], None, M)
+        elif k in M.KIND:
             parts[k] = dict(kind=k, name=f'custom {k}', key=f'custom-{k}-{hashlib.sha1(_sig(v).encode()).hexdigest()[:8]}', system=None, release=None, series=None, custom=True)
             custom.append(k)
         else:
             custom.append('other')
-    return dict(id=ref, name=cfg.get('name', ref), source='design', parts=parts, custom=sorted(set(custom)), system='burst', release='takara', series=None, type=None,
+    return dict(id=ref, name=cfg.get('name', ref), source='design', parts=parts, custom=sorted(set(custom)), system=cfg['system'], release='takara', series=None, type=None,
                 cfg=cfg, folder=str(f), hash=cfg_hash(cfg))
 
 
 def resolve(ref):
-    if isinstance(ref, str) and ref.startswith('burst-'):
-        b = next((x for x in BU.raw()['beys'] if BU.bey_id(x) == ref), None)
-        if b:
-            return _burst_entry(b)
+    for key, M in SYS.items():
+        if isinstance(ref, str) and ref.startswith(key + '-'):
+            b = next((x for x in M.raw()['beys'] if M.bey_id(x) == ref), None)
+            if b:
+                return _burst_entry(b, M)
     if isinstance(ref, dict) and any(ref.get(k) for k in ('wheel', 'ring', 'track', 'tip')):
         return _combo_entry(ref)
     if isinstance(ref, dict):
@@ -360,7 +373,7 @@ def resolve(ref):
         try:
             f = api.folder(ref)
             cfg = E.read_cfg(f)
-            if cfg.get('system') == 'burst':
+            if cfg.get('system') in SYS:
                 return _burst_design(ref, f, cfg)
             rec, parts, custom = _design_parts(cfg)
             system, release = _derive(parts)
@@ -383,8 +396,9 @@ def _ban_hit(part, b):
 def bey_violations(e, R):
     v = []
     want = R.get('system', 'metal')
-    if (e.get('system') == 'burst') != (want == 'burst') and R['id'] != 'open':
-        v.append(dict(rule='system', reason=f'{e["name"]} is a {"Burst" if e.get("system") == "burst" else "Metal Saga"} bey; {R["label"]} is for {"Burst" if want == "burst" else "Metal Saga"} beys.'))
+    have = e.get('system') if e.get('system') in SYS else 'metal'
+    if have != want and R['id'] != 'open':
+        v.append(dict(rule='system', reason=f'{e["name"]} is a {SYSNAME[have]} bey; {R["label"]} is for {SYSNAME[want]} beys.'))
     if R.get('wbo_format'):
         for kind, p in e['parts'].items():
             ok = (p.get('wbo') or {}).get(R['wbo_format'])
@@ -420,6 +434,8 @@ def deck_violations(entries, R):
     kinds = {'parts': ('wheel', 'ring', 'track', 'tip'), 'wheels_bottoms': ('wheel', 'tip'), 'none': ()}[R['duplicates']]
     if R.get('system') == 'burst':
         kinds = {'parts': tuple(BU.KIND), 'wheels_bottoms': ('layer', 'driver'), 'none': ()}[R['duplicates']]
+    if R.get('system') == 'x':
+        kinds = {'parts': tuple(XS.KIND), 'wheels_bottoms': ('blade', 'main_blade', 'bit'), 'none': ()}[R['duplicates']]
     seen = {}
     for e in entries:
         for k in kinds:
@@ -473,7 +489,8 @@ def pool_entries(pool, R, designs=False):
         es = [(e, bey_violations(e, R)) for e in map(resolve, spec)]
         return [e for e, v in es if not v], [dict(id=e['id'], name=e['name'], reasons=[x['reason'] for x in v]) for e, v in es if v]
     spec = spec if isinstance(spec, dict) else {}
-    es = [_burst_entry(b) for b in BU.raw()['beys']] if R.get('system') == 'burst' else [_catalog_entry(b) for b in CAT.raw()['beys']]
+    M = SYS.get(R.get('system'))
+    es = [_burst_entry(b, M) for b in M.raw()['beys']] if M else [_catalog_entry(b) for b in CAT.raw()['beys']]
     if designs or spec.get('designs'):
         es += [resolve(b['id']) for b in api.list_beys()]
     es += [resolve(x) for x in spec.get('ids', [])]

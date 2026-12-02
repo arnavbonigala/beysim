@@ -98,12 +98,19 @@ def surface(s, X, Y):
     R, top = s['radius'] / 1e3, (s['depth'] + s['wall']) / 1e3
     r = np.hypot(X, Y)
     z = np.where(r < R, np.minimum(height(s, X, Y), top), top)
-    if s['pockets']:
+    pl = pocket_list(s)
+    if pl:
         ang = np.degrees(np.arctan2(Y, X)) % 360
-        for k in range(int(s['pockets'])):
-            dang = np.abs((ang - 360 * k / s['pockets'] + 180) % 360 - 180)
-            z = np.where((r >= R) & (dang < s['pocket_width'] / 2), s['depth'] / 1e3, z)
+        for c, w in pl:
+            dang = np.abs((ang - c + 180) % 360 - 180)
+            z = np.where((r >= R) & (dang < w / 2), s['depth'] / 1e3, z)
     return z
+
+
+def pocket_list(s):
+    if s.get('pocket_at'):
+        return [(float(c), float(w)) for c, w in s['pocket_at']]
+    return [(360 * k / s['pockets'], float(s['pocket_width'])) for k in range(int(s.get('pockets') or 0))]
 
 
 def fine(s):
@@ -142,10 +149,13 @@ def apply_grip(M, D, info, s):
 
 def features(s):
     out = [dict(type=k, **f) for k in ('ridge', 'dimple', 'bumps', 'grip_zones') for f in items(s.get(k))]
-    if s.get('pockets'):
-        out.append(dict(type='pockets', n=int(s['pockets']), width=s['pocket_width'], centers=[360 * k / s['pockets'] for k in range(int(s['pockets']))]))
+    pl = pocket_list(s)
+    if pl:
+        out.append(dict(type='pockets', n=len(pl), width=max(w for _, w in pl), widths=[w for _, w in pl], centers=[c for c, _ in pl]))
     if s.get('slope_tilt'):
         out.append(dict(type='slope_tilt', **s['slope_tilt']))
+    if s.get('rail'):
+        out.append(dict(type='rail', r=s['rail']['r'], gaps=s['rail'].get('gaps') or []))
     return out
 
 

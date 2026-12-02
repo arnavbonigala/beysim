@@ -301,8 +301,8 @@ def _sim_jobs(p, replay_first=0):
 
 def _run(jobs, progress=None, total=None, done0=0):
     if len(jobs) == 1 and progress is None:
-        return [BU.simulate(jobs[0])]
-    futs = {pool().submit(BU.simulate, j): i for i, j in enumerate(jobs)}
+        return [XS.simulate(jobs[0])]
+    futs = {pool().submit(XS.simulate, j): i for i, j in enumerate(jobs)}
     out = [None] * len(jobs)
     done = done0
     for f in as_completed(futs):
@@ -313,7 +313,7 @@ def _run(jobs, progress=None, total=None, done0=0):
     return out
 
 
-POINTS = {'ring-out': 1, 'spin-out': 1, 'toppled': 1, 'time (judged on spin)': 1, 'burst': 2}
+POINTS = {'ring-out': 1, 'spin-out': 1, 'toppled': 1, 'time (judged on spin)': 1, 'burst': 2, 'xtreme': 3}
 
 
 def summarize(results, names, points=None):
@@ -602,17 +602,20 @@ def wait(jid, timeout=None):
 
 import catalog as CAT
 import burst as BU
+import xseries as XS
+SYS = {'burst': BU, 'x': XS}
 
 KIND_PREFIX = {'tip': ('tip',), 'track': ('track', 'claw_', 'ball_'), 'wheel': ('wheel',), 'ring': ('ring',)}
 ORDER = ['tip', 'track', 'wheel_core', 'wheel', 'ring', 'face']
 
 
 def catalog_beys(q='', system=None):
-    return ([dict(b, system='metal') for b in CAT.list_beys(q)] if system in (None, '', 'metal') else []) + (BU.list_beys(q) if system in (None, '', 'burst') else [])
+    return ([dict(b, system='metal') for b in CAT.list_beys(q)] if system in (None, '', 'metal') else []) + [b for k, M in SYS.items() if system in (None, '', k) for b in M.list_beys(q)]
 
 
 def catalog_cfg(id):
-    return BU.bey_cfg(id) if str(id).startswith('burst-') else CAT.bey_cfg(id)
+    M = next((M for k, M in SYS.items() if str(id).startswith(k + '-')), CAT)
+    return M.bey_cfg(id)
 
 
 def create_from_catalog(id, name=None):
@@ -630,7 +633,7 @@ _PARTS = None
 def catalog_parts(kind=None, q=''):
     global _PARTS
     if _PARTS is None:
-        _PARTS = [dict(p, system='metal') for p in CAT.parts_catalog()] + BU.parts_catalog()
+        _PARTS = [dict(p, system='metal') for p in CAT.parts_catalog()] + BU.parts_catalog() + XS.parts_catalog()
     q = (q or '').lower()
     return [dict(kind=p['kind'], name=p['name'], weight=p['weight'], gimmick=p['gimmick'], notes=p['notes'], modes=list(p['modes']), system=p['system'],
                  **{k: p[k] for k in ('generation', 'maker', 'type', 'spin', 'wbo', 'source') if p.get(k) is not None})
@@ -647,14 +650,14 @@ def _catalog_part(kind, name, system=None):
 
 
 def swap_cfg(cfg, kind, name):
-    burst = cfg.get('system') == 'burst'
-    kinds = BU.KIND if burst else KIND_PREFIX
+    M = SYS.get(cfg.get('system'))
+    kinds = M.KIND if M else KIND_PREFIX
     if kind not in kinds:
         raise ValueError(f'kind must be one of {", ".join(kinds)}')
-    p = _catalog_part(kind, name, 'burst' if cfg.get('system') == 'burst' else 'metal')
+    p = _catalog_part(kind, name, cfg.get('system') if M else 'metal')
     cfg = copy.deepcopy(cfg)
-    pre = (kind,) if burst else KIND_PREFIX[kind]
-    order = BU.ORDER if burst else ORDER
+    pre = (kind,) if M else KIND_PREFIX[kind]
+    order = M.ORDER if M else ORDER
     gone = [k for k in cfg['parts'] if k.startswith(pre)]
     for k in gone:
         del cfg['parts'][k]
@@ -674,7 +677,7 @@ def swap_cfg(cfg, kind, name):
         if v.get('attach') and v['attach'] not in cfg['parts']:
             v.pop('attach')
     if isinstance(cfg.get('burst'), dict):
-        cfg['burst']['layer'] = BU.layer_parts(cfg['parts'])
+        cfg['burst']['layer'] = (M or BU).layer_parts(cfg['parts'])
     cfg.setdefault('notes', [])
     cfg['notes'] = [x for x in cfg['notes'] if isinstance(x, str)] + [f'Swapped in stock {kind} {p["name"]}.'] + p['notes']
     return cfg

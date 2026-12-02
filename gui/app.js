@@ -583,14 +583,16 @@ async function stadiumModel(spec) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
   const floor = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0x334055, roughness: .3, metalness: 0, clearcoat: .9, clearcoatRoughness: .1, envMapIntensity: .8, side: THREE.DoubleSide }));
   g.add(floor);
-  const pk = (pr.features || []).find(f => f.type === 'pockets'), np = pk?.n || 0, pw = (pk?.width || 40) * Math.PI / 180;
-  const centers = np ? (pk.centers || [...Array(np)].map((_, k) => 360 * k / np)).map(d => d * Math.PI / 180) : [];
-  const segs = np ? centers.map((c, k) => { const nx = centers[(k + 1) % np] + (k + 1 === np ? 2 * Math.PI : 0); return [c + pw / 2, nx - c - pw]; }) : [[0, 2 * Math.PI]];
+  const pk = (pr.features || []).find(f => f.type === 'pockets'), np = pk?.n || 0;
+  const arcs = np ? (pk.centers || [...Array(np)].map((_, k) => 360 * k / np)).map((c, k) => [c, pk.widths?.[k] ?? pk.width ?? 40]) : [];
+  const between = gaps => { const g = gaps.map(([c, w]) => [c * Math.PI / 180, w * Math.PI / 180]).sort((a, b) => a[0] - b[0]); return g.length ? g.map(([c, w], k) => { const [c2, w2] = g[(k + 1) % g.length], nx = c2 + (k + 1 === g.length ? 2 * Math.PI : 0); return [c + w / 2, nx - w2 / 2 - c - w / 2]; }) : [[0, 2 * Math.PI]]; };
+  const segs = between(arcs);
   const R2 = R * 1.12, edge = secZ(R);
   const wallPts = [new THREE.Vector2(R, edge), new THREE.Vector2(R, top), new THREE.Vector2(R + 2.5, top + 1.2), new THREE.Vector2(R2, top + 1.2), new THREE.Vector2(R2, edge - 4)];
   const wmat = new THREE.MeshPhysicalMaterial({ color: 0x8fb4e8, roughness: .06, metalness: 0, transmission: .82, thickness: 3, ior: 1.49, side: THREE.DoubleSide });
   for (const [a0, len] of segs) { const w = new THREE.Mesh(new THREE.LatheGeometry(wallPts, Math.max(12, Math.round(96 * len / (2 * Math.PI))), a0 - Math.PI / 2, len), wmat); w.rotation.x = Math.PI / 2; g.add(w); }
   const lip = new THREE.Mesh(new THREE.TorusGeometry(R, .6, 10, 192), new THREE.MeshPhysicalMaterial({ color: 0x2b3442, roughness: .4, clearcoat: .6 })); lip.position.z = edge; g.add(lip);
+  for (const f of pr.features || []) if (f.type === 'rail') for (const [a0, len] of between(f.gaps || [])) { const t = new THREE.Mesh(new THREE.TorusGeometry(f.r, 1.6, 8, Math.max(12, Math.round(192 * len / (2 * Math.PI))), len), new THREE.MeshPhysicalMaterial({ color: 0x3fbf6a, roughness: .35, clearcoat: .5 })); t.rotation.z = a0; t.position.z = secZ(f.r) + 1.6; g.add(t); }
   for (const f of pr.features || []) if (f.type === 'ridge' && f.r) { const ring = new THREE.Mesh(new THREE.TorusGeometry(f.r, .35, 8, 192), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: .55 })); ring.position.z = secZ(f.r) + .2; g.add(ring); }
   const base = new THREE.Mesh(new THREE.CylinderGeometry(R2 + 6, R2 + 10, 4, 96), new THREE.MeshPhysicalMaterial({ color: 0x1d232c, roughness: .55, clearcoat: .3 })); base.rotation.x = Math.PI / 2; base.position.z = Math.min(0, ...sec.map(p => p[1])) - 3; g.add(base);
   return { group: g, s: { radius: pr.radius, depth: pr.depth, wall: pr.wall }, pr };
@@ -1013,8 +1015,10 @@ function syncTools() {
 
 const LIB = { open: new Set(['templates', 'materials']), kind: 'tip', q: '' };
 const STOCK_KINDS = { metal: [['tip', 'Tips'], ['track', 'Tracks'], ['wheel', 'Wheels'], ['ring', 'Rings']],
-  burst: [['layer', 'Layers'], ['disc', 'Discs'], ['frame', 'Frames'], ['driver', 'Drivers'], ['ring', 'Rings'], ['chassis', 'Chassis'], ['chip', 'Chips and cores'], ['weight', 'Layer weights'], ['blade', 'Blades'], ['armor', 'Armor'], ['gravity_ring', 'Gravity rings'], ['armor_tip', 'Armor tips']] };
-const sysOf = () => S.cfg?.system === 'burst' ? 'burst' : 'metal';
+  burst: [['layer', 'Layers'], ['disc', 'Discs'], ['frame', 'Frames'], ['driver', 'Drivers'], ['ring', 'Rings'], ['chassis', 'Chassis'], ['chip', 'Chips and cores'], ['weight', 'Layer weights'], ['blade', 'Blades'], ['armor', 'Armor'], ['gravity_ring', 'Gravity rings'], ['armor_tip', 'Armor tips']],
+  x: [['blade', 'Blades'], ['main_blade', 'Main blades'], ['metal_blade', 'Metal blades'], ['assist_blade', 'Assist blades'], ['over_blade', 'Over blades'], ['lock_chip', 'Lock chips'], ['ratchet', 'Ratchets'], ['bit', 'Bits']] };
+const SYSNAME = { metal: 'Metal Saga', burst: 'Burst', x: 'Beyblade X' };
+const sysOf = () => SYSNAME[S.cfg?.system] ? S.cfg.system : 'metal';
 const libKind = () => STOCK_KINDS[sysOf()].some(([k]) => k === LIB.kind) ? LIB.kind : STOCK_KINDS[sysOf()][0][0];
 async function renderLibrary(el) {
   const sec = (k, title, body) => `<details class="box" data-lib="${k}" ${LIB.open.has(k) ? 'open' : ''}><summary>${title}</summary><div class="in">${body}</div></details>`;
@@ -1023,7 +1027,7 @@ async function renderLibrary(el) {
   const mats = Object.entries(S.lib.materials).map(([k, v]) => `<li><span class="sw" style="width:10px;height:10px;border-radius:2px;background:${PLASTIC.has(k) ? S.lib.colors[0] : '#' + (MATCOL[k] ?? 0x9aa0a6).toString(16).padStart(6, '0')}"></span><span class="nm">${esc(v.label)}</span><span class="meta">${fmt(v.density, 2)} g/cm³ · μ ${fmt(v.friction, 2)}</span><button class="chip" data-act="lib-mat" data-m="${esc(k)}" ${sel ? '' : 'disabled'} title="${sel ? 'Use on ' + esc(sel) : 'Select a part first'}">Use</button></li>`).join('');
   const presets = Object.entries(S.lib.presets).map(([k, v]) => `<li><span class="nm">${esc(v)}</span><button class="chip" data-act="lib-preset" data-k="${esc(k)}">New bey</button></li>`).join('');
   el.innerHTML = sec('templates', 'Part templates', `<ul class="lib-list">${tpl}</ul>`)
-    + sec('stock', `Stock parts (${sysOf() === 'burst' ? 'Burst' : 'Metal Saga'})`, `<div class="row-2" style="margin-bottom:6px"><label class="sr" for="lib-kind">Part type</label><select id="lib-kind">${STOCK_KINDS[sysOf()].map(([k, l]) => opt(k, l, libKind())).join('')}</select><label class="sr" for="lib-q">Search stock parts</label><input id="lib-q" type="search" placeholder="Search" value="${esc(LIB.q)}"></div><ul class="lib-list" id="lib-stock"><li class="muted">Loading…</li></ul>`)
+    + sec('stock', `Stock parts (${SYSNAME[sysOf()]})`, `<div class="row-2" style="margin-bottom:6px"><label class="sr" for="lib-kind">Part type</label><select id="lib-kind">${STOCK_KINDS[sysOf()].map(([k, l]) => opt(k, l, libKind())).join('')}</select><label class="sr" for="lib-q">Search stock parts</label><input id="lib-q" type="search" placeholder="Search" value="${esc(LIB.q)}"></div><ul class="lib-list" id="lib-stock"><li class="muted">Loading…</li></ul>`)
     + sec('materials', 'Materials', `<ul class="lib-list">${mats}</ul>`)
     + sec('presets', 'Starting points', `<ul class="lib-list">${presets}</ul>`);
   if (LIB.open.has('stock')) fillStock();
@@ -1120,6 +1124,12 @@ function renderProps() {
     ${F('Click angle (°)', input('burst.click_deg', c.burst.click_deg, 'num', 'placeholder="12"'), 'Layer rotation per tooth click')}
     ${F('Lock torque (N·mm)', input('burst.torque', c.burst.torque, 'num', 'placeholder="100"'), 'Torque at the layer to driver interface that each click must overcome')}
     ${field('Layer parts', `<div class="burst-parts">${Object.keys(c.parts).map(n => `<label class="check-row"><input type="checkbox" data-burst-layer="${esc(n)}" ${(c.burst.layer || []).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>`, 'Parts that rotate with the layer', '')}` : ''}
+  </section>
+  <section>
+    <div class="sec-head"><h3>Xtreme Dash${tip('Gear on the bit meshes with the stadium rail and drives the bey along it. Works in stadiums with a rail.')}</h3>${c.xdash ? '<button class="btn" data-act="xdash-off">Remove</button>' : '<button class="btn" data-act="xdash-on">Add</button>'}</div>
+    ${c.xdash ? `${F('Gear radius (mm)', input('xdash.gear_r', c.xdash.gear_r, 'num', 'placeholder="6.5"'), 'Pitch radius of the bit gear')}
+    ${F('Grip', input('xdash.grip', c.xdash.grip, 'num', 'placeholder="0.6"'), 'Peak drive force as a multiple of 1.5 × bey weight')}
+    ${F('Mesh efficiency', input('xdash.eff', c.xdash.eff, 'num', 'placeholder="0.4"'), 'Fraction of the gear pitch speed the rail can drive the bey to')}` : ''}
   </section>
   <section>
     <div class="sec-head"><h3>Stack order${tip(c.stack ? 'Bottom to top. Listed parts sit on top of each other.' : 'Library parts stack by type: tip, track, wheel, ring, face. CAD parts keep their positions.')}</h3><button class="btn" data-act="stack-auto">${c.stack ? 'Automatic' : 'Manual'}</button></div>
@@ -1544,12 +1554,17 @@ function renderBattleResults() {
   <h3 style="margin-top:14px">Battles</h3>
   <div class="table-scroll"><table class="sortable"><thead><tr>${th('#')}${th('Winner', '', false)}${th('Finish', '', false)}${th('Time s')}${th('Hits')}</tr></thead><tbody>
   ${r.results.map((x, k) => `<tr class="click ${S.battle.watch === k ? 'sel' : ''}" tabindex="0" data-act="watch" data-k="${k}" title="Watch battle ${k + 1}"><td class="n">${k + 1}</td><td>${x.winner == null ? 'Draw' : esc(x.beys[x.winner])}</td><td>${x.finish.startsWith('time') || x.winner == null ? esc(x.finish) : x.eliminations.map(e => esc(e.name) + ' ' + esc(e.how)).join(', ')}</td><td class="n">${x.time}</td><td class="n">${x.hits}</td></tr>`).join('')}
-  </tbody></table></div>${burstHTML(r)}${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
+  </tbody></table></div>${burstHTML(r)}${xdashHTML(r)}${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
 }
 function burstHTML(r) {
   const rows = r.summary.beys.map((b, i) => { const xs = r.results.map(x => (x.burst || []).find(y => y.bey === i)).filter(Boolean); return xs.length ? { name: b.name, n: xs.length, burst: xs.filter(x => x.burst_t != null).length, clicks: xs.reduce((a, x) => a + x.clicks, 0) / xs.length, of: xs[0].of, peak: Math.max(...xs.map(x => x.peak_deg)), deg: xs[0].click_deg, tq: xs[0].torque_nmm, t: xs.filter(x => x.burst_t != null).map(x => x.burst_t) } : null; }).filter(Boolean);
   if (!rows.length) return '';
   return `<h3 style="margin-top:14px">Burst lock${tip('Layer clicks reached per battle. Each click is one tooth of rotation against the spin; the layer bursts at the last click.')}</h3><table><thead><tr><th>Bey</th><th class="n">Bursts</th><th class="n">Clicks${tip('Mean clicks reached per battle, out of the clicks it takes to burst')}</th><th class="n">Peak °</th><th class="n">Burst time s</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.burst} of ${x.n}</td><td class="n">${fmt(x.clicks, 2)} of ${x.of}</td><td class="n">${fmt(x.peak, 1)}</td><td class="n">${x.t.length ? fmt(x.t.reduce((a, b) => a + b, 0) / x.t.length, 2) : '–'}</td></tr>`).join('')}</tbody></table>`;
+}
+function xdashHTML(r) {
+  const rows = r.summary.beys.map((b, i) => { const xs = r.results.map(x => (x.xdash || []).find(y => y.bey === i)).filter(Boolean); return xs.length ? { name: b.name, n: xs.length, t: xs.reduce((a, x) => a + x.rail_s, 0) / xs.length, on: xs.filter(x => x.rail_s > 0).length, peak: Math.max(...xs.map(x => x.peak_speed)) } : null; }).filter(Boolean);
+  if (!rows.length) return '';
+  return `<h3 style="margin-top:14px">Xtreme Dash${tip('Time the bit gear spent driven by the rail, and the fastest speed reached while on it')}</h3><table><thead><tr><th>Bey</th><th class="n">Battles on rail</th><th class="n">Rail time s${tip('Mean per battle')}</th><th class="n">Peak m/s</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.on} / ${x.n}</td><td class="n">${fmt(x.t, 2)}</td><td class="n">${fmt(x.peak, 2)}</td></tr>`).join('')}</tbody></table>`;
 }
 function modeEventsHTML() {
   const ev = WEARMOD && V.result ? WEARMOD.gimmickEventsForTimeline(V.result) : [];
@@ -1877,7 +1892,7 @@ ${py} api create_bey '{"name": "Test", "preset": "stock-attack"}'</pre></section
 let CATALOG = null;
 async function catalogList() { if (!CATALOG) CATALOG = await call('GET', 'catalog/beys'); return CATALOG; }
 function catalogPicker() {
-  return `${field('System', '<select id="cat-sys"><option value="">All</option><option value="metal">Metal Saga</option><option value="burst">Burst</option></select>', '', 'cat-sys')}${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, Valkyrie, Cho-Z, GT">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="10"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
+  return `${field('System', '<select id="cat-sys"><option value="">All</option><option value="metal">Metal Saga</option><option value="burst">Burst</option><option value="x">Beyblade X</option></select>', '', 'cat-sys')}${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, Valkyrie, Cho-Z, GT">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="10"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
 }
 async function bindCatalogPicker() {
   const all = await catalogList();
@@ -1888,13 +1903,13 @@ const PARTS_CACHE = {};
 async function stockParts(kind) { if (!PARTS_CACHE[kind]) PARTS_CACHE[kind] = await call('GET', `catalog/parts?kind=${kind}`); return PARTS_CACHE[kind]; }
 async function swapDialog() {
   const kinds = STOCK_KINDS[sysOf()];
-  modal(`<h2>Swap in a stock part${tip(S.cfg?.system === 'burst' ? 'Burst part, published weight' : 'Metal Saga part, mechanism included')}</h2>
+  modal(`<h2>Swap in a stock part${tip(sysOf() === 'metal' ? 'Metal Saga part, mechanism included' : `${SYSNAME[sysOf()]} part, published weight`)}</h2>
   ${field('Part type', `<select id="sw-kind">${kinds.map(([k, l]) => opt(k, l, libKind())).join('')}</select>`, '', 'sw-kind')}
   ${field('Search', '<input id="sw-q" type="search">', '', 'sw-q')}
   ${field('Part', '<select id="sw-pick" size="9"></select>', '', 'sw-pick')}
   <div id="sw-info" class="note" hidden></div>
   <div class="actions"><button class="btn primary" id="sw-go">Swap in</button><button class="btn" value="cancel">Cancel</button></div><div id="sw-msg"></div>`);
-  const sys = S.cfg?.system === 'burst' ? 'burst' : 'metal'; const fill = async () => { const list = await stockParts($('#sw-kind').value); const q = $('#sw-q').value.toLowerCase(); $('#sw-pick').innerHTML = list.filter(p => (p.system || 'metal') === sys && (!q || p.name.toLowerCase().includes(q))).map(p => opt(p.name, `${p.name}, ${p.weight ?? '?'} g${p.generation ? ', ' + p.generation : ''}${p.gimmick !== 'none' ? ', ' + p.gimmick.replace(/_/g, ' ') : ''}`, '')).join(''); };
+  const sys = sysOf(); const fill = async () => { const list = await stockParts($('#sw-kind').value); const q = $('#sw-q').value.toLowerCase(); $('#sw-pick').innerHTML = list.filter(p => (p.system || 'metal') === sys && (!q || p.name.toLowerCase().includes(q))).map(p => opt(p.name, `${p.name}, ${p.weight ?? '?'} g${p.generation ? ', ' + p.generation : ''}${p.gimmick !== 'none' ? ', ' + p.gimmick.replace(/_/g, ' ') : ''}`, '')).join(''); };
   $('#sw-kind').addEventListener('change', fill); $('#sw-q').addEventListener('input', fill);
   $('#sw-pick').addEventListener('change', async () => { const p = (await stockParts($('#sw-kind').value)).find(x => x.name === $('#sw-pick').value); const i = $('#sw-info'); i.hidden = !p || (!p.notes.length && !p.modes.length); i.innerHTML = p ? [...p.notes.map(esc), ...(p.modes.length ? ['Modes: ' + p.modes.map(esc).join(', ')] : [])].join('<br>') : ''; });
   $('#sw-go').addEventListener('click', async e => { e.preventDefault(); try { if (!$('#sw-pick').value) throw new Error('Pick a part.'); S.bey = await call('POST', `beys/${encodeURIComponent(S.id)}/swap`, { kind: $('#sw-kind').value, name: $('#sw-pick').value }); S.cfg = clone(S.bey.cfg); S.version[S.id] = (S.version[S.id] || 0) + 1; closeModal(); showBey(S.id, S.cfg); render(); status('Swapped'); } catch (err) { $('#sw-msg').innerHTML = `<div class="error-box">${esc(err.message)}</div>`; } });
@@ -1993,6 +2008,8 @@ document.addEventListener('click', async e => {
     }
     if (act === 'burst-on') { c.burst = { clicks: 3, click_deg: 12, torque: 100, layer: Object.keys(c.parts).filter(n => !/tip|driver|disc|track|frame/.test(n)) }; scheduleSave(); render(); }
     if (act === 'burst-off') { delete c.burst; scheduleSave(); render(); }
+    if (act === 'xdash-on') { c.xdash = { gear_r: 6.5, grip: 0.6, eff: 0.4 }; scheduleSave(); render(); }
+    if (act === 'xdash-off') { delete c.xdash; scheduleSave(); render(); }
     if (act === 'upload') { S.uploadTarget = S.id; $('#file-pick').click(); }
     if (act === 'swap') await swapDialog();
     if (act === 'rm-part' && confirm(`Remove ${a.dataset.part}?`)) { delete c.parts[a.dataset.part]; if (c.stack) c.stack = c.stack.filter(p => p !== a.dataset.part); scheduleSave(); render(); }
@@ -2210,7 +2227,7 @@ function welcomeDialog() {
   modal(`<h2>Welcome to beysim</h2>
   <p>Design a bey part by part, battle it in real physics, then export files ready for metal printing.</p>
   <div class="welcome-grid">
-    <button type="button" class="welcome-card" data-wel="catalog"><b>Start from a stock bey</b><span>277 Metal Saga and 911 Burst beys, every part swappable</span></button>
+    <button type="button" class="welcome-card" data-wel="catalog"><b>Start from a stock bey</b><span>277 Metal Saga, 911 Burst and 296 Beyblade X beys, every part swappable</span></button>
     <button type="button" class="welcome-card" data-wel="new"><b>Design from scratch</b><span>Parametric tips, tracks, wheels and rings</span></button>
     <button type="button" class="welcome-card" data-wel="import"><b>Import your CAD</b><span>STEP, STL, 3MF, OBJ or a Printables link</span></button>
     <button type="button" class="welcome-card" data-wel="battle"><b>Run a battle</b><span>Watch a replay with a full timeline</span></button>
