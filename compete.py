@@ -321,6 +321,23 @@ def _combo_entry(c):
                 type=None, cfg=cfg, folder=str(_home()), hash=cfg_hash(cfg))
 
 
+def _sys_combo_entry(c, key):
+    M = SYS[key]
+    kinds = [k for k in M.ORDER if c.get(k)]
+    main = next((k for k in ('layer', 'blade', 'main_blade', 'ring') if c.get(k)), kinds[0] if kinds else None)
+    R = M.raw()['beys']
+    base = next((b for b in R if main and any(M.SLOT.get(k) == main and M.norm(v) == M.norm(c[main]) for k, v in b['parts'].items())), R[0])
+    e = _burst_entry(base, M)
+    cfg = e['cfg']
+    for k in kinds:
+        cfg = api.swap_cfg(cfg, k, c[k])
+        e['parts'][k] = _burst_part(k, c[k], None, M)
+    name = c.get('name') or ' '.join(c[k] for k in kinds)
+    cfg['name'] = name
+    rid = f'combo:{key}:' + '/'.join(f'{k}={c[k]}' for k in kinds)
+    return dict(e, id=rid, name=name, source='combo', cfg=cfg, hash=cfg_hash(cfg))
+
+
 def _burst_part(kind, name, maker, M=BU):
     rec = M.find(kind, name, maker)
     return dict(kind=kind, name=name, key=M.norm(rec['name'] if rec else name) + ('hasbro' if rec and rec['maker'] == 'Hasbro' else ''), system=(rec or {}).get('generation') or (rec or {}).get('line'),
@@ -362,6 +379,12 @@ def resolve(ref):
             b = next((x for x in M.raw()['beys'] if M.bey_id(x) == ref), None)
             if b:
                 return _burst_entry(b, M)
+    if isinstance(ref, dict):
+        given = {k for k, v in ref.items() if v and k not in ('name', 'system', 'id', 'catalog')}
+        score = {k: len(given & set(M.KIND)) for k, M in SYS.items()}
+        key = ref.get('system') if ref.get('system') in SYS else max(score, key=score.get) if max(score.values()) > len(given & {'wheel', 'ring', 'track', 'tip', 'face'}) else None
+        if key:
+            return _sys_combo_entry(ref, key)
     if isinstance(ref, dict) and any(ref.get(k) for k in ('wheel', 'ring', 'track', 'tip')):
         return _combo_entry(ref)
     if isinstance(ref, dict):

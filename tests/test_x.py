@@ -95,6 +95,20 @@ class Launchers(unittest.TestCase):
         self.assertEqual(L.LAUNCHERS['string_launcher_l_x']['spins'], ['left'])
 
 
+class Combos(unittest.TestCase):
+    def test_part_name_combos_pick_the_right_system(self):
+        x = C.resolve(dict(blade='DranSword', ratchet='3-60', bit='Ball'))
+        self.assertEqual((x['system'], x['cfg']['parts']['bit']['label']), ('x', 'Ball'))
+        self.assertEqual(C.legality([dict(blade='DranSword', ratchet='3-60', bit='Ball')], 'wbo-x')['beys'][0]['violations'], [])
+        b = C.resolve(dict(layer='Valkyrie', disc='Wing', driver='Xtreme'))
+        self.assertEqual(b['system'], 'burst')
+
+    def test_ambiguous_stock_name_lists_candidates(self):
+        with self.assertRaises(KeyError) as e:
+            api.swap_cfg(X.bey_cfg(by_name('DranBuster 1-60A')), 'ratchet', '3-')
+        self.assertIn('Did you mean', str(e.exception))
+
+
 class App(unittest.TestCase):
     def test_create_swap_and_legality(self):
         b = api.create_from_catalog(by_name('DranBuster 1-60A'))

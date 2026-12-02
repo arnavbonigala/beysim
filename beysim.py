@@ -212,7 +212,7 @@ def main(argv=None):
     n = sp.add_parser('new', help='create a bey'); n.add_argument('name', nargs='?'); n.add_argument('--preset'); n.add_argument('--copy'); n.add_argument('--catalog', help='stock bey id or name from the catalog command')
     ca = sp.add_parser('catalog', help='search the Metal Saga, Burst and Beyblade X catalogs of stock beys or parts'); ca.add_argument('query', nargs='?', default=''); ca.add_argument('--system', choices=['metal', 'burst', 'x'])
     ca.add_argument('--parts', choices=['tip', 'track', 'wheel', 'ring', 'layer', 'disc', 'frame', 'driver', 'chassis', 'chip', 'weight', 'blade', 'armor', 'gravity_ring', 'armor_tip', 'main_blade', 'metal_blade', 'assist_blade', 'over_blade', 'lock_chip', 'ratchet', 'bit'], help='list stock parts of this kind instead of beys')
-    sw_ = sp.add_parser('swap', help='swap a stock part into a bey'); sw_.add_argument('bey'); sw_.add_argument('kind', choices=['tip', 'track', 'wheel', 'ring']); sw_.add_argument('name')
+    sw_ = sp.add_parser('swap', help='swap a stock part into a bey'); sw_.add_argument('bey'); sw_.add_argument('kind', choices=['tip', 'track', 'wheel', 'ring', 'layer', 'disc', 'frame', 'driver', 'chassis', 'chip', 'weight', 'blade', 'armor', 'gravity_ring', 'armor_tip', 'main_blade', 'metal_blade', 'assist_blade', 'over_blade', 'lock_chip', 'ratchet', 'bit']); sw_.add_argument('name')
     d = sp.add_parser('delete', help='delete a bey'); d.add_argument('bey')
     im = sp.add_parser('import', help='import files, a ZIP, a folder of parts, or a Printables / direct link')
     im.add_argument('sources', nargs='+'); im.add_argument('--name'); im.add_argument('--files', help='comma-separated Printables file ids')
