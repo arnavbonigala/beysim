@@ -1,0 +1,10 @@
+mujoco==4.0.1
+numpy
+scipy
+trimesh
+rtree
+manifold3d
+lxml
+networkx
+fast-simplification
+cascadio

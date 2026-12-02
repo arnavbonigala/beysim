@@ -1,0 +1,1417 @@
+[
+ {
+  "name": "Storm",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 30.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Storm",
+  "weight_note": "Mold variant with extra underside metal exists; wiki gives no separate weight."
+ },
+ {
+  "name": "Lightning",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 30.0,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.0
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 6,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the L-Drago I Energy Ring 180 degrees on the wheel switches Upper Mode (three large slopes exposed for upper/smash hits) and Rapid-Hit Mode (several small ridged blades exposed for many quick hits).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Lightning"
+ },
+ {
+  "name": "Rock",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 31.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 6,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Rock",
+  "weight_note": "Three molds: 0 cylinders 31.4 g, 3 cylinders 32.6 g, 6 cylinders 32.7 g."
+ },
+ {
+  "name": "Flame",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 32.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; near-circular with two small spikes and a raised perimeter that exposes the track.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flame"
+ },
+ {
+  "name": "Earth",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 30.8,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 4,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; four thick, textured wings with minimal gaps for low recoil.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Earth",
+  "weight_note": "Two molds: 30.8 g (first), 33.2 g (second)."
+ },
+ {
+  "name": "Dark",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 31.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 12,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Dark"
+ },
+ {
+  "name": "Burn",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 31.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; rim-weighted near-circular wheel (flywheel effect) with two sets of wave ridges.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Burn",
+  "weight_note": "Four molds (three Takara, one Hasbro); Mold 1 lightest, no per-mold weights stated."
+ },
+ {
+  "name": "Ray",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 29.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Ray"
+ },
+ {
+  "name": "Poison",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 29.8,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 15,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Poison"
+ },
+ {
+  "name": "Cyber",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 29.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cyber"
+ },
+ {
+  "name": "Counter",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 29.2,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.2
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 6,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Counter"
+ },
+ {
+  "name": "Thermal",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 30.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Thermal"
+ },
+ {
+  "name": "Evil",
+  "series": "Metal Fusion",
+  "system": "fusion",
+  "weight_g": 31.2,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.2
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Evil",
+  "aka": "Killer (Takara Tomy)"
+ },
+ {
+  "name": "Hyper",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 28.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 28.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 4,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro-only HWS remake of Metal System Aquario, hollow and light.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Hyper"
+ },
+ {
+  "name": "Inferno",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 29.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro-only HWS remake of Metal System Sagittario, round with two crescent contact points.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Inferno"
+ },
+ {
+  "name": "Night",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 28.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 28.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro-only HWS remake of Metal System Virgo, two long slopes forming a circle.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Night"
+ },
+ {
+  "name": "Fury",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 28.7,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 28.7
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "upper",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro-only remake of Metal System Capricorne with two curved horns and upper-attack slopes.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fury"
+ },
+ {
+  "name": "Midnight",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 25.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 25.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "upper",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro HWS remake of Metal System Bull (later sold by Takara as Crash).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Midnight",
+  "aka": "Crash (Takara Tomy)"
+ },
+ {
+  "name": "Torch",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 26.8,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 26.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro HWS remake of Metal System Aries, three ram heads with six horns (later sold by Takara as Cloud).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Torch",
+  "aka": "Cloud (Takara Tomy)"
+ },
+ {
+  "name": "Thunder",
+  "series": "Metal Fusion",
+  "system": "hasbro_hybrid",
+  "weight_g": 29.7,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.7
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro HWS remake of Metal System Libra, round with small scale-shaped indents (Takara released it as Infinity).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Thunder",
+  "aka": "Infinity (Takara Tomy)"
+ },
+ {
+  "name": "Galaxy",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 29.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "upper",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Galaxy"
+ },
+ {
+  "name": "Meteo",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 28.3,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 28.3
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 6,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Only fits the L-Drago II Energy Ring; placing the ring's dragon heads over the claws gives Assault Mode, over the smooth jaws gives Rapid-Hit Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo"
+ },
+ {
+  "name": "Gravity",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 33.8,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 33.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "dual",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "dual_spin",
+  "gimmick_detail": "Usable in either spin direction (no direction-locking tabs); rotating the paired Destroyer Energy Ring 180 degrees in its three pockets covers the jagged protrusions (Defense Mode, less recoil) or exposes them (Counter Mode, more smash).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Gravity"
+ },
+ {
+  "name": "Vulcan",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 33.1,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 33.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 4,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Vulcan",
+  "weight_note": "Two molds: 32.1 g (first, limited edition) and 33.2 g average (second); infobox states 33.1 g."
+ },
+ {
+  "name": "Cyclone",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 32.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "upper",
+  "blades": 5,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cyclone",
+  "aka": "Tornado (Takara Tomy)"
+ },
+ {
+  "name": "Hades",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 39.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 39.6
+   }
+  ],
+  "diameter_mm": 50,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "other",
+  "gimmick_detail": "Maximum-width wheel (50 mm) whose three large gaps are filled by Boost Disk 145's flaps in Boost Mode, turning a three-wing smash wheel into a near-round stamina shape; the wheel itself has no moving parts.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Hades",
+  "aka": "Hell (Takara Tomy)"
+ },
+ {
+  "name": "Twisted",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 47.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 47.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "No moving gimmick; Maximum Series 'maximum weight' near-cylindrical wheel with a missing internal chunk (the 'Spiral Staircase of Death') that deliberately unbalances it.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Twisted",
+  "aka": "Basalt (Takara Tomy)"
+ },
+ {
+  "name": "Mercury",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 29.0,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.0
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 4,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Mercury"
+ },
+ {
+  "name": "Sol",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 33.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 33.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 12,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Sol"
+ },
+ {
+  "name": "Spiral",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 34.2,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 34.2
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "upper",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Spiral",
+  "aka": "Screw (Takara Tomy)"
+ },
+ {
+  "name": "Nightmare",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 32.81,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.81
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Nightmare"
+ },
+ {
+  "name": "Divine",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 30.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 9,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Divine"
+ },
+ {
+  "name": "Grand",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 29.3,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.3
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": 6,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Grand"
+ },
+ {
+  "name": "Bakushin",
+  "series": "Metal Masters",
+  "system": "fusion",
+  "weight_g": 32.3,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.3
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; fixed one-piece metal wheel.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Bakushin"
+ },
+ {
+  "name": "Cosmic",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 41.8,
+  "parts": [
+   {
+    "part": "pc frame",
+    "weight_g": 2.5
+   },
+   {
+    "part": "metal frame",
+    "weight_g": 25.48
+   },
+   {
+    "part": "metal core",
+    "weight_g": 13.81
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Repositioning the PC Frame and Core relative to the Metal Frame gives four configurations: Smash Attack, All-purpose (Omnidirectional) Attack, Barrage and Upper Attack Modes, changing which wing edges and slopes lead.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cosmic",
+  "aka": "Big Bang (Takara Tomy); Cosmic I (Hasbro)"
+ },
+ {
+  "name": "Fang",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 39.2,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 20.5
+   },
+   {
+    "part": "metal core",
+    "weight_g": 18.7
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 6,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Flipping the Metal Frame: hollow side down gives Defense Mode with rounded contact points; hollow side up gives Counter Mode exposing claws.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fang",
+  "aka": "Fang I (Hasbro)"
+ },
+ {
+  "name": "L-Drago Destructor",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 43.7,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 37.9
+   },
+   {
+    "part": "metal core",
+    "weight_g": 5.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Replaces the Energy Ring; rotating the three-dragon-head Metal Frame 180 degrees switches Attack Mode and Absorb Mode, and the rubber Core grips opposing right-spin beys to absorb their spin.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor",
+  "aka": "L-Drago Destroy (Takara Tomy)"
+ },
+ {
+  "name": "Beat",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 38.6,
+  "parts": [
+   {
+    "part": "pc frame",
+    "weight_g": null
+   },
+   {
+    "part": "metal core",
+    "weight_g": null
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 2,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the PC Frame 90 degrees: aligned with the Core's wings exposes two protruding contact points (Attack Mode); rotated, its heavy ends cover them to form a rounder wall (Defense Mode).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Beat"
+ },
+ {
+  "name": "Scythe",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 40.2,
+  "parts": [
+   {
+    "part": "pc frame",
+    "weight_g": 2.4
+   },
+   {
+    "part": "metal frame",
+    "weight_g": 37.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "free_spin_part",
+  "gimmick_detail": "A plastic PC Frame sits free-spinning on the flat disc-like Metal Frame, so contact on the frame does not slow the wheel; the PC Frame also enables the wheel's mode change (Attack Mode is rarely used).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Scythe",
+  "aka": "Scythe I (Hasbro)"
+ },
+ {
+  "name": "Phantom",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 42.8,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 40.31
+   },
+   {
+    "part": "pc core",
+    "weight_g": 2.48
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": null,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Flipping the Metal Frame: smooth round side up is Stamina Mode (rim-weighted over a 2.48 g PC Core); hexagonal spiked side up is Attack Mode with more recoil.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Phantom",
+  "aka": "Phantom I (Hasbro)"
+ },
+ {
+  "name": "Variares",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 43.6,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": null
+   },
+   {
+    "part": "pc frame",
+    "weight_g": null
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "dual",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "other",
+  "gimmick_detail": "Dual-spin three-wing wheel that replaces the Energy Ring; spring-loaded PC Frame protrusions between the wings retract by centrifugal force at high spin to expose metal (Attack Mode) and extend as spin drops for plastic contact and less recoil (Defense Mode).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Variares",
+  "aka": "Variares I (Hasbro)"
+ },
+ {
+  "name": "Jade",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 39.2,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 22.3
+   },
+   {
+    "part": "metal core",
+    "weight_g": 16.9
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 4,
+  "gimmick": "other",
+  "gimmick_detail": "Gravity Ball gimmick: sliding the Metal Frame on the Core either locks four metal balls inward (Defense Mode) or frees them to fly outward under centrifugal force and return inward as spin drops (Attack Mode).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Jade",
+  "aka": "Jade I (Hasbro)"
+ },
+ {
+  "name": "Forbidden",
+  "series": "Metal Fury",
+  "system": "fusion",
+  "weight_g": 31.7,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.7
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; near-circular one-piece wheel with two gaps, similar to Flame.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Forbidden"
+ },
+ {
+  "name": "Blitz",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 43.7,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 12.6
+   },
+   {
+    "part": "metal core",
+    "weight_g": 31.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the Metal Frame on the Core: frame tabs aligned with the Core's points form three big wings (Assault Attack Mode); offset they form six wings, three long and three short (Barrage Attack Mode).",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Blitz",
+  "aka": "Blitz I (Hasbro)"
+ },
+ {
+  "name": "Death",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 43.6,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": null
+   },
+   {
+    "part": "metal core",
+    "weight_g": null
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 8,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Flipping the all-metal Metal Frame: serpent-head side up gives Attack Mode with eight large slopes; scale side up gives sloped, low-recoil Defense Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Death",
+  "aka": "Death I (Hasbro)"
+ },
+ {
+  "name": "Diablo",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 51.4,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 25.4
+   },
+   {
+    "part": "metal core",
+    "weight_g": 26
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "free_spin_frame",
+  "gimmick_detail": "Attack Mode locks the Metal Frame on the Core; Ultimate Balance Mode mounts it upside down between Core and the X Drive bottom where it free-rotates, clicking between three positions on impact and pressing X Drive's pins to change its tip automatically.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Diablo"
+ },
+ {
+  "name": "Duo",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 42.3,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 20.7
+   },
+   {
+    "part": "metal core",
+    "weight_g": 21.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "weight_shift_manual",
+  "gimmick_detail": "Rotating the Metal Frame 90 degrees on the Core: Stamina Mode ('S') is a balanced circle; Attack Mode ('A') aligns the cut-outs so the wheel is heavily unbalanced and hops aggressively.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Duo"
+ },
+ {
+  "name": "L-Drago Guardian",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 45.5,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 39.7
+   },
+   {
+    "part": "metal core",
+    "weight_g": 5.8
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the flatter, armor-like Metal Frame 180 degrees switches Attack Mode and Absorb Mode; the rubber Core absorbs spin from opposing beys.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Guardian"
+ },
+ {
+  "name": "Wing",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 45.1,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": null
+   },
+   {
+    "part": "metal core",
+    "weight_g": 28.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the Metal Frame over the three-wing Core sets 0, 1 or 2 blades exposed: Ironclad Attack Mode (0, balanced), Mortal Blow Attack Mode (1) and Pound Attack Mode (2), the latter two unbalanced.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Wing"
+ },
+ {
+  "name": "Kreis",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 42.9,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 21.7
+   },
+   {
+    "part": "metal core",
+    "weight_g": 21.2
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 4,
+  "gimmick": "free_spin_frame",
+  "gimmick_detail": "Flipping the Metal Frame: Attack Mode locks it as a ridged wall; Defense Mode lets the frame slide about 60 degrees left and right on the Core (partial free spin) to soften hits.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Kreis"
+ },
+ {
+  "name": "Omega",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 37.8,
+  "parts": [
+   {
+    "part": "metal core",
+    "weight_g": 25.3
+   },
+   {
+    "part": "metal frame",
+    "weight_g": 12.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 6,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the asymmetric-tabbed Frame on the Core: Assault Mode covers the gaps between talon and scale protrusions; Barrage Mode covers the scale protrusions entirely.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Omega"
+ },
+ {
+  "name": "Flash",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 45.6,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": null
+   },
+   {
+    "part": "metal core",
+    "weight_g": null
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 4,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Rotating the Metal Frame 90 degrees: perpendicular to the Core gives a four-winged Stamina Mode; stacked over the Core's bows gives an elongated two-sided Attack Mode that concentrates weight on two sides.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flash"
+ },
+ {
+  "name": "Fusion",
+  "series": "Metal Fury",
+  "system": "4d",
+  "weight_g": 44.1,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 27.3
+   },
+   {
+    "part": "rubber frame",
+    "weight_g": 4.6
+   },
+   {
+    "part": "metal core",
+    "weight_g": 12.2
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": null,
+  "gimmick": "rubber_contact",
+  "gimmick_detail": "Swapping the stacking order of the Metal Frame and Rubber Frame on the Core: rubber on top gives Defense Mode (more rubber contact, shock absorption, spin stealing); metal on top gives round Balance Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fusion"
+ },
+ {
+  "name": "Cosmic",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 32.5,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.5
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change, with more jagged wings than Big Bang.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cosmic_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Fang",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 31.0,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.0
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 6,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change, fixed in Defense Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fang_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Beat",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 32.1,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 32.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 2,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change, fixed in Attack Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Beat_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Scythe",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 34.1,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 34.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change; the PC Frame is molded in, so nothing free-spins.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Scythe_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Phantom",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 31.9,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.9
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Phantom_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Variares",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 34.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 34.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "dual",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change; PC protrusions fixed in Defense Mode, still dual spin.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Variares_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Jade",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 29.6,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.6
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 4,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change; the metal balls are molded-in bumps.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Jade_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Blitz",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 31.7,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.7
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change, molded in Assault Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Blitz_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Death",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 31.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 31.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "mixed",
+  "blades": 8,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change, molded in Attack Mode.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Death_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Duo",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 29.1,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 29.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change; round and low recoil.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Duo_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Wing",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 28.4,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 28.4
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smash",
+  "blades": 3,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of the 4D wheel; no separate parts and no mode change.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Wing_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Firefuse",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 30.9,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 30.9
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "bumps",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "Hasbro one-piece hollowed remake of Fusion; no rubber frame and no mode change.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Firefuse"
+ },
+ {
+  "name": "L-Drago Destructor",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 33.3,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 28.2
+   },
+   {
+    "part": "metal core",
+    "weight_g": 5.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Keeps the two-part design: rotating the hollowed Metal Frame 180 degrees switches Attack and Absorb Modes, and the rubber Core absorbs spin.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "L-Drago Guardian",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 36.8,
+  "parts": [
+   {
+    "part": "metal frame",
+    "weight_g": 31.7
+   },
+   {
+    "part": "metal core",
+    "weight_g": 5.1
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "left",
+  "shape": "mixed",
+  "blades": 3,
+  "gimmick": "mode_change_manual",
+  "gimmick_detail": "Keeps the two-part design: rotating the hollowed Metal Frame 180 degrees switches Attack and Absorb Modes, and the rubber Core absorbs spin.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Guardian_(Hasbro)",
+  "release": "Hasbro"
+ },
+ {
+  "name": "Proto",
+  "series": "Metal Fury",
+  "system": "hasbro_hybrid",
+  "weight_g": 3.3,
+  "parts": [
+   {
+    "part": "whole",
+    "weight_g": 3.3
+   }
+  ],
+  "diameter_mm": null,
+  "spin": "right",
+  "shape": "smooth",
+  "blades": null,
+  "gimmick": "none",
+  "gimmick_detail": "No gimmick; Hasbro-only thin plastic wheel that only fits the Nemesis X Energy Ring.",
+  "source": "https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Proto"
+ }
+]

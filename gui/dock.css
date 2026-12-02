@@ -1,0 +1,64 @@
+.dock { position: relative; display: flex; overflow: hidden; min-width: 0; min-height: 0; background: var(--rule); color: var(--ink); font: 12px/1.3 var(--font, system-ui, sans-serif); }
+.dock > .dock-split, .dock > .dock-group { flex: 1; }
+.dock-split { display: flex; min-width: 0; min-height: 0; }
+.dock-row { flex-direction: row; }
+.dock-col { flex-direction: column; }
+.dock-split > * { min-width: 0; min-height: 0; }
+.dock-row > :not(.dock-sash) { min-width: var(--dock-min, 120px); }
+.dock-col > :not(.dock-sash) { min-height: var(--dock-min, 120px); }
+
+.dock-sash { position: relative; z-index: 2; flex: 0 0 1px; background: var(--rule); touch-action: none; outline: none; }
+.dock-sash::after { content: ''; position: absolute; transition: background-color .12s; }
+.dock-row > .dock-sash { cursor: col-resize; }
+.dock-col > .dock-sash { cursor: row-resize; }
+.dock-row > .dock-sash::after { inset: 0 -2px; }
+.dock-col > .dock-sash::after { inset: -2px 0; }
+.dock-sash:hover::after, .dock-sash.on::after, .dock-sash:focus-visible::after { background: var(--accent); }
+.dock-row > .dock-sash:hover::after, .dock-row > .dock-sash.on::after { inset: 0 -1px; }
+.dock-col > .dock-sash:hover::after, .dock-col > .dock-sash.on::after { inset: -1px 0; }
+
+.dock-group { display: flex; flex-direction: column; overflow: hidden; background: var(--panel); }
+.dock-head { display: flex; flex: none; height: 26px; background: var(--chrome, var(--sunk)); border-bottom: 1px solid var(--rule); }
+.dock-tabs { position: relative; display: flex; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.dock-tabs::-webkit-scrollbar { display: none; }
+.dock-tab { position: relative; display: flex; flex: none; align-items: center; gap: 5px; max-width: 180px; padding: 0 5px 0 9px; border-right: 1px solid var(--rule); color: var(--muted); white-space: nowrap; cursor: default; user-select: none; -webkit-user-select: none; touch-action: none; }
+.dock-tab:hover { color: var(--ink); }
+.dock-tab[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: inset 0 2px 0 var(--accent); }
+.dock-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dock-ico { display: inline-flex; flex: none; width: 14px; height: 14px; }
+.dock-ico svg { width: 100%; height: 100%; }
+.dock-title { overflow: hidden; text-overflow: ellipsis; }
+.dock-x { display: grid; flex: none; place-items: center; width: 16px; height: 16px; border-radius: 3px; color: var(--muted); visibility: hidden; cursor: pointer; }
+.dock-x svg { width: 9px; height: 9px; }
+.dock-tab:hover .dock-x, .dock-tab[aria-selected="true"] .dock-x { visibility: visible; }
+.dock-x:hover { background: var(--rule); color: var(--ink); }
+.dock-slot { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 0 4px; overflow: hidden; }
+.dock-slot:empty { display: none; }
+.dock-menubtn { display: grid; flex: none; place-items: center; width: 26px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.dock-menubtn svg { width: 14px; height: 14px; }
+.dock-menubtn:hover, .dock-menubtn[aria-expanded="true"] { color: var(--ink); background: var(--rule); }
+.dock-menubtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dock-body { position: relative; flex: 1; min-height: 0; }
+.dock-panel { position: absolute; inset: 0; overflow: auto; }
+.dock-panel[hidden] { display: none; }
+
+.dock-drop { position: absolute; z-index: 20; display: none; pointer-events: none; background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid var(--accent); outline-offset: -1px; }
+.dock-ghost { position: fixed; left: 0; top: 0; z-index: 30; padding: 3px 9px; border: 1px solid var(--accent); border-radius: 3px; background: var(--panel); color: var(--ink); white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+.dock-dragging, .dock-dragging * { cursor: grabbing !important; }
+
+.dock-menu { position: absolute; z-index: 40; min-width: 150px; padding: 4px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.dock-menu[hidden] { display: none; }
+.dock-menu button { display: block; width: 100%; padding: 5px 10px; border: 0; border-radius: 3px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.dock-menu button:hover:not(:disabled), .dock-menu button:focus { background: var(--accent); color: var(--accent-ink); outline: none; }
+.dock-menu button:disabled { color: var(--muted); cursor: default; }
+
+.dock.dock-stack { display: block; height: auto; overflow: visible; background: none; }
+.dock-stacklist { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.dock-sec { background: var(--panel); }
+.dock-sechead { display: flex; align-items: center; gap: 4px; padding-right: 6px; background: var(--chrome, var(--sunk)); border-bottom: 1px solid var(--rule); }
+.dock-secbtn { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.dock-secbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dock-chev { flex: none; width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
+.dock-secbtn[aria-expanded="false"] .dock-chev { transform: rotate(-90deg); }
+.dock-stack .dock-panel { position: relative; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .dock-chev, .dock-sash::after { transition: none; } }

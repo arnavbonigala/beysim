@@ -1,0 +1,39 @@
+name = "Striker"
+spin = "right"
+rules = "team"
+
+[launch]
+style = "attack"
+
+[parts.core]
+template = "core"
+material = "steel"
+mass = 9.4
+offset = [0, 0, 2.2]
+
+[parts.tip]
+file = "tip.stl"
+material = "rubber"
+role = "tip"
+joint = { type = "slide", axis = [0, 0, 1], throw = -1.5 }
+channel = 3
+action = "toggle"
+
+[parts.hub]
+file = "hub.stl"
+material = "aluminum"
+
+[parts.wheel]
+file = "wheel.stl"
+material = "tungsten"
+
+[parts.blades]
+file = "blades.stl"
+material = "maraging"
+
+[parts.face]
+file = "face.stl"
+material = "pc"
+
+[moves]
+rise = [[0.0, 3]]

@@ -1,0 +1,657 @@
+[
+ {
+  "name": "Anubius",
+  "series": "Metal Masters",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Anubius",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Aquario",
+  "series": "Metal Fusion",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Aries",
+  "series": "Metal Fusion",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Aries",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Beelzeb",
+  "series": "Metal Fury",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Beelzeb",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Befall",
+  "series": "Metal Masters",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Befall",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Blaze",
+  "series": "Metal Masters",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Blaze",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Bull",
+  "series": "Metal Fusion",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Bull",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Byxis",
+  "series": "Metal Masters",
+  "weight_g": 2.6,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Byxis",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Capricorn",
+  "series": "Metal Fusion",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Capricorn",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Cetus",
+  "series": "Metal Masters",
+  "weight_g": 2.5,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Cetus",
+  "system": "Hybrid Wheel System",
+  "series_note": "inferred from debut release named on the page"
+ },
+ {
+  "name": "Chimera",
+  "series": "Metal Masters",
+  "weight_g": 2.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Chimera",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Crown",
+  "series": "Metal Fury",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Crown",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Cygnus",
+  "series": "Metal Fury",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Cygnus",
+  "system": "4D System"
+ },
+ {
+  "name": "Darkhelm",
+  "series": "Metal Fury",
+  "weight_g": 3.2,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Darkhelm",
+  "system": "4D System"
+ },
+ {
+  "name": "Destroyer",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Destroyer",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Destroyer Attack",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Destroyer_Attack",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Destroyer Stamina",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Destroyer_Stamina",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Dragonis",
+  "series": "Metal Fury",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Dragonis",
+  "system": "4D System"
+ },
+ {
+  "name": "Eagle",
+  "series": "Metal Fusion",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Eagle",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Fireblaze",
+  "series": "Metal Fusion",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Fireblaze",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Fox",
+  "series": "Metal Fury",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Fox",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Gasher",
+  "series": "Metal Fusion",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Gasher",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Gemios",
+  "series": "Metal Fusion",
+  "weight_g": 2.3,
+  "wings": 2,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Gemios",
+  "system": "Hybrid Wheel System",
+  "wings_evidence": "two-winged"
+ },
+ {
+  "name": "Gil",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Gil",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Herculeo",
+  "series": "Metal Masters",
+  "weight_g": 2.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Herculeo",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Horuseus",
+  "series": "Metal Masters",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Horuseus",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Ice-Titan",
+  "series": "Metal Fury",
+  "weight_g": 2.4,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Ice-Titan",
+  "system": "4D System"
+ },
+ {
+  "name": "Ionis",
+  "series": "Metal Fury",
+  "weight_g": 2.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Ionis",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Jupiter",
+  "series": "Metal Fury",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Jupiter",
+  "system": "4D System"
+ },
+ {
+  "name": "Kerbecs",
+  "series": "Metal Masters",
+  "weight_g": 3.5,
+  "wings": 3,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Kerbecs",
+  "system": "Hybrid Wheel System",
+  "wings_evidence": "three winged"
+ },
+ {
+  "name": "Kronos",
+  "series": "Metal Fury",
+  "weight_g": 2.6,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Kronos",
+  "system": "4D System"
+ },
+ {
+  "name": "L-Drago Assault",
+  "series": "Metal Masters",
+  "weight_g": 4.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_Assault",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "L-Drago I",
+  "series": "Metal Fusion",
+  "weight_g": 3.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_I",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "L-Drago II",
+  "series": "Metal Masters",
+  "weight_g": 6.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_II",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "L-Drago Rush",
+  "series": "Metal Masters",
+  "weight_g": 4.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_Rush",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Lacerta",
+  "series": "Metal Masters",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Lacerta",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Leone I",
+  "series": "Metal Fusion",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Leone_I",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Leone II",
+  "series": "Metal Fury",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Leone_II",
+  "system": "4D System"
+ },
+ {
+  "name": "Libra",
+  "series": "Metal Fusion",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Libra",
+  "system": "Hybrid Wheel System",
+  "series_note": "inferred from debut release named on the page"
+ },
+ {
+  "name": "Lynx",
+  "series": "Metal Fury",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Lynx",
+  "system": "4D System"
+ },
+ {
+  "name": "Lyre",
+  "series": "Metal Fury",
+  "weight_g": 2.6,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Lyre",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Nemesis A",
+  "series": "Metal Fury",
+  "weight_g": 3.2,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Nemesis_A",
+  "system": "4D System"
+ },
+ {
+  "name": "Nemesis X",
+  "series": "Metal Fury",
+  "weight_g": 29.5,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Nemesis_X",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Orion",
+  "series": "Metal Fury",
+  "weight_g": 3.0,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Orion",
+  "system": "4D System"
+ },
+ {
+  "name": "Orso",
+  "series": "Metal Fusion",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Orso",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Pegasus I",
+  "series": "Metal Fusion",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_I",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Pegasus II",
+  "series": "Metal Masters",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_II",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Pegasus III",
+  "series": "Metal Fury",
+  "weight_g": 3.2,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_III",
+  "system": "4D System"
+ },
+ {
+  "name": "Pisces",
+  "series": "Metal Fusion",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Pisces",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Quetzalcoatl",
+  "series": "Metal Fury",
+  "weight_g": 2.6,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Quetzalcoatl",
+  "system": "4D System"
+ },
+ {
+  "name": "Rex",
+  "series": "Metal Masters",
+  "weight_g": 2.73,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Rex",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Sagittario I",
+  "series": "Metal Fusion",
+  "weight_g": 2.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Sagittario_I",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Sagittario II",
+  "series": "Metal Fury",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Sagittario_II",
+  "system": "4D System"
+ },
+ {
+  "name": "Scorpio",
+  "series": "Metal Fusion",
+  "weight_g": 2.5,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Scorpio",
+  "system": "Hybrid Wheel System",
+  "series_note": "inferred from debut release named on the page"
+ },
+ {
+  "name": "Serpent",
+  "series": "Metal Fusion",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Serpent",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Striker I",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Striker_I",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Striker II",
+  "series": "Metal Fury",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Striker_II",
+  "system": "4D System"
+ },
+ {
+  "name": "Susanow",
+  "series": "Metal Masters",
+  "weight_g": 3.3,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Susanow",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Tempo",
+  "series": "Metal Masters",
+  "weight_g": 2.7,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Tempo",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Virgo",
+  "series": "Metal Fusion",
+  "weight_g": 2.8,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Virgo",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Wolf",
+  "series": "Metal Fusion",
+  "weight_g": 3.1,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Wolf",
+  "system": "Hybrid Wheel System"
+ },
+ {
+  "name": "Zurafa",
+  "series": "Metal Masters",
+  "weight_g": 2.9,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Energy_Ring_-_Zurafa",
+  "system": "Hybrid Wheel System",
+  "series_note": "inferred from debut release named on the page"
+ },
+ {
+  "name": "Aquario",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Aquario",
+  "system": "Metal System",
+  "assembly_weight_g": 35.5,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Aries",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Aries",
+  "weight_note": "35.2 grams (Mold 1); 33.6 grams (Mold 2)",
+  "system": "Metal System",
+  "assembly_weight_g": 35.2,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Bull",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Bull",
+  "system": "Metal System",
+  "assembly_weight_g": 35.5,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Capricorne",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Capricorne",
+  "system": "Metal System",
+  "assembly_weight_g": 32.5,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Escolpio",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Escolpio",
+  "system": "Metal System",
+  "assembly_weight_g": 31.0,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Gemios",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": 2,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Gemios",
+  "system": "Metal System",
+  "assembly_weight_g": 36.1,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel",
+  "wings_evidence": "two winged"
+ },
+ {
+  "name": "L-Drago",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_L-Drago",
+  "system": "Metal System",
+  "assembly_weight_g": 31.8,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Leone",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Leone",
+  "system": "Metal System",
+  "assembly_weight_g": 37.1,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Libra",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Libra",
+  "system": "Metal System",
+  "assembly_weight_g": 42.3,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Pegasis",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": 3,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Pegasis",
+  "system": "Metal System",
+  "assembly_weight_g": 34.9,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel",
+  "wings_evidence": "three-winged"
+ },
+ {
+  "name": "Pisces",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Pisces",
+  "system": "Metal System",
+  "assembly_weight_g": 35.4,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Quetzalcoatl",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Quetzalcoatl",
+  "system": "Metal System",
+  "assembly_weight_g": 34.5,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Sagittario",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Sagittario",
+  "system": "Metal System",
+  "assembly_weight_g": 32.9,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Virgo",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Virgo",
+  "system": "Metal System",
+  "assembly_weight_g": 37.0,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ },
+ {
+  "name": "Wolf",
+  "series": "Metal Fusion",
+  "weight_g": null,
+  "wings": null,
+  "source": "https://beyblade.fandom.com/wiki/Wheel_-_Wolf",
+  "system": "Metal System",
+  "assembly_weight_g": 36.0,
+  "note": "Metal System Wheel: clear wheel and metal wheel are one named part; wiki weight is for the full Wheel"
+ }
+]

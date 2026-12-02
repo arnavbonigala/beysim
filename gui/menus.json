@@ -1,0 +1,526 @@
+{
+ "menus": [
+  {
+   "label": "beysim",
+   "app": true,
+   "win": false,
+   "items": [
+    {
+     "id": "about",
+     "label": "About beysim"
+    },
+    {
+     "id": "shortcuts",
+     "label": "Keyboard Shortcuts",
+     "hint": "?"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "quit",
+     "label": "Quit beysim",
+     "key": "mod+q"
+    }
+   ]
+  },
+  {
+   "label": "File",
+   "items": [
+    {
+     "id": "new",
+     "label": "New Bey…",
+     "key": "mod+n"
+    },
+    {
+     "id": "import-files",
+     "label": "Open or Import…",
+     "key": "mod+o"
+    },
+    {
+     "id": "import-link",
+     "label": "Import from Link…",
+     "key": "mod+shift+o"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "duplicate",
+     "label": "Duplicate Bey",
+     "key": "mod+shift+d"
+    },
+    {
+     "id": "delete",
+     "label": "Delete Bey…",
+     "key": "mod+shift+backspace",
+     "win_key": "mod+shift+delete"
+    },
+    {
+     "id": "share-bey",
+     "label": "Share as .bey File…",
+     "key": "mod+shift+s"
+    },
+    {
+     "sep": true
+    },
+    {
+     "label": "Export",
+     "items": [
+      {
+       "id": "export-report",
+       "label": "Design Report (HTML/PDF)…",
+       "key": "mod+shift+r"
+      },
+      {
+       "id": "export-image",
+       "label": "Viewport Image (PNG)",
+       "key": "mod+shift+e"
+      },
+      {
+       "id": "export-turntable",
+       "label": "Turntable Video"
+      },
+      {
+       "id": "export-print",
+       "label": "Print Files…",
+       "key": "mod+e"
+      },
+      {
+       "id": "export-csv",
+       "label": "Battle Data as CSV"
+      },
+      {
+       "id": "export-json",
+       "label": "Battle Data as JSON"
+      },
+      {
+       "id": "export-video",
+       "label": "Battle Video…"
+      }
+     ]
+    },
+    {
+     "sep": true,
+     "mac": false
+    },
+    {
+     "id": "quit",
+     "label": "Exit",
+     "mac": false
+    }
+   ]
+  },
+  {
+   "label": "Edit",
+   "items": [
+    {
+     "id": "undo",
+     "label": "Undo",
+     "key": "mod+z"
+    },
+    {
+     "id": "redo",
+     "label": "Redo",
+     "key": "mod+shift+z",
+     "win_key": "mod+y"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "add-part",
+     "label": "Add Part…",
+     "key": "mod+alt+n"
+    },
+    {
+     "id": "rename-part",
+     "label": "Rename Part…",
+     "key": "f2"
+    },
+    {
+     "id": "dup-part",
+     "label": "Duplicate Part",
+     "key": "mod+d"
+    },
+    {
+     "id": "rm-part",
+     "label": "Remove Part",
+     "key": "mod+backspace",
+     "win_key": "mod+delete"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "edit-profile",
+     "label": "Edit Profile…"
+    },
+    {
+     "id": "variables",
+     "label": "Variables…"
+    }
+   ]
+  },
+  {
+   "label": "View",
+   "items": [
+    {
+     "id": "view-iso",
+     "label": "Isometric",
+     "key": "alt+1"
+    },
+    {
+     "id": "view-top",
+     "label": "Top",
+     "key": "alt+2"
+    },
+    {
+     "id": "view-front",
+     "label": "Front",
+     "key": "alt+3"
+    },
+    {
+     "id": "view-side",
+     "label": "Side",
+     "key": "alt+4"
+    },
+    {
+     "id": "ortho",
+     "label": "Orthographic",
+     "type": "check",
+     "key": "alt+5"
+    },
+    {
+     "id": "fit",
+     "label": "Zoom to Fit",
+     "key": "alt+0"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "display-shaded",
+     "label": "Shaded",
+     "type": "radio"
+    },
+    {
+     "id": "display-wire",
+     "label": "Wireframe",
+     "type": "radio"
+    },
+    {
+     "id": "display-xray",
+     "label": "X-Ray",
+     "type": "radio"
+    },
+    {
+     "label": "Section Plane",
+     "items": [
+      {
+       "id": "section-off",
+       "label": "Off",
+       "type": "radio"
+      },
+      {
+       "id": "section-x",
+       "label": "X",
+       "type": "radio"
+      },
+      {
+       "id": "section-y",
+       "label": "Y",
+       "type": "radio"
+      },
+      {
+       "id": "section-z",
+       "label": "Z",
+       "type": "radio"
+      }
+     ]
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "overlay-com",
+     "label": "Center of Mass",
+     "type": "check"
+    },
+    {
+     "id": "overlay-collision",
+     "label": "Collision Shapes",
+     "type": "check"
+    },
+    {
+     "id": "measure",
+     "label": "Measure",
+     "type": "check"
+    },
+    {
+     "id": "spin",
+     "label": "Spin Preview",
+     "type": "check"
+    },
+    {
+     "id": "overlay-dims",
+     "label": "Dimensions",
+     "type": "check"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "toggle-rail",
+     "label": "Outliner",
+     "type": "check",
+     "key": "mod+b"
+    },
+    {
+     "id": "toggle-inspector",
+     "label": "Properties",
+     "type": "check",
+     "key": "mod+alt+b"
+    },
+    {
+     "sep": true
+    },
+    {
+     "label": "Theme",
+     "items": [
+      {
+       "id": "theme-dark",
+       "label": "Dark",
+       "type": "radio"
+      },
+      {
+       "id": "theme-light",
+       "label": "Light",
+       "type": "radio"
+      }
+     ]
+    },
+    {
+     "id": "fullscreen",
+     "label": "Full Screen",
+     "key": "ctrl+mod+f",
+     "win_key": "f11"
+    }
+   ]
+  },
+  {
+   "label": "Simulate",
+   "items": [
+    {
+     "id": "run-battle",
+     "label": "Run Battle",
+     "key": "mod+enter"
+    },
+    {
+     "id": "panel-stadium",
+     "label": "Stadium Designer…"
+    },
+    {
+     "id": "lab-robust",
+     "label": "Launch Robustness…"
+    },
+    {
+     "id": "check",
+     "label": "Run Checks",
+     "key": "mod+k"
+    },
+    {
+     "sep": true
+    },
+    {
+     "id": "lab-optimize",
+     "label": "Optimize Design…"
+    },
+    {
+     "id": "lab-stamina",
+     "label": "Stamina Test…"
+    },
+    {
+     "id": "lab-tournament",
+     "label": "Tournament…"
+    },
+    {
+     "id": "lab-sweep",
+     "label": "Parameter Sweep…"
+    },
+    {
+     "id": "lab-combos",
+     "label": "Combo Search…"
+    },
+    {
+     "id": "lab-calibrate",
+     "label": "Calibrate…"
+    }
+   ]
+  },
+  {
+   "label": "Window",
+   "items": [
+    {
+     "id": "tab-design",
+     "label": "Design",
+     "key": "mod+1",
+     "type": "radio"
+    },
+    {
+     "id": "tab-battle",
+     "label": "Simulate",
+     "key": "mod+2",
+     "type": "radio"
+    },
+    {
+     "id": "tab-lab",
+     "label": "Analyze",
+     "key": "mod+3",
+     "type": "radio"
+    },
+    {
+     "id": "tab-check",
+     "label": "Make",
+     "key": "mod+4",
+     "type": "radio"
+    },
+    {
+     "id": "tab-discover",
+     "label": "Library",
+     "key": "mod+5",
+     "type": "radio"
+    },
+    {
+     "sep": true
+    },
+    {
+     "label": "Panels",
+     "items": [
+      {
+       "id": "panel-outliner",
+       "label": "Outliner",
+       "type": "check"
+      },
+      {
+       "id": "panel-library",
+       "label": "Library",
+       "type": "check"
+      },
+      {
+       "id": "panel-viewport",
+       "label": "3D View",
+       "type": "check"
+      },
+      {
+       "id": "panel-props",
+       "label": "Properties",
+       "type": "check"
+      },
+      {
+       "id": "panel-console",
+       "label": "Console",
+       "type": "check"
+      },
+      {
+       "id": "panel-timeline",
+       "label": "Timeline",
+       "type": "check"
+      },
+      {
+       "id": "panel-graphs",
+       "label": "Graphs",
+       "type": "check"
+      },
+      {
+       "id": "panel-battle",
+       "label": "Battle Setup",
+       "type": "check"
+      },
+      {
+       "id": "panel-hits",
+       "label": "Results",
+       "type": "check"
+      },
+      {
+       "id": "panel-lab",
+       "label": "Analyze",
+       "type": "check"
+      },
+      {
+       "id": "panel-chart",
+       "label": "Chart",
+       "type": "check"
+      },
+      {
+       "id": "panel-check",
+       "label": "Make",
+       "type": "check"
+      },
+      {
+       "id": "panel-discover",
+       "label": "Discover",
+       "type": "check"
+      },
+      {
+       "id": "panel-agents",
+       "label": "Agents",
+       "type": "check"
+      },
+      {
+       "id": "panel-compare",
+       "label": "Compare",
+       "type": "check"
+      },
+      {
+       "id": "panel-stadium",
+       "label": "Stadium Designer",
+       "type": "check"
+      }
+     ]
+    },
+    {
+     "id": "maximize-panel",
+     "label": "Maximize Panel Under Pointer",
+     "hint": "Ctrl+Space"
+    },
+    {
+     "id": "reset-layout",
+     "label": "Reset Workspace Layout"
+    }
+   ]
+  },
+  {
+   "label": "Help",
+   "items": [
+    {
+     "id": "palette",
+     "label": "Search Commands…",
+     "key": "mod+shift+p"
+    },
+    {
+     "id": "welcome",
+     "label": "Welcome Screen"
+    },
+    {
+     "id": "shortcuts",
+     "label": "Keyboard Shortcuts",
+     "hint": "?"
+    },
+    {
+     "id": "agents-help",
+     "label": "Using Agents"
+    },
+    {
+     "sep": true,
+     "mac": false
+    },
+    {
+     "id": "about",
+     "label": "About beysim",
+     "mac": false
+    }
+   ]
+  }
+ ]
+}

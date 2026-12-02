@@ -1,0 +1,118 @@
+import math
+import numpy as np
+
+WIKI = 'Beyblade Wiki (beyblade.fandom.com)'
+
+LAUNCHERS = {
+    'light_launcher': dict(label='Light Launcher', kind='ripcord', spins=['right'], length=.20, radius=.0055, gear=2.6, efficiency=.50,
+                           max_rpm=9000, inertia=1.5e-6, grips=True,
+                           source=f'{WIKI}, "Light Launcher (Metal Saga)": Takara Tomy ripcord launcher packed with BB-01 Storm Pegasus and most starters, right spin only. Cord length, gearing, efficiency and rpm ceiling are beysim estimates sized to typical 8 to 10k rpm ripcord launches.'),
+    'light_launcher_2': dict(label='Light Launcher 2', kind='ripcord', spins=['right'], length=.24, radius=.0055, gear=2.8, efficiency=.55,
+                             max_rpm=10000, inertia=1.6e-6, grips=True,
+                             source=f'{WIKI}, "Light Launcher 2": revised Takara Tomy ripcord launcher with a longer ripcord and stronger clutch, grip compatible, right spin.'),
+    'ripcord_launcher': dict(label='Ripcord Launcher (Hasbro)', kind='ripcord', spins=['right'], length=.20, radius=.0055, gear=2.5, efficiency=.45,
+                             max_rpm=8500, inertia=1.5e-6, grips=True,
+                             source=f'{WIKI}, "Ripcord Launcher": Hasbro Metal Fusion ripcord launcher, mechanically a Light Launcher clone with softer plastics and a lower ceiling.'),
+    'string_launcher': dict(label='String Launcher', kind='string', spins=['right'], length=.50, radius=.0090, gear=3.2, efficiency=.50,
+                            max_rpm=12000, inertia=2.2e-6, grips=True,
+                            source=f'{WIKI}, "String Launcher (Metal Saga)": Takara Tomy string launcher (Hasbro sells it as the Metal Fusion String Launcher). The roughly half-metre wound string gives a longer pull and the highest launch power of the Metal Saga launchers.'),
+    'beylauncher_lr': dict(label='Beylauncher LR', kind='string', spins=['right', 'left'], length=.45, radius=.0090, gear=3.0, efficiency=.48,
+                           max_rpm=11500, inertia=2.4e-6, grips=True,
+                           source=f'{WIKI}, "Beylauncher LR": Takara Tomy string launcher from the Metal Fight 4D era with a switch for left or right spin, made for L-Drago and other left-spin beys.'),
+}
+
+GRIPS = {
+    'none': dict(label='No grip', force=1.0, scatter=1.0, source='Bare launcher held by its handle.'),
+    'launcher_grip': dict(label='Launcher Grip', force=1.12, scatter=.65,
+                          source=f'{WIKI}, "Launcher Grip": Takara Tomy pistol grip that clips under Light Launcher, Light Launcher 2 and string launchers for a steadier, stronger pull.'),
+    'grip_compass': dict(label='Launcher Grip + Angle Compass', force=1.12, scatter=.5,
+                         source=f'{WIKI}, "Angle Compass": a tilt gauge that sits on the Launcher Grip so the blader can hold a repeatable launch angle.'),
+}
+
+PULLS = {'weak': dict(force=25.0, speed=2.5), 'normal': dict(force=45.0, speed=3.5), 'strong': dict(force=70.0, speed=4.6)}
+
+TECHNIQUES = {
+    'flat': dict(label='Flat launch', tilt=(0, 2.0), speed=(.1, .08), aim=(90, 25), radius=(.35, .06), rpm=1.0,
+                 info='Launcher held level over the center. Little drift, most spin kept.'),
+    'bank': dict(label='Banking shoot', tilt=(14, 4.0), speed=(.9, .25), aim=(110, 15), radius=(.45, .07), rpm=.95,
+                 info='Launcher tilted toward the wall so the bey rides the tornado ridge in a fast flower pattern.'),
+    'sliding': dict(label='Sliding shoot', tilt=(7, 3.0), speed=(1.3, .3), aim=(200, 20), radius=(.40, .08), rpm=.92,
+                    info='Launcher dragged sideways during the pull so the bey lands already moving toward the opponent.'),
+    'angled': dict(label='Power (angled) launch', tilt=(24, 6.0), speed=(.55, .2), aim=(160, 30), radius=(.30, .08), rpm=.97,
+                   info='Steep downward launch that slams the bey in at an angle for an early hit.'),
+}
+
+KEYS = ('rpm', 'tilt', 'speed', 'aim', 'radius')
+
+
+def pull_of(pull):
+    if isinstance(pull, dict):
+        return dict(PULLS['normal'], **pull)
+    if isinstance(pull, (int, float)):
+        return dict(force=float(pull), speed=PULLS['normal']['speed'] * math.sqrt(float(pull) / PULLS['normal']['force']))
+    if pull not in PULLS:
+        raise ValueError(f'unknown pull "{pull}". Options: {", ".join(PULLS)}, a force in N, or {{force, speed}}')
+    return PULLS[pull]
+
+
+def launch_rpm(launcher, Iz, pull='normal', grip='none'):
+    L = LAUNCHERS[launcher]
+    g = GRIPS[grip]
+    p = pull_of(pull)
+    w_hand = L['gear'] * p['speed'] / L['radius']
+    w_energy = math.sqrt(2 * L['efficiency'] * p['force'] * g['force'] * L['length'] / (Iz * 1e-9 + L['inertia']))
+    w_cap = L['max_rpm'] * 2 * math.pi / 60
+    w = sum(x ** -6 for x in (w_hand, w_energy, w_cap)) ** (-1 / 6)
+    return w * 60 / 2 / math.pi
+
+
+def profile_of(la):
+    pr = dict(la.get('profile') or {})
+    if la.get('launcher'):
+        pr.setdefault('launcher', la['launcher'])
+    pr.setdefault('launcher', 'light_launcher_2')
+    pr.setdefault('pull', 'normal'); pr.setdefault('technique', 'flat'); pr.setdefault('consistency', .7)
+    pr.setdefault('grip', 'launcher_grip' if pr['consistency'] >= .5 else 'none')
+    if pr['launcher'] not in LAUNCHERS:
+        raise ValueError(f'unknown launcher "{pr["launcher"]}". Options: {", ".join(LAUNCHERS)}')
+    if pr['technique'] not in TECHNIQUES:
+        raise ValueError(f'unknown technique "{pr["technique"]}". Options: {", ".join(TECHNIQUES)}')
+    if pr['grip'] not in GRIPS:
+        raise ValueError(f'unknown grip "{pr["grip"]}". Options: {", ".join(GRIPS)}')
+    return pr
+
+
+def resolve(la, Iz, seed=0, i=0, R=200.0, n=2, spin='right'):
+    if not la or not (la.get('profile') or la.get('launcher')):
+        return la
+    pr = profile_of(la)
+    L, T = LAUNCHERS[pr['launcher']], TECHNIQUES[pr['technique']]
+    sp = la.get('spin') or spin
+    if sp not in L['spins']:
+        raise ValueError(f'{L["label"]} only launches {" or ".join(L["spins"])} spin')
+    z = np.random.default_rng([int(seed), int(i), 4242]).standard_normal(5)
+    c = min(max(float(pr['consistency']), 0.0), 1.0)
+    k = (1.6 - 1.4 * c) * GRIPS[pr['grip']]['scatter']
+    rpm = launch_rpm(pr['launcher'], Iz, pr['pull'], pr['grip']) * T['rpm'] * (1 + .08 * k * z[0])
+    out = dict(rpm=round(min(max(rpm, 1000), L['max_rpm'])),
+               tilt=round(abs(T['tilt'][0] + T['tilt'][1] * k * z[1]), 2),
+               speed=round(max(T['speed'][0] + T['speed'][1] * k * z[2], 0), 3),
+               aim=round(T['aim'][0] + T['aim'][1] * k * z[3], 1),
+               radius=round(abs((T['radius'][0] if n > 1 else 0) + T['radius'][1] * k * z[4] * (1 if n > 1 else .3)) * R, 1))
+    rest = {x: v for x, v in la.items() if x not in ('profile', 'launcher')}
+    return {**out, 'spin': sp, **rest}
+
+
+def catalog():
+    return dict(launchers=LAUNCHERS, grips=GRIPS, pulls=PULLS, techniques=TECHNIQUES,
+                profile=dict(launcher='light_launcher_2', pull='normal', technique='flat', consistency=.7, grip='launcher_grip'))
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return [0.0, 1.0]
+    p = k / n
+    d = 1 + z * z / n
+    m = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [max(0.0, m - h), min(1.0, m + h)]

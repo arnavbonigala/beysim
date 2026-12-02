@@ -1,0 +1,954 @@
+import copy, io, itertools, json, math, os, re, shutil, statistics, threading, time, uuid, zipfile
+import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+import numpy as np
+import engine as E
+import library as L
+import designs
+import analysis as A
+import stadium as S
+import launcher as LA
+
+HERE = Path(__file__).parent
+HOME = Path(os.environ.get('BEYSIM_HOME', Path.home() / 'beysim'))
+BEYS = HOME / 'beys'
+_pool = None
+_lock = threading.Lock()
+JOBS = {}
+
+
+def _seed_workspace():
+    if BEYS.exists():
+        return
+    BEYS.mkdir(parents=True)
+    for d in (HERE / 'examples').iterdir():
+        if (d / 'bey.toml').exists():
+            shutil.copytree(d, BEYS / d.name)
+    for pid, cfg in L.PRESETS.items():
+        E.save_cfg(BEYS / pid, cfg)
+
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:48] or 'bey'
+
+
+def folder(bid):
+    _seed_workspace()
+    p = Path(str(bid)).expanduser()
+    if p.is_absolute() or os.sep in str(bid) or '/' in str(bid):
+        if p.is_dir() and ((p / 'bey.toml').exists() or (p / 'bey.json').exists()):
+            return p.resolve()
+        raise KeyError(f'no bey at {p}')
+    f = (BEYS / bid).resolve()
+    if f.parent != BEYS.resolve() or not f.is_dir():
+        raise KeyError(f'no bey "{bid}"')
+    return f
+
+
+def library():
+    return dict(templates={k: dict(label=v['label'], slot=v['slot'], material=v['material'], role=v.get('role'), params=v['params'])
+                           for k, v in L.TEMPLATES.items()},
+                materials=L.MATERIALS, processes=L.PROCESSES, rulesets=L.RULESETS, stadiums=L.STADIUMS,
+                presets={k: v['name'] for k, v in L.PRESETS.items()}, tip_shapes=L.TIP_SHAPES, quality=list(E.QUALITY),
+                colors=E.COLORS)
+
+
+def list_beys():
+    _seed_workspace()
+    out = []
+    for d in sorted(BEYS.iterdir()):
+        if not d.is_dir() or not ((d / 'bey.toml').exists() or (d / 'bey.json').exists()):
+            continue
+        try:
+            cfg = E.read_cfg(d)
+            out.append(dict(id=d.name, folder=str(d) + os.sep, name=cfg.get('name', d.name), spin=cfg.get('spin', 'right'), parts=len(cfg.get('parts', {})),
+                            source=cfg.get('source', {}).get('site'), rules=cfg.get('rules', 'open') if isinstance(cfg.get('rules', 'open'), str) else 'custom'))
+        except Exception as e:
+            out.append(dict(id=d.name, name=d.name, error=str(e)))
+    return out
+
+
+def get_bey(bid, details=True):
+    f = folder(bid)
+    cfg = E.read_cfg(f)
+    out = dict(id=bid, cfg=cfg, files=sorted(p.name for p in f.iterdir() if p.suffix.lower() in designs.MESH_EXT))
+    if details:
+        try:
+            b = E.load_bey(f)
+            s = E.stats(b)
+            out['parts'] = [dict(name=p['name'], mass=round(p['m'], 3), material=p['mat']['name'], role=p['role'],
+                                 watertight=bool(p['mesh'].is_watertight), faces=len(p['mesh'].faces),
+                                 bounds=np.round(p['mesh'].bounds, 3).tolist()) for p in b['parts']]
+            out['summary'] = dict(mass=round(s['M'], 2), diameter=round(2 * s['R'], 2), height=round(s['H'], 2),
+                                  com=np.round(s['C'], 3).tolist(), wobble_rpm=round(s['wout'] * 60 / 2 / math.pi))
+        except Exception as e:
+            out['error'] = str(e)
+    return out
+
+
+def properties(bid, cfg=None):
+    f = folder(bid)
+    b = E.load_bey(cfg, f) if cfg else E.load_bey(f)
+    return E.mass_table(b)
+
+
+def part_profile(bid, part):
+    b = E.load_bey(folder(bid))
+    for p in b['parts']:
+        if p['name'] == part:
+            m = p['mesh'].copy()
+            m.apply_translation([0, 0, -m.bounds[0][2]])
+            return dict(points=E.part_profile(m), base=round(p['z_pre'], 4))
+    raise KeyError(f'no part "{part}"')
+
+
+def collision_glb(bid):
+    return E.collision_scene(E.load_bey(folder(bid))).export(file_type='glb')
+
+
+def save_bey(bid, cfg):
+    f = folder(bid)
+    E.load_bey(cfg, f)
+    _snapshot(f)
+    E.save_cfg(f, cfg)
+    return get_bey(bid)
+
+
+def _new_id(name):
+    _seed_workspace()
+    base = slug(name)
+    bid, k = base, 2
+    while (BEYS / bid).exists():
+        bid = f'{base}-{k}'; k += 1
+    return bid
+
+
+def create_bey(name, preset=None, copy_from=None):
+    bid = _new_id(name)
+    if copy_from:
+        shutil.copytree(folder(copy_from), BEYS / bid, ignore=shutil.ignore_patterns('.versions'))
+        cfg = E.read_cfg(BEYS / bid)
+        cfg['name'] = name
+    elif preset:
+        cfg = copy.deepcopy(L.PRESETS[preset]); cfg['name'] = name
+    else:
+        cfg = dict(name=name, spin='right', rules='open', parts={
+            'tip': dict(template='tip', params=dict(shape='sharp'), material='pom'),
+            'wheel': dict(template='wheel', params=dict(style='smooth'), material='steel')})
+    E.save_cfg(BEYS / bid, cfg)
+    return get_bey(bid)
+
+
+def delete_bey(bid):
+    shutil.rmtree(folder(bid))
+    return dict(deleted=bid)
+
+
+def add_file(bid, filename, data):
+    f = folder(bid)
+    name = Path(filename).name
+    if Path(name).suffix.lower() not in designs.MESH_EXT + ['.zip']:
+        raise ValueError('Upload an STL, 3MF, STEP, OBJ, GLB, PLY or ZIP file.')
+    tmp = f / '_upload'
+    tmp.mkdir(exist_ok=True)
+    (tmp / name).write_bytes(data)
+    try:
+        cfg = E.read_cfg(f)
+        sub, info = designs.import_files([tmp / name], tmp / 'out', material='steel')
+        for pn, pv in sub['parts'].items():
+            n = designs.safe_name(pn, set(cfg['parts']) | {Path(x).stem for x in os.listdir(f)})
+            shutil.move(tmp / 'out' / pv['file'], f / f'{n}.stl')
+            pv['file'] = f'{n}.stl'
+            pv.pop('center', None)
+            cfg['parts'][n] = pv
+        E.save_cfg(f, cfg)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return get_bey(bid)
+
+
+def import_paths(paths, name=None, meta=None):
+    import share
+    if len(paths) == 1 and share.is_package(paths[0]):
+        r = share.unpack(paths[0], name)
+        return dict(r, import_info=dict(package=True, laid_out=False, parts=len(r['cfg']['parts'])))
+    tmp_cfg, info = designs.import_files(paths, HOME / '_tmp_import', name=name, meta=meta)
+    bid = _new_id(tmp_cfg['name'])
+    shutil.move(HOME / '_tmp_import', BEYS / bid)
+    E.save_cfg(BEYS / bid, tmp_cfg)
+    return dict(get_bey(bid), import_info=info)
+
+
+def import_url(url, name=None, files=None):
+    paths, meta = designs.fetch(url, files)
+    try:
+        return import_paths(paths, name, meta)
+    finally:
+        shutil.rmtree(paths[0].parent, ignore_errors=True)
+
+
+def search_designs(query='beyblade', limit=24, offset=0):
+    return designs.printables_search(query, limit, offset)
+
+
+def design_files(url):
+    kind, ref = designs.parse_url(url)
+    if kind != 'printables':
+        raise ValueError('File lists are available for Printables models.')
+    return designs.printables_model(ref)
+
+
+def part_mesh(bid, part, faces=60000):
+    b = E.load_bey(folder(bid))
+    for p in b['parts']:
+        if p['name'] == part:
+            buf = io.BytesIO()
+            E.light(p['mesh'], faces).export(buf, file_type='stl')
+            return buf.getvalue()
+    raise KeyError(f'no part "{part}"')
+
+
+def check(bid=None, cfg=None, rules=None):
+    b = E.load_bey(cfg, folder(bid)) if cfg else E.load_bey(folder(bid))
+    c = E.check(b, rules)
+    c['report'] = E.report_md(c)
+    c['durability'] = A.durability(b)
+    c['report'] += '\n\n## Durability\n\n' + '\n'.join(f'- {p["verdict"].upper()} {p["msg"]}' for p in c['durability']['parts']) + f'\n\n{A.NOTE}'
+    return c
+
+
+def export(bid, out=None, orient=True):
+    b = E.load_bey(folder(bid))
+    out = Path(out) if out else folder(bid) / 'print'
+    c, files = E.export_print(b, out, orient)
+    return dict(folder=str(out), files=files + ['REPORT.md', 'bey.toml'], ok=c['ok'])
+
+
+def export_zip(bid, orient=True):
+    tmp = HOME / '_tmp_export'
+    shutil.rmtree(tmp, ignore_errors=True)
+    export(bid, tmp, orient)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for p in tmp.iterdir():
+            z.write(p, p.name)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return buf.getvalue()
+
+
+def pool():
+    global _pool
+    with _lock:
+        if _pool is None:
+            _pool = ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), mp_context=mp.get_context('spawn'))
+        return _pool
+
+
+def _bey_entry(x):
+    if isinstance(x, str):
+        x = dict(id=x)
+    entry = dict(launch=dict(x.get('launch', {})))
+    for k in ('rpm', 'style', 'tilt', 'speed', 'aim', 'moves', 'spin', 'angle', 'radius', 'drop', 'launcher', 'profile'):
+        if k in x:
+            entry['launch'][k] = x[k]
+    if x.get('mode') and not x.get('cfg'):
+        x = dict(x, cfg=dict(E.read_cfg(folder(x['id'])), mode=x['mode']))
+    elif x.get('mode'):
+        x = dict(x, cfg=dict(x['cfg'], mode=x['mode']))
+    if x.get('cfg'):
+        entry['cfg'] = x['cfg']
+        entry['folder'] = str(folder(x['id']) if x.get('id') else HOME)
+    else:
+        entry['folder'] = str(folder(x['id']))
+    entry['name'] = x.get('name') or E.read_cfg(entry['folder']).get('name') if not x.get('cfg') else x['cfg'].get('name', x.get('id'))
+    return entry
+
+
+def _sim_jobs(p, replay_first=0):
+    beys = [_bey_entry(x) for x in p['beys']]
+    jobs = []
+    for k in range(int(p.get('n', 8))):
+        jobs.append(dict(beys=beys, stadium=p.get('stadium'), time=float(p.get('time', 60)), quality=p.get('quality', 'normal'),
+                         seed=int(p.get('seed', 0)) + k, judge=p.get('judge', 'spin'), replay=k < replay_first, fps=int(p.get('fps', 30))))
+    return jobs
+
+
+def _run(jobs, progress=None, total=None, done0=0):
+    if len(jobs) == 1 and progress is None:
+        return [E.simulate(jobs[0])]
+    futs = {pool().submit(E.simulate, j): i for i, j in enumerate(jobs)}
+    out = [None] * len(jobs)
+    done = done0
+    for f in as_completed(futs):
+        out[futs[f]] = f.result()
+        done += 1
+        if progress:
+            progress(done, total or len(jobs))
+    return out
+
+
+POINTS = {'ring-out': 1, 'spin-out': 1, 'toppled': 1, 'time (judged on spin)': 1}
+
+
+def summarize(results, names, points=None):
+    pts = dict(POINTS, **(points or {}))
+    n = len(names)
+    s = [dict(name=names[i], wins=0, points=0, finishes={}, avg_final_rpm=0, eliminated_by={}) for i in range(n)]
+    draws, times, hits, peaks = 0, [], [], []
+    for r in results:
+        times.append(r['time']); hits.append(r['hits'])
+        peaks += [x['peak'] for x in r['impacts']]
+        if r['winner'] is None:
+            draws += 1
+        else:
+            w = s[r['winner']]
+            w['wins'] += 1
+            w['points'] += pts.get(r['finish'], 1)
+            w['finishes'][r['finish']] = w['finishes'].get(r['finish'], 0) + 1
+        for e in r['eliminations']:
+            s[e['bey']]['eliminated_by'][e['how']] = s[e['bey']]['eliminated_by'].get(e['how'], 0) + 1
+        for i in range(n):
+            s[i]['avg_final_rpm'] += r['final_rpm'][i] / len(results)
+    for x in s:
+        x['avg_final_rpm'] = round(x['avg_final_rpm'])
+        x['win_rate'] = round(x['wins'] / len(results), 3)
+    return dict(beys=s, draws=draws, battles=len(results), avg_time=round(statistics.mean(times), 2),
+                avg_hits=round(statistics.mean(hits), 1), peak_impact=round(max(peaks), 1) if peaks else 0,
+                median_impact=round(statistics.median(peaks), 1) if peaks else 0)
+
+
+def _strip(r):
+    return {k: v for k, v in r.items() if k != 'replay'}
+
+
+def battle(p, progress=None):
+    if len(p['beys']) < 2:
+        raise ValueError('A battle needs at least 2 beys. Use stamina for a solo spin test.')
+    jobs = _sim_jobs(p, replay_first=int(p.get('replays', 8)))
+    res = _run(jobs, progress)
+    names = [b['name'] for b in jobs[0]['beys']]
+    return dict(kind='battle', summary=summarize(res, names, p.get('points')), results=res, params=p)
+
+
+def stamina(p, progress=None):
+    jobs = []
+    for b in p['beys']:
+        q = dict(p, beys=[b])
+        jobs += _sim_jobs(q, replay_first=1 if p.get('replays', 1) else 0)
+    res = _run(jobs, progress)
+    n = int(p.get('n', 4))
+    rows = []
+    for i, b in enumerate(p['beys']):
+        rr = res[i * n:(i + 1) * n]
+        spin = [r['time'] for r in rr]
+        rows.append(dict(name=rr[0]['beys'][0], avg_time=round(statistics.mean(spin), 2), min_time=min(spin), max_time=max(spin),
+                         finishes={f: sum(r['finish'] == f for r in rr) for f in set(r['finish'] for r in rr)},
+                         avg_drift=round(statistics.mean(statistics.mean(math.hypot(x, y) for x, y in zip(r['series']['x'][0], r['series']['y'][0])) for r in rr), 1),
+                         series=dict(t=rr[0]['series']['t'], rpm=rr[0]['series']['rpm'][0])))
+    return dict(kind='stamina', rows=rows, results=res, params=p)
+
+
+def tournament(p, progress=None):
+    ids = p['beys']
+    pairs = [(a, b) for a, b in itertools.combinations(range(len(ids)), 2)]
+    n = int(p.get('n', 4))
+    jobs, meta = [], []
+    for a, b in pairs:
+        for side in range(2):
+            q = dict(p, beys=[ids[a], ids[b]] if side == 0 else [ids[b], ids[a]], n=n // 2 or 1, replays=0)
+            js = _sim_jobs(q)
+            for j in js:
+                j['seed'] += side * 1000
+            jobs += js
+            meta += [(a, b) if side == 0 else (b, a)] * len(js)
+    res = _run(jobs, progress)
+    names = [_bey_entry(x)['name'] for x in ids]
+    k = len(ids)
+    W = [[0] * k for _ in range(k)]
+    G_ = [[0] * k for _ in range(k)]
+    pts = [0] * k
+    for (a, b), r in zip(meta, res):
+        G_[a][b] += 1; G_[b][a] += 1
+        if r['winner'] is not None:
+            w, l = (a, b) if r['winner'] == 0 else (b, a)
+            W[w][l] += 1
+            pts[w] += dict(POINTS, **(p.get('points') or {})).get(r['finish'], 1)
+    stand = sorted(range(k), key=lambda i: (-pts[i], -sum(W[i])))
+    return dict(kind='tournament', names=names, wins=W, games=G_, points=pts,
+                standings=[dict(name=names[i], points=pts[i], wins=sum(W[i]), games=sum(G_[i])) for i in stand],
+                results=[_strip(r) for r in res], params=p)
+
+
+def set_path(d, path, value):
+    keys = path.split('.')
+    for k in keys[:-1]:
+        k = int(k) if k.isdigit() else k
+        if isinstance(d, list):
+            if isinstance(d[k], str):
+                d[k] = dict(id=d[k])
+            d = d[k]
+        else:
+            d = d.setdefault(k, {})
+            if isinstance(d, str):
+                raise ValueError(f'cannot set {path}')
+    last = keys[-1]
+    if isinstance(d, list):
+        d[int(last)] = value
+    else:
+        d[last] = value
+
+
+def sweep(p, progress=None):
+    values = p['values']
+    total = len(values) * int(p['base'].get('n', 8))
+    rows, done = [], 0
+    for v in values:
+        q = copy.deepcopy(p['base'])
+        q['beys'] = [dict(id=x) if isinstance(x, str) else x for x in q['beys']]
+        set_path(q, p['path'], v)
+        q['replays'] = 0
+        jobs = _sim_jobs(q)
+        res = _run(jobs, progress, total, done)
+        done += len(jobs)
+        names = [b['name'] for b in jobs[0]['beys']]
+        rows.append(dict(value=v, summary=summarize(res, names, q.get('points')) if len(names) > 1 else
+                         dict(avg_time=round(statistics.mean(r['time'] for r in res), 2))))
+    return dict(kind='sweep', path=p['path'], rows=rows, params=p)
+
+
+def combos(p, progress=None):
+    base_id = p['bey']
+    base = E.read_cfg(folder(base_id))
+    alts = p['alternatives']
+    keys = list(alts)
+    variants = []
+    for choice in itertools.product(*[range(len(alts[k])) for k in keys]):
+        cfg = copy.deepcopy(base)
+        label = []
+        for k, ci in zip(keys, choice):
+            spec = alts[k][ci]
+            if isinstance(spec, dict) and spec.get('catalog'):
+                cfg = swap_cfg(cfg, k, spec['catalog'])
+                label.append(f'{k}: {spec["catalog"]}')
+                continue
+            if spec is None:
+                cfg['parts'].pop(k, None)
+                label.append(f'{k}: none')
+            else:
+                cfg['parts'][k] = dict(cfg['parts'].get(k, {}), **spec) if not spec.get('replace') else {a: b for a, b in spec.items() if a != 'replace'}
+                label.append(f'{k}: {spec.get("label") or _describe(spec)}')
+            cfg['parts'].get(k, {}).pop('label', None)
+        variants.append((', '.join(label), cfg))
+    if len(variants) > int(p.get('max_variants', 64)):
+        raise ValueError(f'{len(variants)} combinations is more than max_variants ({p.get("max_variants", 64)}).')
+    n = int(p.get('n', 4))
+    rows, jobs, idx = [], [], []
+    for vi, (label, cfg) in enumerate(variants):
+        b = E.load_bey(cfg, folder(base_id))
+        c = E.check(b, p.get('rules'), dfm_on=False)
+        rows.append(dict(label=label, legal=all(r['ok'] for r in c['rules'] if not r.get('advice')), mass=c['mass'], diameter=c['diameter'],
+                         wobble_rpm=c['wobble_rpm'], cfg=cfg))
+        me = dict(id=base_id, cfg=cfg, launch=p.get('launch', {}))
+        st = dict(beys=[me], n=n, stadium=p.get('stadium'), time=p.get('time', 120), quality=p.get('quality', 'fast'))
+        for j in _sim_jobs(st):
+            jobs.append(j); idx.append((vi, 'stamina'))
+        if p.get('opponent'):
+            bt = dict(beys=[me, p['opponent']], n=n, stadium=p.get('stadium'), time=p.get('time', 60), quality=p.get('quality', 'fast'))
+            for j in _sim_jobs(bt):
+                jobs.append(j); idx.append((vi, 'battle'))
+    res = _run(jobs, progress)
+    for (vi, kind), r in zip(idx, res):
+        row = rows[vi]
+        if kind == 'stamina':
+            row.setdefault('_st', []).append(r['time'])
+        else:
+            row.setdefault('_bt', []).append(1 if r['winner'] == 0 else .5 if r['winner'] is None else 0)
+    for row in rows:
+        row['stamina_time'] = round(statistics.mean(row.pop('_st')), 2)
+        if '_bt' in row:
+            row['win_rate'] = round(statistics.mean(row.pop('_bt')), 3)
+    rows.sort(key=lambda r: (not r['legal'], -r.get('win_rate', 0), -r['stamina_time']))
+    return dict(kind='combos', rows=rows, params=p)
+
+
+def _describe(spec):
+    if spec.get('template'):
+        prm = spec.get('params', {})
+        return spec['template'] + (' ' + ' '.join(f'{k}={v}' for k, v in prm.items()) if prm else '')
+    return ' '.join(f'{k}={v}' for k, v in spec.items() if k not in ('params',))
+
+
+def calibrate(p, progress=None):
+    meas = p['measurements']
+    if not meas:
+        raise ValueError('Add at least one measured spin time.')
+    flat_c = p.get('flat_values', [.1, .2, .35, .5, .75, 1.0])
+    point_c = p.get('point_values', [.5, 1.0, 2.0, 4.0])
+    kinds = []
+    for m in meas:
+        b = E.load_bey(folder(m['bey']))
+        tip = [x for x in b['parts'] if x['role'] == 'tip'][0]
+        kinds.append('flat' if E.tip_contact(tip, .4, 2.3, 1.0)['flat'] >= .3 else 'point')
+    jobs, meta = [], []
+    for key, cands in (('flat_scale', flat_c), ('point_scale', point_c)):
+        mine = [i for i, k in enumerate(kinds) if k == key.split('_')[0]]
+        for c in cands:
+            for i in mine:
+                m = meas[i]
+                q = dict(beys=[dict(id=m['bey'], rpm=m.get('rpm', 7000), style=m.get('style', 'stamina'))], n=int(p.get('n', 2)),
+                         time=float(m['seconds']) * 4 + 30, stadium=dict(p.get('stadium') or {'preset': 'classic'}, **{key: c}), quality=p.get('quality', 'fast'))
+                for j in _sim_jobs(q):
+                    jobs.append(j); meta.append((key, c, i))
+    res = _run(jobs, progress)
+    err = {}
+    for (key, c, i), r in zip(meta, res):
+        err.setdefault((key, c), []).append(math.log(max(r['time'], .1) / float(meas[i]['seconds'])) ** 2)
+    out = dict(E.calibration())
+    table = []
+    for key in ('flat_scale', 'point_scale'):
+        rows = {c: statistics.mean(v) for (k, c), v in err.items() if k == key}
+        if rows:
+            out[key] = min(rows, key=rows.get)
+            table += [dict(setting=key, value=c, rms_log_error=round(math.sqrt(e), 3)) for c, e in sorted(rows.items())]
+    if p.get('save', True):
+        (HOME / 'calibration.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
+    return dict(kind='calibrate', calibration=out, table=table, kinds=kinds, params=p)
+
+
+def get_calibration():
+    return E.calibration()
+
+
+def reset_calibration():
+    f = HOME / 'calibration.json'
+    if f.exists():
+        f.unlink()
+    return E.calibration()
+
+
+RUNNERS = dict(battle=battle, stamina=stamina, tournament=tournament, sweep=sweep, combos=combos, calibrate=calibrate)
+
+
+def start_job(kind, params):
+    if kind not in RUNNERS:
+        raise ValueError(f'unknown job kind "{kind}". Options: {", ".join(RUNNERS)}')
+    jid = uuid.uuid4().hex[:10]
+    J = JOBS[jid] = dict(id=jid, kind=kind, state='running', done=0, total=0, started=time.time(), params=params)
+
+    def prog(d, t):
+        J['done'], J['total'] = d, t
+
+    def go():
+        try:
+            J['result'] = RUNNERS[kind](params, prog)
+            J['state'] = 'done'
+        except Exception as e:
+            J['state'], J['error'] = 'error', f'{type(e).__name__}: {e}'
+        J['finished'] = time.time()
+
+    threading.Thread(target=go, daemon=True).start()
+    return job(jid)
+
+
+def job(jid, full=False):
+    J = JOBS[jid]
+    out = {k: v for k, v in J.items() if k not in ('result',)}
+    if J['state'] == 'done':
+        r = J['result']
+        out['result'] = r if full else {k: ([_strip(x) for x in v] if k == 'results' else v) for k, v in r.items()}
+    return out
+
+
+def replay(jid, k):
+    return JOBS[jid]['result']['results'][int(k)].get('replay')
+
+
+def wait(jid, timeout=None):
+    t0 = time.time()
+    while JOBS[jid]['state'] == 'running':
+        if timeout and time.time() - t0 > timeout:
+            break
+        time.sleep(.2)
+    return job(jid)
+
+
+import catalog as CAT
+
+KIND_PREFIX = {'tip': ('tip',), 'track': ('track', 'claw_', 'ball_'), 'wheel': ('wheel',), 'ring': ('ring',)}
+ORDER = ['tip', 'track', 'wheel_core', 'wheel', 'ring', 'face']
+
+
+def catalog_beys(q=''):
+    return CAT.list_beys(q)
+
+
+def create_from_catalog(id, name=None):
+    cfg = CAT.bey_cfg(id)
+    if name:
+        cfg['name'] = name
+    bid = _new_id(cfg['name'])
+    E.save_cfg(BEYS / bid, cfg)
+    return get_bey(bid)
+
+
+_PARTS = None
+
+
+def catalog_parts(kind=None, q=''):
+    global _PARTS
+    if _PARTS is None:
+        _PARTS = CAT.parts_catalog()
+    q = (q or '').lower()
+    return [dict(kind=p['kind'], name=p['name'], weight=p['weight'], gimmick=p['gimmick'], notes=p['notes'], modes=list(p['modes']))
+            for p in _PARTS if (not kind or p['kind'] == kind) and (not q or q in p['name'].lower())]
+
+
+def _catalog_part(kind, name):
+    catalog_parts()
+    n = name.lower()
+    for p in _PARTS:
+        if p['kind'] == kind and (p['name'].lower() == n or p['name'].lower().split(' (')[0] == n):
+            return p
+    raise KeyError(f'no stock {kind} "{name}"')
+
+
+def swap_cfg(cfg, kind, name):
+    if kind not in KIND_PREFIX:
+        raise ValueError(f'kind must be one of {", ".join(KIND_PREFIX)}')
+    p = _catalog_part(kind, name)
+    cfg = copy.deepcopy(cfg)
+    pre = KIND_PREFIX[kind]
+    gone = [k for k in cfg['parts'] if k.startswith(pre)]
+    for k in gone:
+        del cfg['parts'][k]
+    cfg['parts'].update(copy.deepcopy(p['parts']))
+    if cfg.get('modes'):
+        cfg['modes'] = {k: v for k, v in cfg['modes'].items() if not k.startswith(kind + ' ') and not any(pn in gone for pn in v)}
+    if p['modes']:
+        cfg.setdefault('modes', {}).update(copy.deepcopy(p['modes']))
+    if cfg.get('stack') is not None:
+        st = [x for x in cfg['stack'] if x in cfg['parts']]
+        for x in ORDER:
+            if x in cfg['parts'] and x not in st:
+                after = [i for i, y in enumerate(st) if ORDER.index(y) < ORDER.index(x)] if all(y in ORDER for y in st) else []
+                st.insert(after[-1] + 1 if after else 0, x)
+        cfg['stack'] = st
+    for k, v in cfg['parts'].items():
+        if v.get('attach') and v['attach'] not in cfg['parts']:
+            v.pop('attach')
+    cfg.setdefault('notes', [])
+    cfg['notes'] = [x for x in cfg['notes'] if isinstance(x, str)] + [f'Swapped in stock {kind} {p["name"]}.'] + p['notes']
+    return cfg
+
+
+def swap_part(bey, kind, name):
+    f = folder(bey)
+    cfg = swap_cfg(E.read_cfg(f), kind, name)
+    E.load_bey(cfg, f)
+    _snapshot(f)
+    E.save_cfg(f, cfg)
+    return get_bey(bey)
+
+
+def optimize(p, progress=None):
+    import optimize as O
+    return O.run(p, progress)
+
+
+def apply_candidate(bey, cfg, name):
+    new = create_bey(name, copy_from=bey)
+    return save_bey(new['id'], dict(cfg, name=name))
+
+
+RUNNERS['optimize'] = optimize
+
+
+def launchers():
+    return LA.catalog()
+
+
+LVARS = ('rpm', 'tilt', 'speed', 'aim')
+
+
+def _profiled(x, prof):
+    e = _bey_entry(x)
+    if not (e['launch'].get('profile') or e['launch'].get('launcher')):
+        e['launch']['profile'] = prof
+    return e
+
+
+def _pct(v):
+    return {f'p{q}': round(float(np.percentile(v, q)), 2) for q in (5, 25, 50, 75, 95)} | dict(mean=round(float(np.mean(v)), 2))
+
+
+def robustness(p, progress=None):
+    prof = dict(p.get('profile') or {})
+    for k in ('launcher', 'pull', 'technique', 'consistency', 'grip'):
+        if p.get(k) is not None:
+            prof[k] = p[k]
+    LA.profile_of(dict(profile=prof))
+    entries = [_profiled(p['bey'], prof)] + ([_profiled(p['opponent'], dict(p.get('opponent_profile') or prof))] if p.get('opponent') else [])
+    beys = [E.load_cached(e) for e in entries]
+    R = E.stadium_env(p.get('stadium'))['radius']
+    n, seed0, nb = int(p.get('n', 40)), int(p.get('seed', 0)), len(entries)
+    jobs, X = [], []
+    for k in range(n):
+        ls = [LA.resolve(e['launch'], E.stats(b)['Iz'], seed0 + k, i, R, nb, b['cfg'].get('spin', 'right')) for i, (e, b) in enumerate(zip(entries, beys))]
+        X.append([ls[0][v] for v in LVARS])
+        jobs.append(dict(beys=[dict(e, launch=l) for e, l in zip(entries, ls)], stadium=p.get('stadium'), time=float(p.get('time', 60)),
+                         quality=p.get('quality', 'normal'), seed=seed0 + k, judge=p.get('judge', 'spin'), replay=False))
+    res = _run(jobs, progress)
+    X = np.array(X, float)
+    out = dict(kind='robustness', mode='battle' if nb > 1 else 'stamina', bey=entries[0]['name'], profile=LA.profile_of(dict(profile=prof)), n=n)
+    if nb > 1:
+        y = np.array([.5 if r['winner'] is None else float(r['winner'] == 0) for r in res])
+        wins, draws = int((y == 1).sum()), int((y == .5).sum())
+        out.update(opponent=entries[1]['name'], wins=wins, draws=draws, losses=n - wins - draws, win_rate=round(float(y.mean()), 3),
+                   ci=[round(c, 3) for c in LA.wilson(float(y.sum()), n)],
+                   finishes={f: sum(r['finish'] == f and r['winner'] == 0 for r in res) for f in set(r['finish'] for r in res)},
+                   final_rpm=_pct([r['final_rpm'][0] for r in res]))
+    else:
+        y = np.array([r['time'] for r in res], float)
+        out.update(spin_time=_pct(y))
+    sens = []
+    for j, v in enumerate(LVARS):
+        x = X[:, j]
+        r = float(np.corrcoef(x, y)[0, 1]) if x.std() > 1e-9 and y.std() > 1e-9 else 0.0
+        edges = np.unique(np.quantile(x, np.linspace(0, 1, 5)))
+        idx = np.clip(np.searchsorted(edges, x, side='right') - 1, 0, max(len(edges) - 2, 0))
+        bins = [dict(lo=round(float(edges[b]), 2), hi=round(float(edges[min(b + 1, len(edges) - 1)]), 2), n=int((idx == b).sum()),
+                     value=round(float(y[idx == b].mean()), 3)) for b in range(max(len(edges) - 1, 1)) if (idx == b).any()]
+        sens.append(dict(variable=v, effect=round(r, 3), bins=bins))
+    out['sensitivity'] = sorted(sens, key=lambda s: -abs(s['effect']))
+    g = int(p.get('bins', 5))
+    re_, te = np.linspace(X[:, 0].min(), X[:, 0].max() + 1e-6, g + 1), np.linspace(X[:, 1].min(), X[:, 1].max() + 1e-6, g + 1)
+    ri, ti = np.clip(np.digitize(X[:, 0], re_) - 1, 0, g - 1), np.clip(np.digitize(X[:, 1], te) - 1, 0, g - 1)
+    cnt = [[int(((ti == a) & (ri == b)).sum()) for b in range(g)] for a in range(g)]
+    val = [[round(float(y[(ti == a) & (ri == b)].mean()), 3) if cnt[a][b] else None for b in range(g)] for a in range(g)]
+    thr = .5 if nb > 1 else float(np.median(y))
+    out['window'] = dict(x='rpm', y='tilt', rpm_edges=[round(float(e)) for e in re_], tilt_edges=[round(float(e), 2) for e in te],
+                         value=val, count=cnt, threshold=round(thr, 3), metric='win_rate' if nb > 1 else 'spin_time',
+                         inside=[[v is not None and v > thr for v in row] for row in val])
+    out['samples'] = [dict(zip(LVARS, map(float, x)), outcome=float(o)) for x, o in zip(X, y)]
+    out['params'] = p
+    return out
+
+
+RUNNERS['robustness'] = robustness
+
+
+import tomllib
+
+VMAX = 200
+
+
+def durability(bid, force=None, job=None, k=None):
+    b = E.load_bey(folder(bid))
+    src, peaks = ('given' if force else 'reference'), None
+    if job is not None:
+        if not isinstance(job, dict) and 'result' not in JOBS[job]:
+            raise ValueError('That job has not finished.')
+        res = (job if isinstance(job, dict) else JOBS[job]['result']).get('results', [])
+        n = b['name']
+        rows = [(i, r) for i, r in enumerate(res) if n in r['beys'] and (k is None or i == int(k))]
+        if not rows:
+            raise ValueError(f'{n} is not in that job' + ('' if k is None else f' at result {k}'))
+        peaks = [(i, max([x['peak'] for x in r['impacts'] if n in (r['beys'][x['a']], r['beys'][x['b']])], default=0)) for i, r in rows]
+        top = max(p for _, p in peaks)
+        if not force and top > 0:
+            force, src = top, 'hardest hit in the battle' if k is not None else 'hardest hit across the battles'
+    return A.durability(b, force, src, peaks)
+
+
+def balance(bid):
+    return A.balance(E.load_bey(folder(bid)))
+
+
+def apply_balance(bid, index=None):
+    f = folder(bid)
+    cfg = E.read_cfg(f)
+    sug = A.balance(E.load_bey(f))
+    adds = [s for s in sug['suggestions'] if s['kind'] == 'add']
+    if not adds:
+        raise ValueError(sug['msg'])
+    if index is None:
+        s = min(adds, key=lambda x: x['residual']['imbalance_gmm'] + x['residual']['axis_tilt'])
+    else:
+        if not 0 <= int(index) < len(sug['suggestions']):
+            raise ValueError(f'no suggestion {index}; there are {len(sug["suggestions"])}')
+        s = sug['suggestions'][int(index)]
+        if s['kind'] != 'add':
+            raise ValueError('Drill suggestions are shop instructions. Apply a counterweight suggestion (kind "add") instead.')
+    names = []
+    for it in s['items']:
+        k = 1
+        while f'balance_{k}' in cfg['parts']:
+            k += 1
+        names.append(f'balance_{k}')
+        cfg['parts'][names[-1]] = dict(template='counterweight', params=dict(r=it['r'], angle=it['angle'], z=it['z'], dia=it['dia'], height=it['height']),
+                                       material='tungsten', mass=it['mass_g'], process='bought')
+    nb = E.load_bey(cfg, f)
+    for n, it in zip(names, s['items']):
+        zc = float(next(p for p in nb['parts'] if p['name'] == n)['mesh'].bounds[:, 2].mean())
+        cfg['parts'][n]['params']['z'] = round(2 * it['z'] - zc, 4)
+    st = E.stats(E.load_bey(cfg, f))
+    _snapshot(f, 'before balancing')
+    E.save_cfg(f, cfg)
+    return dict(applied=s, parts=names, before=dict(imbalance_gmm=sug['imbalance_gmm'], axis_tilt=sug['axis_tilt']),
+                after=dict(imbalance_gmm=round(float(math.hypot(*st['C'][:2]) * st['M']), 4), axis_tilt=round(float(st['tilt']), 4)))
+
+
+def _vread(p):
+    head, _, body = p.read_text(encoding='utf-8').partition('\n')
+    return (json.loads(head[9:]), body) if head.startswith('# beysim ') else ({}, head + '\n' + body)
+
+
+def _vpath(f, vid):
+    p = f / '.versions' / f'{vid}.toml'
+    if not re.fullmatch(r'\d{8}-\d{6}-\d{3}', str(vid)) or not p.exists():
+        raise KeyError(f'no version "{vid}"')
+    return p
+
+
+def _snapshot(f, note='', rename=False):
+    cur = f / 'bey.toml'
+    if not cur.exists() and not (f / 'bey.json').exists():
+        return None
+    txt = cur.read_text(encoding='utf-8') if cur.exists() else E.to_toml(E.read_cfg(f))
+    vd = f / '.versions'
+    vd.mkdir(exist_ok=True)
+    old = sorted(vd.glob('*.toml'))
+    if old:
+        meta, body = _vread(old[-1])
+        if body == txt:
+            if note and (rename or not meta.get('note')):
+                old[-1].write_text('# beysim ' + json.dumps(dict(meta, note=note)) + '\n' + body, encoding='utf-8')
+            return old[-1].stem
+    t = time.time()
+    while True:
+        vid = time.strftime('%Y%m%d-%H%M%S', time.localtime(t)) + f'-{int(t * 1000) % 1000:03d}'
+        if not (vd / f'{vid}.toml').exists():
+            break
+        t += .001
+    try:
+        s = E.stats(E.load_bey(f))
+        summ = dict(mass=round(s['M'], 2), diameter=round(2 * s['R'], 2))
+    except Exception:
+        summ = {}
+    (vd / f'{vid}.toml').write_text('# beysim ' + json.dumps(dict(time=round(t, 3), note=note, **summ)) + '\n' + txt, encoding='utf-8')
+    for p in sorted(vd.glob('*.toml'))[:-VMAX]:
+        p.unlink()
+    return vid
+
+
+def _ventry(p):
+    m, _ = _vread(p)
+    return dict(id=p.stem, time=time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(m.get('time', p.stat().st_mtime))), note=m.get('note', ''),
+                summary=dict(mass=m.get('mass'), diameter=m.get('diameter')))
+
+
+def versions(bid):
+    vd = folder(bid) / '.versions'
+    return [_ventry(p) for p in sorted(vd.glob('*.toml'), reverse=True)] if vd.exists() else []
+
+
+def version(bid, vid):
+    p = _vpath(folder(bid), vid)
+    return dict(_ventry(p), cfg=tomllib.loads(_vread(p)[1]))
+
+
+def snapshot(bid, note=''):
+    f = folder(bid)
+    return _ventry(_vpath(f, _snapshot(f, note, True)))
+
+
+def restore_version(bid, vid):
+    f = folder(bid)
+    body = _vread(_vpath(f, vid))[1]
+    E.load_bey(tomllib.loads(body), f)
+    _snapshot(f, f'before restoring {vid}')
+    (f / 'bey.toml').write_text(body, encoding='utf-8')
+    if (f / 'bey.json').exists():
+        (f / 'bey.json').unlink()
+    return dict(get_bey(bid), restored=vid)
+
+
+def _flat(d, pre=''):
+    out = {}
+    for k, v in d.items():
+        p = f'{pre}.{k}' if pre else str(k)
+        if isinstance(v, dict) and v:
+            out.update(_flat(v, p))
+        else:
+            out[p] = v
+    return out
+
+
+def _vstats(cfg, f):
+    try:
+        s = E.stats(E.load_bey(cfg, f))
+    except Exception as e:
+        return dict(error=str(e))
+    return dict(mass=round(s['M'], 3), diameter=round(2 * s['R'], 3), height=round(s['H'], 3),
+                wobble_rpm=round(s['wout'] * 60 / 2 / math.pi), Iz=round(s['Iz'], 1))
+
+
+def diff_versions(bid, a=None, b='current'):
+    f = folder(bid)
+    if a in (None, ''):
+        vs = versions(bid)
+        if not vs:
+            raise ValueError('No saved versions yet.')
+        a = vs[0]['id']
+    cfg = {v: E.read_cfg(f) if v == 'current' else tomllib.loads(_vread(_vpath(f, v))[1]) for v in (a, b)}
+    fa, fb = _flat(cfg[a]), _flat(cfg[b])
+    changes = [dict(path=k, kind='removed', old=fa[k]) if k not in fb else dict(path=k, kind='added', new=fb[k]) if k not in fa
+               else dict(path=k, kind='changed', old=fa[k], new=fb[k]) for k in sorted(set(fa) | set(fb)) if fa.get(k, ...) != fb.get(k, ...)]
+    sa, sb = _vstats(cfg[a], f), _vstats(cfg[b], f)
+    st = {k: dict(a=sa[k], b=sb[k], delta=round(sb[k] - sa[k], 3)) for k in ('mass', 'diameter', 'height', 'wobble_rpm', 'Iz') if k in sa and k in sb}
+    return dict(a=a, b=b, changes=changes, stats=st, errors={k: v['error'] for k, v in (('a', sa), ('b', sb)) if 'error' in v})
+
+
+def compare(ids):
+    ids = [x.strip() for x in ids.split(',')] if isinstance(ids, str) else list(ids)
+    if len(ids) < 2:
+        raise ValueError('Compare needs at least 2 beys.')
+    return A.compare([(i, E.load_bey(folder(i))) for i in ids])
+
+
+def list_stadiums():
+    return S.listing()
+
+
+def save_stadium(name, spec):
+    return S.save(name, spec)
+
+
+def stadium_profile(stadium=None, grid=64, samples=121):
+    return S.profile(S.resolve(stadium), int(grid), int(samples))
+
+
+def report(bid, opts=None):
+    import report as R
+    return R.build(bid, opts or {})
+
+
+def report_file(bid, opts=None, out=None):
+    import report as R
+    return R.write(bid, opts or {}, out)
+
+
+def pack(bid, thumbnail=None):
+    import share
+    return share.pack(bid, thumbnail)
+
+
+def pack_file(bid, out=None, thumbnail=None):
+    import share
+    return share.write(bid, out, thumbnail)
+
+
+def unpack(src, name=None):
+    import share
+    return share.unpack(src, name)
