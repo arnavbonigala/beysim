@@ -60,7 +60,7 @@ def _vars_used(features):
 def list_components():
     out = [dict(id='starter:' + k, name=v['label'], kind='starter', features=len(v['features']), variables=v['variables']) for k, v in STARTERS.items()]
     for f in sorted(_dir().glob('*.json')):
-        c = json.loads(f.read_text())
+        c = json.loads(f.read_text(encoding='utf-8'))
         out.append(dict(id='saved:' + f.stem, name=c['name'], kind='saved', features=len(c['features']), variables=c.get('variables', {})))
     return out
 
@@ -73,7 +73,7 @@ def get_component(cid):
     if kind == 'saved':
         f = _dir() / f'{key}.json'
         if f.exists():
-            return json.loads(f.read_text())
+            return json.loads(f.read_text(encoding='utf-8'))
     raise KeyError(f'no component "{cid}"')
 
 
@@ -87,7 +87,7 @@ def save_component(name, features, variables=None):
     used = _vars_used(feats)
     var = {k: v for k, v in (variables or {}).items() if k in used}
     key = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
-    (_dir() / f'{key}.json').write_text(json.dumps(dict(name=name, features=feats, variables=var), indent=1))
+    (_dir() / f'{key}.json').write_text(json.dumps(dict(name=name, features=feats, variables=var), indent=1), encoding='utf-8')
     return dict(id='saved:' + key, name=name, kind='saved', features=len(feats), variables=var)
 
 
