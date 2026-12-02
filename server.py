@@ -198,6 +198,9 @@ class H(BaseHTTPRequestHandler):
                 cfg, info = CO.insert(E.read_cfg(api.folder(bid)), b["part"], b["id"])
                 api.save_bey(bid, cfg)
                 return dict(info, bey=api.get_bey(bid))
+            if len(rest) == 2 and rest[0] == 'reshape' and m == 'POST':
+                b = self.json_body()
+                return api.reshape_as_features(bid, rest[1], cfg=b.get('cfg'), save=False)
             if rest == ['solve'] and m == 'POST':
                 b = self.json_body()
                 return api.solve_variable(bid, b['var'], b['measure'], b['target'], b.get('lo'), b.get('hi'), cfg=b.get('cfg'))

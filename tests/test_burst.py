@@ -107,6 +107,15 @@ class App(unittest.TestCase):
         self.assertEqual([v['rule'] for v in L['beys'][0]['violations']], [])
         self.assertEqual(C.legality([b['id']], 'wbo')['beys'][0]['violations'][0]['rule'], 'system')
 
+    def test_combo_alternative_brings_its_sub_parts(self):
+        v = api.create_from_catalog('burst-valkyrie-wing-accel')
+        s = api.create_from_catalog('burst-spriggan-spread-fusion')['cfg']
+        alt = dict(s['parts']['layer'], replace=True, label='Spriggan layer', **{'with': {n: x for n, x in s['parts'].items() if n.startswith('layer_')}})
+        r = api.combos(dict(bey=v['id'], alternatives={'layer': [alt]}, n=1, time=2, quality='fast'))
+        c = r['rows'][0]['cfg']
+        self.assertEqual(c['parts']['layer_contacts']['params'], s['parts']['layer_contacts']['params'])
+        self.assertEqual(c['burst']['layer'], ['layer', 'layer_contacts'])
+
     def test_formats_filter_parts(self):
         std = C.pool_entries('all', C.get_ruleset('wbo-burst'))[0]
         classic = C.pool_entries('all', C.get_ruleset('wbo-burst-classic'))[0]

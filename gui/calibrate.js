@@ -1,4 +1,4 @@
-const M = { rpm: null, track: null, fit: null, video: null, circle: null, auto: true, seeds: [], mode: 'circle', charts: [], beys: ['', ''] };
+const M = { watch: null, rows: null, rpm: null, track: null, fit: null, video: null, circle: null, auto: true, seeds: [], mode: 'circle', charts: [], beys: ['', ''] };
 
 export function renderCalibrate(el, ctx) {
   const { esc, fmt, charts, tip, hlp } = ctx;
@@ -6,6 +6,7 @@ export function renderCalibrate(el, ctx) {
   const beyOpts = sel => `<option value="">None</option>` + (ctx.beys || []).map(b => `<option value="${esc(b.id)}"${b.id === sel ? ' selected' : ''}>${esc(b.name || b.id)}</option>`).join('');
   const stadiums = Object.entries(ctx.lib?.stadiums || { classic: { label: 'Classic' } });
   const c = M.circle;
+  M.rows ??= [{ bey: ctx.bey || ctx.beys?.[0]?.id || '', rpm: 7000, seconds: '' }];
   el.innerHTML = `<div class="calm">
   <section class="calm-sec" aria-labelledby="calm-h-rpm">
     <h3 id="calm-h-rpm">Spin from sound${tip('Phone recording of a launch near the stadium. rpm comes from the spin tone.')}${hlp('new-av-calibration', 'video and sound calibration')}</h3>
@@ -49,12 +50,22 @@ export function renderCalibrate(el, ctx) {
     <div data-out="track">${M.track ? trackStats(M.track, fmt, esc) : ''}</div>
     ${M.track ? '<canvas class="xch calm-chart" data-chart="radius"></canvas>' : ''}
   </section>
+  <section class="calm-sec" aria-labelledby="calm-h-watch">
+    <h3 id="calm-h-watch">Spin times from a stopwatch${tip('Bey, launch rpm and measured spin time on the stadium picked below. Fits the flat and point tip friction scales.')}</h3>
+    <table class="calm-rows"><thead><tr><th>Bey</th><th class="n">Launch rpm</th><th class="n">Seconds</th><th><span class="sr">Remove</span></th></tr></thead><tbody>
+    ${M.rows.map((r, i) => `<tr><td><select aria-label="Bey, row ${i + 1}" data-row="${i}" data-k="bey">${(ctx.beys || []).map(b => `<option value="${esc(b.id)}"${b.id === r.bey ? ' selected' : ''}>${esc(b.name || b.id)}</option>`).join('')}</select></td>
+      <td><input type="number" aria-label="Launch rpm, row ${i + 1}" data-row="${i}" data-k="rpm" value="${esc(r.rpm)}"></td><td><input type="number" step="any" aria-label="Measured seconds, row ${i + 1}" data-row="${i}" data-k="seconds" value="${esc(r.seconds)}"></td>
+      <td><button class="btn icon" data-act="row-rm" data-i="${i}" aria-label="Remove row ${i + 1}">✕</button></td></tr>`).join('')}</tbody></table>
+    <div class="actions"><button class="btn" data-act="row-add">Add row</button><button class="btn primary" data-act="watch">Fit spin times</button><button class="btn" data-act="cal-reset">Reset calibration</button></div>
+    <div data-prog="watch" aria-live="polite"></div>
+    <div data-out="watch">${M.watch ? watchStats(M.watch, esc) : ''}</div>
+  </section>
   <section class="calm-sec" aria-labelledby="calm-h-fit">
     <h3 id="calm-h-fit">Fit the physics${tip('Simulates the same beys and launch and tunes the checked settings to match the clip')}</h3>
     <div class="calm-fields">
       <div class="field"><label for="calm-b0">Bey</label><select id="calm-b0">${beyOpts(M.beys[0])}</select></div>
       <div class="field"><label for="calm-b1">Second bey</label><select id="calm-b1">${beyOpts(M.beys[1])}</select></div>
-      <div class="field"><label for="calm-st">Stadium</label><select id="calm-st">${stadiums.map(([k, v]) => `<option value="${esc(k)}"${k === (M.stadium || 'classic') ? ' selected' : ''}>${esc(v.label || k)}</option>`).join('')}</select></div>
+      <div class="field"><label for="calm-st">Stadium${tip('Used by the stopwatch fit and the clip fit')}</label><select id="calm-st">${stadiums.map(([k, v]) => `<option value="${esc(k)}"${k === (M.stadium || 'classic') ? ' selected' : ''}>${esc(v.label || k)}</option>`).join('')}</select></div>
       <div class="field"><label for="calm-time">Seconds to compare</label><input id="calm-time" type="number" min="2" max="120" step="1" value="${esc(M.maxTime ?? 20)}"></div>
       <div class="field"><label for="calm-budget">Simulations</label><input id="calm-budget" type="number" min="4" max="80" step="1" value="${esc(M.budget ?? 16)}"></div>
     </div>
@@ -174,6 +185,7 @@ export function renderCalibrate(el, ctx) {
     M.beys = [$('#calm-b0').value, $('#calm-b1').value]; M.stadium = $('#calm-st').value;
     M.maxTime = +$('#calm-time').value || 20; M.budget = +$('#calm-budget').value || 16;
     M.params = [...el.querySelectorAll('[data-param]:checked')].map(i => i.dataset.param);
+    el.querySelectorAll('[data-row]').forEach(i => { M.rows[+i.dataset.row][i.dataset.k] = i.value; });
   };
   const upload = async f => (await ctx.call('POST', `uploads?media=1&name=${encodeURIComponent(f.name)}`, f)).path;
   const take = (kind, f) => {
@@ -206,10 +218,19 @@ export function renderCalibrate(el, ctx) {
     readForm();
     if (act === 'seed-mode') { M.mode = M.mode === 'seed' ? 'circle' : 'seed'; if (M.mode === 'seed') M.seeds = []; renderCalibrate(el, ctx); el.querySelector('.calm-overlay')?.focus(); return; }
     if (act === 'seed-clear') { M.seeds = []; renderCalibrate(el, ctx); return; }
+    if (act === 'row-add') { M.rows.push({ ...M.rows.at(-1), seconds: '' }); renderCalibrate(el, ctx); return; }
+    if (act === 'row-rm') { M.rows.splice(+b.dataset.i, 1); if (!M.rows.length) M.rows = null; renderCalibrate(el, ctx); return; }
     if (act === 'play') { const v = root.querySelector('.calm-video video'); v.paused ? v.play() : v.pause(); return; }
     b.disabled = true;
     try {
-      if (act === 'rpm') {
+      if (act === 'cal-reset') {
+        await ctx.call('POST', 'calibration/reset'); M.watch = null; ctx.status('Calibration reset to defaults');
+      } else if (act === 'watch') {
+        const measurements = M.rows.filter(r => r.bey && +r.seconds > 0).map(r => ({ bey: r.bey, rpm: +r.rpm || 7000, seconds: +r.seconds }));
+        if (!measurements.length) { ctx.status('Enter at least one measured spin time'); return; }
+        M.watch = await ctx.runJob('calibrate', { measurements, stadium: { preset: M.stadium || 'classic' }, n: 1 }, $('[data-prog=watch]'));
+        ctx.status(`Saved: flat tip friction ×${M.watch.calibration.flat_scale}, point tip friction ×${M.watch.calibration.point_scale}`);
+      } else if (act === 'rpm') {
         ctx.status('Uploading recording…');
         M.audioPath ??= await upload(M.audioFile);
         const p = { path: M.audioPath };
@@ -265,6 +286,15 @@ function trackStats(T, fmt, esc) {
     <div class="stat"><b>${T.beys.length}</b><span>beys</span></div></div>
     <table><caption class="sr">Tracked beys</caption><thead><tr><th>Bey</th><th class="n">Ring-out s</th><th class="n">Still from s</th></tr></thead><tbody>${T.beys.map((b, i) => `<tr><td>${i + 1}</td><td class="n">${b.ring_out != null ? fmt(b.ring_out) : '–'}</td><td class="n">${b.still_from != null ? fmt(b.still_from) : '–'}</td></tr>`).join('')}</tbody></table>
     <p class="muted small">Edge: ${T.circle.auto ? 'auto' : 'manual'}</p>`;
+}
+
+function watchStats(W, esc) {
+  return `<div class="stat-grid calm-stats">
+    <div class="stat"><b>×${W.calibration.flat_scale}</b><span>flat tip friction</span></div>
+    <div class="stat"><b>×${W.calibration.point_scale}</b><span>point tip friction</span></div></div>
+    <table><caption class="sr">Candidates tried</caption><thead><tr><th>Setting</th><th class="n">Value</th><th class="n">RMS log error</th></tr></thead><tbody>
+    ${W.table.map(x => `<tr${x.value === W.calibration[x.setting] ? ' class="sel"' : ''}><td>${esc(x.setting)}</td><td class="n">${x.value}</td><td class="n">${x.rms_log_error}</td></tr>`).join('')}</tbody></table>
+    <p class="muted small">Saved. Every later simulation uses these scales.</p>`;
 }
 
 const LABEL = { tip_scale: 'Tip friction ×', drag: 'Air drag ×', grip: 'Stadium grip', damping: 'Contact damping' };

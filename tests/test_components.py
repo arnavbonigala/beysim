@@ -40,5 +40,24 @@ class Components(unittest.TestCase):
             C.save_component('bad/name', feats)
 
 
+class Reshape(unittest.TestCase):
+    def test_reshape_keeps_place_role_and_volume(self):
+        import engine as E
+        bid = api.create_bey('reshape', preset='stock-attack')['id']
+        before = {p['name']: p for p in E.load_bey(api.folder(bid))['parts']}
+        for part in ('tip', 'track'):
+            api.reshape_as_features(bid, part)
+        after = {p['name']: p for p in E.load_bey(api.folder(bid))['parts']}
+        for part in ('tip', 'track'):
+            self.assertEqual(after[part]['mesh'].bounds[:, 2].round(2).tolist(), before[part]['mesh'].bounds[:, 2].round(2).tolist())
+            self.assertAlmostEqual(after[part]['mesh'].volume, before[part]['mesh'].volume, delta=before[part]['mesh'].volume * .02)
+        self.assertEqual(after['tip']['role'], 'tip')
+        cfg = E.read_cfg(api.folder(bid))
+        self.assertEqual([f['type'] for f in cfg['parts']['tip']['features']], ['sketch', 'revolve'])
+        self.assertNotIn('template', cfg['parts']['tip'])
+        with self.assertRaises(ValueError):
+            api.reshape_as_features(bid, 'tip')
+
+
 if __name__ == '__main__':
     unittest.main()

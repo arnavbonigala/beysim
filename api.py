@@ -63,7 +63,7 @@ def list_beys():
             continue
         try:
             cfg = E.read_cfg(d)
-            out.append(dict(id=d.name, folder=str(d) + os.sep, name=cfg.get('name', d.name), spin=cfg.get('spin', 'right'), parts=len(cfg.get('parts', {})),
+            out.append(dict(id=d.name, folder=str(d) + os.sep, name=cfg.get('name', d.name), spin=cfg.get('spin', 'right'), parts=len(cfg.get('parts', {})), system=cfg.get('system', 'metal'),
                             source=cfg.get('source', {}).get('site'), rules=cfg.get('rules', 'open') if isinstance(cfg.get('rules', 'open'), str) else 'custom'))
         except Exception as e:
             out.append(dict(id=d.name, name=d.name, error=str(e)))
@@ -94,14 +94,60 @@ def properties(bid, cfg=None):
     return E.mass_table(b)
 
 
-def part_profile(bid, part):
-    b = E.load_bey(folder(bid))
+def part_profile(bid, part, cfg=None):
+    b = E.load_bey(copy.deepcopy(cfg), folder(bid)) if cfg else E.load_bey(folder(bid))
     for p in b['parts']:
         if p['name'] == part:
             m = p['mesh'].copy()
             m.apply_translation([0, 0, -m.bounds[0][2]])
             return dict(points=E.part_profile(m), base=round(p['z_pre'], 4))
     raise KeyError(f'no part "{part}"')
+
+
+def profile_features(bid, part, cfg=None):
+    cfg = cfg or E.read_cfg(folder(bid))
+    spec = cfg['parts'][part]
+    if spec.get('profile'):
+        prof = spec['profile']
+    elif spec.get('template') in ('revolve', 'tip_profile'):
+        prof = (spec.get('params') or {}).get('profile') or next(p['default'] for p in L.TEMPLATES[spec['template']]['params'] if p['name'] == 'profile')
+    else:
+        prof = None
+    pts = [[float(v) for v in q.split(',')] for q in prof.split()] if prof else [list(q) for q in part_profile(bid, part, cfg)['points']]
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    if pts[0][0] > 0 or pts[-1][0] > 0:
+        pts = ([[0.0, pts[0][1]]] if pts[0][0] > 0 else []) + pts + ([[0.0, pts[-1][1]]] if pts[-1][0] > 0 else [])
+    n = len(pts)
+    ents = [dict(id=f'l{i + 1}', type='line', p=[[round(pts[i][0], 4), round(pts[i][1], 4)], [round(pts[(i + 1) % n][0], 4), round(pts[(i + 1) % n][1], 4)]]) for i in range(n)]
+    cons = [dict(type='coincident', a=f'l{i + 1}.p1', b=f'l{(i + 1) % n + 1}.p0') for i in range(n)]
+    return [dict(type='sketch', name='Profile', plane='XY', entities=ents, constraints=cons), dict(type='revolve', name='Body', sketch='Profile', angle=360)]
+
+
+def reshape_as_features(bid, part, cfg=None, save=True):
+    f = folder(bid)
+    cfg = copy.deepcopy(cfg) if cfg else E.read_cfg(f)
+    if cfg['parts'][part].get('features'):
+        raise ValueError(f'{part} is already built from features. Edit its sketches in the Feature Tree.')
+    b = E.load_bey(copy.deepcopy(cfg), f)
+    feats = profile_features(bid, part, cfg)
+    spec = cfg['parts'][part]
+    me = next(p for p in b['parts'] if p['name'] == part)
+    if not cfg.get('stack'):
+        seq = sorted([p for p in b['parts'] if p['tdef'].get('slot') is not None and 'offset' not in p['spec'] and 'attach' not in p['spec']], key=lambda p: p['tdef']['slot'])
+        if me in seq:
+            cfg['stack'] = [p['name'] for p in seq]
+    if me['role'] == 'tip':
+        spec['role'] = 'tip'
+    for k in ('template', 'params', 'profile', 'profile_base', 'file', 'up', 'scale', 'features', 'rollback'):
+        spec.pop(k, None)
+    spec['features'] = feats
+    E.load_bey(copy.deepcopy(cfg), f)
+    if not save:
+        return dict(cfg=cfg)
+    _snapshot(f)
+    E.save_cfg(f, cfg)
+    return get_bey(bid)
 
 
 def collision_glb(bid):
@@ -520,7 +566,15 @@ def combos(p, progress=None):
                 cfg['parts'].pop(k, None)
                 label.append(f'{k}: none')
             else:
-                cfg['parts'][k] = dict(cfg['parts'].get(k, {}), **spec) if not spec.get('replace') else {a: b for a, b in spec.items() if a != 'replace'}
+                subs = spec.get('with')
+                cfg['parts'][k] = dict(cfg['parts'].get(k, {}), **spec) if not spec.get('replace') else {a: b for a, b in spec.items() if a not in ('replace', 'with')}
+                cfg['parts'][k].pop('with', None)
+                if subs is not None:
+                    for n in [n for n in cfg['parts'] if n.startswith(k + '_')]:
+                        del cfg['parts'][n]
+                    cfg['parts'].update(copy.deepcopy(subs))
+                    if isinstance(cfg.get('burst'), dict):
+                        cfg['burst']['layer'] = (SYS.get(cfg.get('system')) or BU).layer_parts(cfg['parts'])
                 label.append(f'{k}: {spec.get("label") or _describe(spec)}')
             cfg['parts'].get(k, {}).pop('label', None)
         variants.append((', '.join(label), cfg))
@@ -705,7 +759,10 @@ def _catalog_part(kind, name, system=None):
     for p in sorted(_PARTS, key=lambda p: p['system'] != (system or p['system'])):
         if p['kind'] == kind and (p['name'].lower() == n or p['name'].lower().split(' (')[0] == n):
             return p
-    raise KeyError(f'no stock {kind} "{name}"')
+    pre = sorted({p['name'] for p in _PARTS if p['kind'] == kind and p['system'] == (system or p['system']) and p['name'].lower().startswith(n)})
+    if len(pre) == 1:
+        return _catalog_part(kind, pre[0], system)
+    raise KeyError(f'no stock {kind} "{name}"' + (f'. Did you mean: {", ".join(pre[:8])}' if pre else ''))
 
 
 def swap_cfg(cfg, kind, name):

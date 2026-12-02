@@ -1,10 +1,10 @@
-const POOLS = [['top12', 'Top 12'], ['top24', 'Top 24'], ['top30', 'Top 30'], ['all', 'Whole legal catalog'], ['deck', 'My deck slots only']];
+const POOLS = [['top12', 'Top 12'], ['top24', 'Top 24'], ['top30', 'Top 30'], ['all', 'Whole legal catalog'], ['deck', 'My deck slots only'], ['pick', 'Beys I pick']];
 const pct = v => v == null ? 'n/a' : Math.round(v * 100) + '%';
 
 export async function renderCompete(el, ctx) {
   const { call, runJob, status, esc, charts, tip, th, stat, hlp } = ctx;
   const st = el._cp ||= { rulesets: [], rid: 'wbo', rule: null, deck: ['', '', ''], deckB: ['', '', ''], legal: null, legalB: null, meta: null, deckRes: null, match: null, catalog: null,
-    pool: 'top12', n: 2, budget: 120, time: 20, designs: false, objective: 'expected', err: null, editor: false, editText: '', editMsg: null, sel: null, charts: [] };
+    pool: 'top12', picks: [], n: 2, budget: 120, time: 20, designs: false, objective: 'expected', err: null, editor: false, editText: '', editMsg: null, sel: null, charts: [] };
   if (!st.catalog) {
     const [rs, cat] = await Promise.all([call('GET', 'rulesets'), call('GET', 'catalog/beys')]);
     st.rulesets = rs; st.catalog = cat;
@@ -88,6 +88,7 @@ export async function renderCompete(el, ctx) {
         <div class="field"><label for="cp-time">Battle time (s)</label><input id="cp-time" type="number" min="5" max="180" value="${st.time}"></div>
         <div class="field"><label for="cp-designs">My designs</label><input id="cp-designs" type="checkbox"${st.designs ? ' checked' : ''}></div>
       </div>
+      ${st.pool === 'pick' ? `<fieldset class="cp-picks"><legend>Beys in the pool${tip('Your designs. Beys that break the ruleset are listed as excluded after the run; pick the beysim Open ruleset to allow any design.')}</legend>${(ctx.beys || []).map(b => `<label class="check-row"><input type="checkbox" data-pick-bey="${esc(b.id)}"${st.picks.includes(b.id) ? ' checked' : ''}> ${esc(b.name || b.id)}</label>`).join('')}</fieldset>` : ''}
       <div class="cp-row"><button type="button" class="btn primary" data-act="meta">Run meta</button></div><div id="cp-meta-prog"></div>
       ${M ? `<div class="stat-grid s4">${stat(M.ids.length, 'Beys')}${stat(M.cache.sims, 'New battles')}${stat(M.cache.hits, 'Cached')}${stat(`${M.cache.pairs_sampled}/${M.cache.pairs_total}`, 'Pairs')}</div>` : '<p class="muted">No meta run yet.</p>'}
       <div class="cp-metagrid">${ratings}${counters}</div>${M ? `<div class="cp-heat" style="height:${Math.min(640, 150 + Math.min(40, M.ids.length) * 44)}px"><canvas id="cp-heat"></canvas></div>` : ''}</section>
@@ -114,13 +115,15 @@ export async function renderCompete(el, ctx) {
   const readForm = () => {
     st.pool = el.querySelector('#cp-pool').value; st.n = num('#cp-n', 1, 20); st.budget = num('#cp-budget', 1, 5000); st.time = num('#cp-time', 5, 180);
     st.designs = el.querySelector('#cp-designs').checked; st.objective = el.querySelector('#cp-obj').value;
+    if (el.querySelector('[data-pick-bey]')) st.picks = [...el.querySelectorAll('[data-pick-bey]:checked')].map(i => i.dataset.pickBey);
   };
-  const params = () => ({ ruleset: st.rid, pool: st.pool === 'deck' ? [...st.deck, ...st.deckB].filter(Boolean) : st.pool, n: st.n, budget: st.budget, time: st.time, quality: 'fast', designs: st.designs });
+  const params = () => ({ ruleset: st.rid, pool: st.pool === 'deck' ? [...st.deck, ...st.deckB].filter(Boolean) : st.pool === 'pick' ? st.picks : st.pool, n: st.n, budget: st.budget, time: st.time, quality: 'fast', designs: st.designs });
 
   if (el._cpBound) return;
   el._cpBound = true;
   el.addEventListener('change', async e => {
     const t = e.target;
+    if (t.id === 'cp-pool') { readForm(); return renderCompete(el, ctx); }
     if (t.id === 'cp-rid') { st.rid = t.value; st.legal = st.legalB = null; await renderCompete(el, ctx); await legal('deck'); await legal('deckB'); return renderCompete(el, ctx); }
     if (t.dataset.slot) { st[t.dataset.slot][+t.dataset.i] = t.value.trim(); await legal(t.dataset.slot); readForm(); renderCompete(el, ctx); el.querySelector(`#${t.id}`)?.focus(); }
   });

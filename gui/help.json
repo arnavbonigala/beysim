@@ -110,9 +110,9 @@
   },
   {
    "id": "design-profile",
-   "title": "Profile sketcher",
+   "title": "Reshape as a profile",
    "parent": "design",
-   "body": "Any part can become a revolve of a cross-section you draw. Choose **Edit › Edit Profile** or right-click a part and pick **Reshape as a Profile**.\n\nFor a mesh part, beysim traces the outline through the spin axis first, so you start from the real shape. Drag points to reshape. Click a line to add a point, select a point and press {{Delete}} to remove it, use the arrow keys to nudge by the snap size and {{Shift+Arrows}} to nudge 1 mm. {{Mod+Z}} undoes inside the sketch.\n\nApply turns the part into that revolve and keeps its place in the stack. Tip profiles drive the contact shape the physics uses.",
+   "body": "Any part can become a revolve of its cross-section. Choose **Edit › Reshape as a Profile** or right-click a part.\n\nbeysim takes the part's profile (a template's profile, or for any other part, including imported meshes, its traced cross-section) and turns the part into two Feature Tree features: a **Profile** sketch of joined lines and a **Revolve** around the spin axis. The part keeps its place in the stack, its material and, for a tip, its floor contact.\n\nIn the Feature Tree, drag the sketch points, add dimensions and constraints, drive numbers with variables, or add holes, patterns and fillets after the revolve. A profile is a body of revolution, so blades and other features that are not round are not part of it; add them back as features. **Undo** restores the old shape.",
    "show": [
     {
      "label": "Edit the selected part's profile",
@@ -309,7 +309,7 @@
    "id": "analyze",
    "title": "Analyze",
    "parent": null,
-   "body": "The Analyze workspace runs many simulations to answer one question. Each tool runs as a background job with a progress bar, and the chart panel plots the result.\n\n- [Optimizer](#analyze-optimizer)\n- [Robustness](#analyze-robustness)\n- [Stamina test](#analyze-stamina)\n- [Tournament](#analyze-tournament)\n- [Sweep a setting](#analyze-sweep)\n- [Combo finder](#analyze-combos)\n- [Calibrate](#analyze-calibrate)\n- [Compare](#analyze-compare)",
+   "body": "The Analyze workspace runs many simulations to answer one question. Each tool runs as a background job with a progress bar, and the chart panel plots the result.\n\n- [Optimizer](#analyze-optimizer)\n- [Robustness](#analyze-robustness)\n- [Stamina test](#analyze-stamina)\n- [Sweep a setting](#analyze-sweep)\n- [Combo finder](#analyze-combos)\n- [Calibrate](#analyze-calibrate)\n- [Compare](#analyze-compare)",
    "show": [
     {
      "label": "Go to Analyze",
@@ -357,13 +357,13 @@
   },
   {
    "id": "analyze-tournament",
-   "title": "Tournament",
+   "title": "Round robin",
    "parent": "analyze",
-   "body": "A round robin between any number of beys. Every pair battles from both sides, and the result is a standings table and a win matrix.",
+   "body": "Round robins run in the **Compete** workspace under **Meta**. Pick a ruleset, set **Pool** to **Beys I pick** and tick the beys, or use a catalog pool. Every pair battles from both launch sides; the result has ratings (Bradley–Terry), a tier list, finish counts and a win-rate heat map, and battles already simulated with the same settings are reused. Use the **beysim Open** ruleset to put any designs together, including different systems.",
    "show": [
     {
-     "label": "Open the tournament",
-     "run": "lab-tournament"
+     "label": "Open Compete",
+     "run": "tab-compete"
     }
    ],
    "keywords": "round robin standings"
@@ -398,11 +398,11 @@
    "id": "analyze-calibrate",
    "title": "Calibrate",
    "parent": "analyze",
-   "body": "Flat tip friction depends on how much of the flat really touches the floor. Time a few real beys with a stopwatch, enter the launch rpm and spin time, and beysim fits its friction model to your stadium and launcher. The result saves to `calibration.json` and applies to every later simulation. Reset brings back the default.",
+   "body": "Simulate › Calibrate… opens one Calibration panel with three kinds of measurement. All of them fit the same saved calibration (`calibration.json`), which every later simulation uses.\n\n| Measurement | Fits |\n| --- | --- |\n| Stopwatch spin times: bey, launch rpm, seconds | flat and point tip friction scales, by trying each candidate and keeping the lowest RMS log error |\n| Phone recording of the spin tone | launch rpm and spin decay, then the settings checked under Fit |\n| Video of a battle | bey tracks, then the settings checked under Fit |\n\nThe stopwatch fit uses the stadium picked in the panel. **Reset calibration** brings back the defaults.",
    "show": [
     {
      "label": "Open calibration",
-     "run": "lab-calibrate"
+     "run": "panel-calibrate"
     }
    ],
    "keywords": "stopwatch friction real"

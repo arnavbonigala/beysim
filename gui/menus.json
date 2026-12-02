@@ -162,7 +162,7 @@
     },
     {
      "id": "edit-profile",
-     "label": "Edit Profile…"
+     "label": "Reshape as a Profile…"
     },
     {
      "id": "variables",
@@ -343,7 +343,7 @@
     },
     {
      "id": "panel-calibrate",
-     "label": "Calibrate from Sound or Video…"
+     "label": "Calibrate…"
     },
     {
      "id": "check",
@@ -362,8 +362,8 @@
      "label": "Stamina Test…"
     },
     {
-     "id": "lab-tournament",
-     "label": "Tournament…"
+     "id": "tab-compete",
+     "label": "Round Robin (Compete)"
     },
     {
      "id": "lab-sweep",
@@ -372,10 +372,6 @@
     {
      "id": "lab-combos",
      "label": "Combo Search…"
-    },
-    {
-     "id": "lab-calibrate",
-     "label": "Calibrate…"
     }
    ]
   },
