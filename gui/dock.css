@@ -52,13 +52,4 @@
 .dock-menu button:hover:not(:disabled), .dock-menu button:focus { background: var(--accent); color: var(--accent-ink); outline: none; }
 .dock-menu button:disabled { color: var(--muted); cursor: default; }
 
-.dock.dock-stack { display: block; height: auto; overflow: visible; background: none; }
-.dock-stacklist { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
-.dock-sec { background: var(--panel); }
-.dock-sechead { display: flex; align-items: center; gap: 4px; padding-right: 6px; background: var(--chrome, var(--sunk)); border-bottom: 1px solid var(--rule); }
-.dock-secbtn { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.dock-secbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.dock-chev { flex: none; width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
-.dock-secbtn[aria-expanded="false"] .dock-chev { transform: rotate(-90deg); }
-.dock-stack .dock-panel { position: relative; overflow: visible; }
-@media (prefers-reduced-motion: reduce) { .dock-chev, .dock-sash::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dock-sash::after { transition: none; } }

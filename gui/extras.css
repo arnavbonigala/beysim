@@ -44,12 +44,6 @@ canvas.xch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2p
 .xch-tip b { font-weight: 600; }
 .xch-tip .xch-th span { color: var(--ink); font-weight: 600; }
 
-@media (max-width: 600px), (pointer: coarse) {
-  dialog.xp { inset: 8px 0 auto; width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
-  .xp-o { min-height: 44px; }
-  .xp-g, .xp-foot { display: none; }
-  .xc-i { min-height: 40px; }
-}
 @media (prefers-reduced-motion: no-preference) {
   dialog.xp[open] { animation: xp-in .12s ease-out; }
   .xc { animation: xp-in .08s ease-out; }

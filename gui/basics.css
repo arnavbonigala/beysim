@@ -89,24 +89,6 @@ dialog:has(.pf), dialog:has(.hp) { width: min(980px, calc(100vw - 32px)); paddin
 .cs[aria-busy="true"] .cs-prompt { color: var(--warn); }
 .cs-hint { margin: 0; padding: 0 8px 6px; font-size: 11.5px; color: var(--muted); }
 
-@media (max-width: 760px) {
-  .pf, .hp { height: 88vh; }
-  .pf-main, .hp-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .pf-nav, .hp-nav { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 30vh; }
-  .pf-nav ul { display: flex; flex-wrap: wrap; gap: 2px; }
-  .pf-nav li { flex: 1 1 auto; }
-  .pf-head, .hp-head { flex-wrap: wrap; }
-  .pf-head input, .hp-head input { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
-  .pf-head .btn, .hp-head [data-hp="close"] { margin-left: auto; }
-  .pf-row { grid-template-columns: 1fr; }
-  .pf-ctl { justify-content: flex-start; }
-  .pf-ktable thead { display: none; }
-  .pf-ktable tr { display: grid; grid-template-columns: 1fr auto; padding: 6px 0; border-bottom: 1px solid var(--rule); }
-  .pf-ktable td { border: 0; padding: 2px 0; }
-  .pf-ktable td.pf-kact { grid-column: 1 / -1; justify-content: flex-start; }
-  .cs { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .cs-side { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 32%; }
-}
 @media (prefers-reduced-motion: reduce) {
   .pf-switch span, .pf-switch span::after { transition: none; }
 }

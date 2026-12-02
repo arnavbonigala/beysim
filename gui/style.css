@@ -221,26 +221,6 @@ kbd { font: 11px/1 var(--font); background: var(--raised); border: 1px solid var
 .chan-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 6px; background: var(--chrome); border-bottom: 1px solid var(--rule); }
 .chart { width: 100%; flex: 1; min-height: 0; display: block; background: var(--panel); }
 
-@media (max-width: 760px) {
-  html, body { height: auto; }
-  body { overflow: auto; display: block; }
-  .wsbar { gap: 8px; }
-  .brand span, .ws-reset { display: none; }
-  .statusbar { position: sticky; bottom: 0; }
-  .dock-stack .dock-panel[data-panel="viewport"] { height: 56vh; }
-  .dock-stack .dock-panel[data-panel="timeline"] { height: 170px; }
-  .dock-stack .dock-panel[data-panel="graphs"] { height: 260px; }
-  .dock-stack .dock-panel[data-panel="chart"] { height: 240px; }
-  .dock-stack .dock-panel[data-panel="console"] { max-height: 200px; }
-  .pane { height: auto; }
-  #p-viewport, #p-timeline, #p-graphs, #p-chart { height: 100%; }
-  .pane-props { height: auto; }
-  .props { height: auto; }
-  .field { grid-template-columns: 100px minmax(0, 1fr); }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .navgizmo { width: 72px; height: 72px; }
-  .sb-hint, #sb-bey { display: none; }
-}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .dim-label { position: absolute; left: 0; top: 0; pointer-events: none; font: 600 12px var(--font); color: #ffb000; background: color-mix(in srgb, var(--chrome) 80%, transparent); padding: 1px 6px; border-radius: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lab-charts { overflow: auto; padding: 10px 12px; flex: 1; }
@@ -252,7 +232,7 @@ kbd { font: 11px/1 var(--font); background: var(--raised); border: 1px solid var
 .welcome-card:hover { border-color: var(--accent); }
 .welcome-card b { font-family: var(--display); font-size: 15px; }
 .welcome-card span { color: var(--muted); font-size: 12.5px; }
-@media (max-width: 600px) { .welcome-grid { grid-template-columns: 1fr; } }
 .node .nm { min-width: 48px; }
 .node .badge { flex: none; }
 .node .pm { flex: none; }
+html, body { min-width: 1024px; min-height: 640px; }

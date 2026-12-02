@@ -35,13 +35,5 @@
 .mb-win .mb-item:focus, .mb-win .mb-item[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .mb-win .mb-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 
-@media (min-width: 901px) {
-  .mb-mac ~ .app { height: calc(100% - 81px); }
-  .mb-win ~ .app { height: calc(100% - 83px); }
-}
-@media (max-width: 600px), (pointer: coarse) {
-  .mb-bar, .mb-win .mb-bar { height: 40px; }
-  .mb-top { margin: 4px 0; padding: 0 12px; }
-  .mb-item, .mb-win .mb-item { min-height: 40px; }
-  .mb-menu { min-width: min(260px, calc(100vw - 8px)); }
-}
+.mb-mac ~ .app { height: calc(100% - 81px); }
+.mb-win ~ .app { height: calc(100% - 83px); }

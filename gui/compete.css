@@ -48,10 +48,6 @@
 .cp-table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cp-small { font-size: 11.5px; }
 .cp-result { margin: 8px 0; }
-@media (max-width: 600px) {
-  .cp { padding: 8px 16px 16px; grid-template-columns: minmax(0, 1fr); }
-  .cp .field { grid-template-columns: 1fr; }
-}
 .cp-chip[aria-pressed="true"] .muted { color: inherit; }
 .cp-form .field { align-items: start; }
 .cp-form .field > label { padding-top: 7px; }

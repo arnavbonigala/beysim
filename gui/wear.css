@@ -19,6 +19,3 @@
   .wr-form .field, .wr-trow .field { grid-template-columns: minmax(0, 1fr); }
   .wr-form .field .hint, .wr-trow .field .hint { grid-column: 1; margin-top: 0; }
 }
-@media (max-width: 600px) {
-  .wr { padding: 8px 16px 16px; }
-}

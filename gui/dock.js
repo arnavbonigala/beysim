@@ -1,7 +1,6 @@
 const MIN = 120;
 const DOTS = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
 const XICON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';
-const CHEV = '<svg class="dock-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 let seq = 0;
 
 const h = (tag, cls, attrs = {}) => {
@@ -41,7 +40,7 @@ export function createDock(root, opts) {
 
   let tree, closed = {}, maximized = null, drag = null, shown = null, menuFor = null;
   let groupUI = new Map(), nodeOf = new WeakMap(), sashOf = new WeakMap();
-  const collapsed = new Set(), mq = matchMedia('(max-width: 759px)');
+
   const wrap = Object.fromEntries(ids.map(id => {
     const w = h('div', 'dock-panel', { id: `${P}p-${id}`, 'data-panel': id });
     w.append(defs[id].el);
@@ -197,33 +196,14 @@ export function createDock(root, opts) {
     setAria(n, sashes);
     return el;
   };
-  const buildStack = () => {
-    const list = h('div', 'dock-stacklist');
-    for (const [g] of groups()) for (const id of g.panels) {
-      const d = defs[id], open = !collapsed.has(id), sec = h('section', 'dock-sec'), hd = h('div', 'dock-sechead');
-      const b = h('button', 'dock-secbtn', { type: 'button', id: `${P}t-${id}`, 'data-tab': id, 'aria-expanded': open, 'aria-controls': `${P}p-${id}` });
-      b.innerHTML = CHEV + (d.icon ? `<span class="dock-ico" aria-hidden="true">${d.icon}</span>` : '');
-      b.append(Object.assign(h('span', 'dock-title'), { textContent: title(id) }));
-      hd.append(b);
-      if (d.header) hd.append(d.header);
-      wrap[id].setAttribute('role', 'region');
-      wrap[id].setAttribute('aria-labelledby', b.id);
-      wrap[id].hidden = !open;
-      sec.append(hd, wrap[id]);
-      list.append(sec);
-    }
-    return list;
-  };
 
   const render = focusId => {
     const a = document.activeElement, fid = focusId ?? (root.contains(a) ? a.closest('[data-tab]')?.dataset.tab : null);
     const scroll = ids.map(id => wrap[id].scrollTop);
     closeMenu();
     groupUI = new Map();
-    const stack = mq.matches;
-    root.classList.toggle('dock-stack', stack);
-    root.classList.toggle('dock-maxed', !!maximized && !stack);
-    root.replaceChildren(stack ? buildStack() : build(maximized ? tabsOf(maximized) : tree), preview, menu);
+    root.classList.toggle('dock-maxed', !!maximized);
+    root.replaceChildren(build(maximized ? tabsOf(maximized) : tree), preview, menu);
     ids.forEach((id, i) => { if (scroll[i]) wrap[id].scrollTop = scroll[i]; });
     for (const { strip } of groupUI.values()) {
       const t = strip.querySelector('[aria-selected="true"]');
@@ -401,13 +381,6 @@ export function createDock(root, opts) {
     if (x) return close(x.closest('.dock-tab').dataset.tab);
     const mb = e.target.closest('.dock-menubtn');
     if (mb) return menuFor?.btn === mb ? closeMenu() : openMenu(nodeOf.get(mb.closest('.dock-group')), mb);
-    const sb = e.target.closest('.dock-secbtn');
-    if (!sb) return;
-    const id = sb.dataset.tab, open = collapsed.has(id);
-    if (open) collapsed.delete(id); else collapsed.add(id);
-    sb.setAttribute('aria-expanded', open);
-    wrap[id].hidden = !open;
-    notify();
   });
   root.addEventListener('dblclick', e => {
     const s = e.target.closest('.dock-sash');
@@ -462,7 +435,6 @@ export function createDock(root, opts) {
     if (drag) endDrag();
     else if (maximized && !e.defaultPrevented) maximize(null);
   });
-  mq.addEventListener('change', () => render());
 
   let saved = null;
   if (key) try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
@@ -472,7 +444,7 @@ export function createDock(root, opts) {
   return {
     setLayout: layout => { maximized = null; load(layout, closed, false); commit(); },
     getLayout,
-    reset: () => { maximized = null; collapsed.clear(); load(JSON.parse(init), {}, false); commit(); },
+    reset: () => { maximized = null; load(JSON.parse(init), {}, false); commit(); },
     show,
     close,
     isOpen: id => has(id) && isOpen(id),

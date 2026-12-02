@@ -21,8 +21,3 @@
 .calm-stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .calm .btn { min-height: 32px; }
 .calm-sec > .btn { justify-self: start; }
-@media (max-width: 520px) {
-  .calm { padding: 8px 16px 14px; }
-  .calm-fields .field { grid-template-columns: 1fr; gap: 2px; }
-  .calm-chart { height: 190px; }
-}

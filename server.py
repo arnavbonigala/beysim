@@ -418,7 +418,7 @@ def run(port=8765, browser=True):
                     menu, url = mac_menus(), url + '?native=mac'
                 except Exception:
                     traceback.print_exc()
-            webview.create_window('beysim', url, width=1440, height=900, menu=menu)
+            webview.create_window('beysim', url, width=1440, height=900, min_size=(1024, 640), menu=menu)
             webview.start()
             return
         except ImportError:

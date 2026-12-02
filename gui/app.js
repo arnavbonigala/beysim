@@ -910,26 +910,20 @@ function showOverlayMesh(mesh, colors) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(mesh.vertices.flat(), 3));
   g.setIndex(mesh.faces.flat());
-  if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(colors.flat ? colors.flat() : colors, 3));
+  if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from(colors.flat ? colors.flat() : colors, c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4), 3));
   g.computeVertexNormals();
-  V.overlayMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!colors, color: colors ? 0xffffff : 0x5b8cff, roughness: .55, metalness: .1, side: THREE.DoubleSide }));
+  V.overlayMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!colors, color: colors ? 0xffffff : 0x5b8cff, roughness: .8, metalness: 0, envMapIntensity: .35, side: THREE.DoubleSide }));
   V.world.add(V.overlayMesh);
   if (V.beyGroup) V.beyGroup.visible = false;
+  V.overlayMesh.castShadow = V.overlayMesh.receiveShadow = true; V.dirty = true;
   return V.overlayMesh;
 }
-function clearOverlayMesh() { if (V.overlayMesh) { V.world.remove(V.overlayMesh); V.overlayMesh.geometry.dispose(); V.overlayMesh = null; } if (V.beyGroup) V.beyGroup.visible = true; }
+function clearOverlayMesh() { if (V.overlayMesh) { V.world.remove(V.overlayMesh); V.overlayMesh.geometry.dispose(); V.overlayMesh = null; } if (V.beyGroup) V.beyGroup.visible = true; V.dirty = true; }
 const PANELS = { ...Object.fromEntries(Object.entries(MODS).map(([k, v]) => [k, v.title])), stadium: 'Stadium Designer', compare: 'Compare', outliner: 'Outliner', library: 'Library', viewport: '3D View', props: 'Properties', timeline: 'Timeline', graphs: 'Graphs', battle: 'Battle Setup', hits: 'Results', check: 'Make', lab: 'Analyze', chart: 'Chart', discover: 'Discover', agents: 'Agents', console: 'Console' };
 let DOCK = null;
-const MOBILE = () => innerWidth < 760;
 const panelsOf = l => l.type === 'tabs' ? l.panels : l.children.flatMap(panelsOf);
-const LEAD = { compete: ['compete'], design: ['viewport', 'props'], battle: ['viewport', 'timeline', 'battle'], lab: ['lab', 'chart'], check: ['viewport', 'check'], discover: ['discover'] };
-const wsKey = ws => 'beysim.ws3.' + ws + (MOBILE() ? '.m' : '');
-function wsLayout(ws) {
-  if (!MOBILE()) return WS[ws];
-  const all = panelsOf(WS[ws]), lead = LEAD[ws].filter(p => all.includes(p));
-  const order = [...lead, ...all.filter(p => !lead.includes(p))];
-  return { type: 'col', sizes: order.map(() => 1 / order.length), children: order.map(p => T(p)) };
-}
+const wsKey = ws => 'beysim.ws3.' + ws;
+function wsLayout(ws) { return WS[ws]; }
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
 function initDock() {

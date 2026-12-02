@@ -26,7 +26,3 @@
 .mf-cand[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .mf-cand span { font-size: 12px; }
 .mf-ops li { background: var(--sunk); border: 1px solid var(--rule); border-radius: var(--radius); padding: 7px 9px; }
-@media (max-width: 480px) {
-  .mf { padding: 8px; grid-template-columns: minmax(0, 1fr); }
-  .mf-table th:nth-child(4), .mf-table td:nth-child(4) { display: none; }
-}
