@@ -51,7 +51,9 @@ def fuse(mesh):
     return trimesh.boolean.union(ps, engine='manifold')
 
 
-TETGEN = ("import sys, numpy as np, tetgen; d = np.load(sys.argv[1]); "
+TETGEN = ("import sys, ctypes, signal; c = ctypes.CDLL(None); c.signal.restype = ctypes.c_void_p; c.signal.argtypes = [ctypes.c_int, ctypes.c_void_p]; "
+          "[c.signal(s, ctypes.cast(c._exit, ctypes.c_void_p)) for s in (signal.SIGSEGV, signal.SIGBUS, signal.SIGILL, signal.SIGFPE, signal.SIGABRT)]; "
+          "import numpy as np, tetgen; d = np.load(sys.argv[1]); "
           "n, t = tetgen.TetGen(d['v'], d['f']).tetrahedralize(order=1, minratio=float(d['r']), fixedvolume=True, maxvolume=float(d['m']), quiet=True)[:2]; "
           "np.savez(sys.argv[2], n=n, t=t)")
 
@@ -62,7 +64,7 @@ def _tetgen(m, ratio, maxvol):
         np.savez(a, v=np.asarray(m.vertices, float), f=np.asarray(m.faces, np.int32), r=ratio, m=maxvol)
         p = subprocess.run([sys.executable, '-c', TETGEN, a, b], capture_output=True, text=True, timeout=120, cwd=d)
         if p.returncode or not os.path.exists(b):
-            raise RuntimeError((p.stderr.strip().splitlines() or [f'tetgen exited with code {p.returncode}'])[-1])
+            raise RuntimeError((p.stderr.strip().splitlines() or [f'tetgen stopped with code {p.returncode}'])[-1])
         with np.load(b) as r:
             return r['n'].copy(), r['t'].copy()
 
