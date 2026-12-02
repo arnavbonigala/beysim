@@ -177,11 +177,30 @@ function groundCatcher(r) {
 }
 function shade(o, cast = true, receive = true) { o.traverse(c => { if (c.isMesh) { c.castShadow = cast; c.receiveShadow = receive; } }); }
 
+function creased(g, deg = 35) {
+  g = g.index ? g.toNonIndexed() : g;
+  const A = g.attributes.position, n = A.count, P = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { P[i * 3] = A.getX(i); P[i * 3 + 1] = A.getY(i); P[i * 3 + 2] = A.getZ(i); }
+  const F = new Float32Array(n * 3), N = new Float32Array(n * 3), cos = Math.cos(deg * Math.PI / 180), at = new Map();
+  const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let t = 0; t < n; t += 3) {
+    a.fromArray(P, (t + 1) * 3).sub(v.fromArray(P, t * 3)); b.fromArray(P, (t + 2) * 3).sub(v); a.cross(b).normalize();
+    for (let k = 0; k < 3; k++) { F[(t + k) * 3] = a.x; F[(t + k) * 3 + 1] = a.y; F[(t + k) * 3 + 2] = a.z; const key = `${P[(t + k) * 3].toFixed(4)},${P[(t + k) * 3 + 1].toFixed(4)},${P[(t + k) * 3 + 2].toFixed(4)}`; (at.get(key) || at.set(key, []).get(key)).push(t + k); }
+  }
+  for (const list of at.values()) for (const i of list) {
+    let x = 0, y = 0, z = 0;
+    for (const j of list) if (F[i * 3] * F[j * 3] + F[i * 3 + 1] * F[j * 3 + 1] + F[i * 3 + 2] * F[j * 3 + 2] > cos) { x += F[j * 3]; y += F[j * 3 + 1]; z += F[j * 3 + 2]; }
+    const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return g;
+}
+
 function paint(group, cfg, beyColor, highlight) {
   V.dirty = true;
   const meshes = []; group.traverse(o => { if (o.isMesh && !o.userData.cap) meshes.push(o); });
   meshes.forEach(o => {
-    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    if (!o.userData.creased) { o.geometry = creased(o.geometry); o.userData.creased = true; }
     let node = o; while (node.parent && node.parent !== group && !(cfg.parts || {})[node.name]) node = node.parent;
     const spec = (cfg.parts || {})[node.name] || {};
     const mat = typeof spec.material === 'string' ? spec.material : 'custom';
@@ -993,6 +1012,10 @@ function syncTools() {
 }
 
 const LIB = { open: new Set(['templates', 'materials']), kind: 'tip', q: '' };
+const STOCK_KINDS = { metal: [['tip', 'Tips'], ['track', 'Tracks'], ['wheel', 'Wheels'], ['ring', 'Rings']],
+  burst: [['layer', 'Layers'], ['disc', 'Discs'], ['frame', 'Frames'], ['driver', 'Drivers'], ['ring', 'Rings'], ['chassis', 'Chassis'], ['chip', 'Chips and cores'], ['weight', 'Layer weights'], ['blade', 'Blades'], ['armor', 'Armor'], ['gravity_ring', 'Gravity rings'], ['armor_tip', 'Armor tips']] };
+const sysOf = () => S.cfg?.system === 'burst' ? 'burst' : 'metal';
+const libKind = () => STOCK_KINDS[sysOf()].some(([k]) => k === LIB.kind) ? LIB.kind : STOCK_KINDS[sysOf()][0][0];
 async function renderLibrary(el) {
   const sec = (k, title, body) => `<details class="box" data-lib="${k}" ${LIB.open.has(k) ? 'open' : ''}><summary>${title}</summary><div class="in">${body}</div></details>`;
   const sel = curPart();
@@ -1000,15 +1023,15 @@ async function renderLibrary(el) {
   const mats = Object.entries(S.lib.materials).map(([k, v]) => `<li><span class="sw" style="width:10px;height:10px;border-radius:2px;background:${PLASTIC.has(k) ? S.lib.colors[0] : '#' + (MATCOL[k] ?? 0x9aa0a6).toString(16).padStart(6, '0')}"></span><span class="nm">${esc(v.label)}</span><span class="meta">${fmt(v.density, 2)} g/cm³ · μ ${fmt(v.friction, 2)}</span><button class="chip" data-act="lib-mat" data-m="${esc(k)}" ${sel ? '' : 'disabled'} title="${sel ? 'Use on ' + esc(sel) : 'Select a part first'}">Use</button></li>`).join('');
   const presets = Object.entries(S.lib.presets).map(([k, v]) => `<li><span class="nm">${esc(v)}</span><button class="chip" data-act="lib-preset" data-k="${esc(k)}">New bey</button></li>`).join('');
   el.innerHTML = sec('templates', 'Part templates', `<ul class="lib-list">${tpl}</ul>`)
-    + sec('stock', 'Stock parts (Metal Saga)', `<div class="row-2" style="margin-bottom:6px"><label class="sr" for="lib-kind">Part type</label><select id="lib-kind">${[['tip', 'Tips'], ['track', 'Tracks'], ['wheel', 'Wheels'], ['ring', 'Rings']].map(([k, l]) => opt(k, l, LIB.kind)).join('')}</select><label class="sr" for="lib-q">Search stock parts</label><input id="lib-q" type="search" placeholder="Search" value="${esc(LIB.q)}"></div><ul class="lib-list" id="lib-stock"><li class="muted">Loading…</li></ul>`)
+    + sec('stock', `Stock parts (${sysOf() === 'burst' ? 'Burst' : 'Metal Saga'})`, `<div class="row-2" style="margin-bottom:6px"><label class="sr" for="lib-kind">Part type</label><select id="lib-kind">${STOCK_KINDS[sysOf()].map(([k, l]) => opt(k, l, libKind())).join('')}</select><label class="sr" for="lib-q">Search stock parts</label><input id="lib-q" type="search" placeholder="Search" value="${esc(LIB.q)}"></div><ul class="lib-list" id="lib-stock"><li class="muted">Loading…</li></ul>`)
     + sec('materials', 'Materials', `<ul class="lib-list">${mats}</ul>`)
     + sec('presets', 'Starting points', `<ul class="lib-list">${presets}</ul>`);
   if (LIB.open.has('stock')) fillStock();
 }
 async function fillStock() {
   const ul = $('#lib-stock'); if (!ul) return;
-  const list = (await stockParts(LIB.kind)).filter(p => !LIB.q || p.name.toLowerCase().includes(LIB.q.toLowerCase())).slice(0, 120);
-  ul.innerHTML = list.map(p => `<li><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span><span class="meta">${p.weight ?? '?'} g${p.gimmick && p.gimmick !== 'none' ? ' · ' + esc(p.gimmick) : ''}</span><button class="chip" data-act="lib-swap" data-k="${esc(LIB.kind)}" data-n="${esc(p.name)}" ${S.cfg ? '' : 'disabled'}>Swap in</button></li>`).join('') || '<li class="muted">No parts match.</li>';
+  const sy = sysOf(), list = (await stockParts(libKind())).filter(p => (p.system || 'metal') === sy && (!LIB.q || p.name.toLowerCase().includes(LIB.q.toLowerCase()))).slice(0, 120);
+  ul.innerHTML = list.map(p => `<li><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span><span class="meta">${p.weight ?? '?'} g${p.gimmick && p.gimmick !== 'none' ? ' · ' + esc(p.gimmick) : ''}</span><button class="chip" data-act="lib-swap" data-k="${esc(libKind())}" data-n="${esc(p.name)}" ${S.cfg ? '' : 'disabled'}>Swap in</button></li>`).join('') || '<li class="muted">No parts match.</li>';
 }
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
@@ -1864,10 +1887,9 @@ async function bindCatalogPicker() {
 const PARTS_CACHE = {};
 async function stockParts(kind) { if (!PARTS_CACHE[kind]) PARTS_CACHE[kind] = await call('GET', `catalog/parts?kind=${kind}`); return PARTS_CACHE[kind]; }
 async function swapDialog() {
-  const kinds = S.cfg?.system === 'burst' ? [['layer', 'Layer'], ['disc', 'Disc'], ['frame', 'Frame'], ['driver', 'Driver'], ['ring', 'Ring'], ['chassis', 'Chassis'], ['chip', 'Chip or core'], ['weight', 'Layer weight'], ['blade', 'Blade'], ['armor', 'Armor'], ['gravity_ring', 'Gravity ring'], ['armor_tip', 'Armor tip']]
-    : [['tip', 'Performance tip'], ['track', 'Spin track'], ['wheel', 'Fusion or 4D wheel'], ['ring', 'Energy ring']];
+  const kinds = STOCK_KINDS[sysOf()];
   modal(`<h2>Swap in a stock part${tip(S.cfg?.system === 'burst' ? 'Burst part, published weight' : 'Metal Saga part, mechanism included')}</h2>
-  ${field('Part type', `<select id="sw-kind">${kinds.map(([k, l]) => opt(k, l, kinds[0][0])).join('')}</select>`, '', 'sw-kind')}
+  ${field('Part type', `<select id="sw-kind">${kinds.map(([k, l]) => opt(k, l, libKind())).join('')}</select>`, '', 'sw-kind')}
   ${field('Search', '<input id="sw-q" type="search">', '', 'sw-q')}
   ${field('Part', '<select id="sw-pick" size="9"></select>', '', 'sw-pick')}
   <div id="sw-info" class="note" hidden></div>

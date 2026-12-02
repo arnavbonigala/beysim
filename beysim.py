@@ -210,7 +210,8 @@ def main(argv=None):
     c = sp.add_parser('check', help='rules, balance and printability'); c.add_argument('bey'); c.add_argument('--rules', help='team, metal, open, or JSON')
     e = sp.add_parser('export', help='print-ready STLs and a report'); e.add_argument('bey'); e.add_argument('-o', '--out'); e.add_argument('--keep-orientation', action='store_true')
     n = sp.add_parser('new', help='create a bey'); n.add_argument('name', nargs='?'); n.add_argument('--preset'); n.add_argument('--copy'); n.add_argument('--catalog', help='stock bey id or name from the catalog command')
-    ca = sp.add_parser('catalog', help='search the Metal Saga catalog of stock beys or parts'); ca.add_argument('query', nargs='?', default=''); ca.add_argument('--parts', choices=['tip', 'track', 'wheel', 'ring'], help='list stock parts of this kind instead of beys')
+    ca = sp.add_parser('catalog', help='search the Metal Saga and Burst catalogs of stock beys or parts'); ca.add_argument('query', nargs='?', default=''); ca.add_argument('--system', choices=['metal', 'burst'])
+    ca.add_argument('--parts', choices=['tip', 'track', 'wheel', 'ring', 'layer', 'disc', 'frame', 'driver', 'chassis', 'chip', 'weight', 'blade', 'armor', 'gravity_ring', 'armor_tip'], help='list stock parts of this kind instead of beys')
     sw_ = sp.add_parser('swap', help='swap a stock part into a bey'); sw_.add_argument('bey'); sw_.add_argument('kind', choices=['tip', 'track', 'wheel', 'ring']); sw_.add_argument('name')
     d = sp.add_parser('delete', help='delete a bey'); d.add_argument('bey')
     im = sp.add_parser('import', help='import files, a ZIP, a folder of parts, or a Printables / direct link')
@@ -346,9 +347,10 @@ def main(argv=None):
         out(a, r, lambda r: f'created {r["id"]}')
     elif a.cmd == 'catalog':
         if a.parts:
-            out(a, api.catalog_parts(a.parts, a.query), lambda r: '\n'.join(f'{x["name"]:28} {x["weight"] or "?":>5} g  {x["gimmick"]}' for x in r))
+            out(a, [x for x in api.catalog_parts(a.parts, a.query) if not a.system or x['system'] == a.system],
+                lambda r: '\n'.join(f'{x["name"]:28} {x["weight"] or "?":>5} g  {x.get("generation") or x["system"]:11} {x["gimmick"]}' for x in r))
         else:
-            out(a, api.catalog_beys(a.query), lambda r: '\n'.join(f'{x["id"]:44} {x["series"] or "":14} {x["type"] or "":8} {x["spin"]}' for x in r) + f'\n{len(r)} beys')
+            out(a, api.catalog_beys(a.query, a.system), lambda r: '\n'.join(f'{x["id"]:52} {x.get("generation") or x["series"] or "":14} {x["type"] or "":8} {x["spin"]}' for x in r) + f'\n{len(r)} beys')
     elif a.cmd == 'swap':
         out(a, api.swap_part(a.bey, a.kind, a.name), lambda r: f'{r["id"]}: swapped in {a.kind} {a.name}')
     elif a.cmd == 'delete':

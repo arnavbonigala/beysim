@@ -19,6 +19,7 @@ KIND = {'layer': ('Layer', 'Base'), 'disc': ('Disc',), 'frame': ('Frame',), 'dri
         'blade': ('Blade', 'BU Blade', 'QS Blade'), 'armor': ('Armor',), 'gravity_ring': ('Gravity Ring',), 'armor_tip': ('Armor Tip',)}
 ORDER = ['driver', 'disc', 'frame', 'armor_tip', 'armor', 'gravity_ring', 'chassis', 'blade', 'layer', 'ring', 'weight', 'chip']
 BASE_UNIT = {'driver', 'disc', 'frame', 'armor_tip'}
+layer_parts = lambda parts: [k for k in parts if k not in BASE_UNIT and not k.startswith('driver_')]
 WORDS = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'eight': 8, 'dual': 2, 'twin': 2, 'triple': 3, 'single': 1, 'one': 1}
 
 norm = lambda s: re.sub(r'[^a-z0-9]', '', (s or '').lower())
@@ -62,46 +63,109 @@ def count(text, default):
     return default
 
 
-def driver_spec(p, name):
-    d = ((p or {}).get('desc') or '').lower()
-    n = norm(name)
-    shape = 'semi_flat'
-    for pat, s in (('wide ball', 'wide_ball'), ('large ball', 'wide_ball'), ('wide flat', 'wide_flat'), ('large flat', 'wide_flat'), ('semi-flat', 'semi_flat'),
-                   ('semi flat', 'semi_flat'), ('needle', 'sharp'), ('sharp', 'sharp'), ('spike', 'sharp'), ('ball', 'ball'), ('orb', 'ball'), ('flat', 'flat')):
-        if pat in d:
-            shape = s
-            break
-    rubber = 'rubber' in d
-    metal = n.startswith('metal') or 'metal tip' in d or 'metal ball' in d
-    spec = dict(template='tip', params=dict(shape=shape, height=13.0, body_r=7.5), material='rubber' if rubber else 'steel' if metal else 'pom')
+SHAPES = (('wide ball', 'wide_ball'), ('large ball', 'wide_ball'), ('wide flat', 'wide_flat'), ('large flat', 'wide_flat'), ('semi-flat', 'semi_flat'),
+          ('semi flat', 'semi_flat'), ('needle', 'sharp'), ('sharp', 'sharp'), ('spike', 'sharp'), ('cone', 'sharp'), ('ball', 'ball'), ('orb', 'ball'), ('flat', 'flat'))
+
+
+def prof(pts):
+    return ' '.join(f'{x:g},{y:g}' for x, y in pts)
+
+
+def main_text(p):
+    d = (p or {}).get('desc') or ''
+    ss = [x for x in re.split(r'(?<=[.!?])\s+', d) if x]
+    lead = next((x for x in ss[:4] if re.search(r'\bfeatures?\b', x)), None) or next((x for x in ss[:4] if re.search(r'\b(is an?|consists|has)\b', x)), ss[0] if ss else '')
+    lead = re.sub(r'^(like|unlike|similar to|akin to|as with|compared to)\b[^,]*,\s*', '', lead, flags=re.I)
+    lead = re.split(r',? (akin to|similar to|like its|unlike|compared to|based on)\b', lead)[0]
+    return lead.lower(), d.lower()
+
+
+def traits(slot, p, name):
+    lead, d = main_text(p)
+    t = {}
+    if slot == 'driver':
+        t['tip'] = next((v for k, v in SHAPES if k in lead), None) or next((v for k, v in SHAPES if k in d), 'semi_flat')
+        t['rubber'] = 'rubber' in lead
+        t['metal'] = norm(name).startswith('metal') or bool(re.search(r'metal (tip|ball|sharp|flat|shaft)', lead))
+        t['tip_free'] = bool(re.search(r'free[- ](rotating|spinning)(,? [a-z()-]+){0,4} (tip|cone)\b|tip (that )?(spins|rotates) freely', lead))
+        t['ring_free'] = bool(re.search(r'free[- ](rotating|spinning) (ring|wheel)', d))
+        t['bearing'] = 'bearing' in lead
+        t['height'] = 2.0 if re.search(r'\b(taller|higher) than|\btall height|sits (high|taller)', d) else -2.0 if re.search(r'\b(lower|shorter) than (the )?standard|\blow height|sits (low|lower)', d) else 0.0
+        t['spring_tip'] = 'spring-loaded' in d
+        t['dash'] = name.rstrip().endswith("'") or 'stronger spring' in d
+        t['modes'] = bool(re.search(r'\bmodes?\b', d) and re.search(r'switch|manually|altered|changed', d))
+    if slot in ('layer', 'ring', 'blade', 'chip'):
+        t['teeth'] = 'tall' if re.search(r'(tall|long|high|large) teeth', d) else 'short' if re.search(r'(short|low|small|weak|worn) teeth', d) else None
+        t['burst_res'] = 'high' if re.search(r'(high|strong|great|excellent|good) burst resistance', d) else 'low' if re.search(r'(low|weak|poor|bad) burst resistance', d) else None
+        t['centrifugal'] = bool(re.search(r'centrifugal', d) and re.search(r'extend|outward|retract', d))
+        t['metal'] = 'metal' in lead
+        t['rubber'] = 'rubber' in lead
+        t['contacts'] = count(lead, None) or count(d, None)
+    return {k: v for k, v in t.items() if v not in (None, False)}
+
+
+def driver_parts(p, name, m):
+    t = traits('driver', p, name)
+    shape = t.get('tip', 'semi_flat')
+    spec = dict(template='tip', params=dict(shape=shape, height=13.0 + t.get('height', 0.0), body_r=7.5), material='rubber' if t.get('rubber') else 'steel' if t.get('metal') else 'pom')
     if shape in ('flat', 'wide_flat'):
         spec['params']['flat_r'] = 3.5 if shape == 'flat' else 5.0
-    if 'bearing' in d:
+    if t.get('bearing'):
         spec['joint'] = dict(type='bearing')
-    elif re.search(r'free[- ]?spin|spins freely|rotates freely|free rotation', d):
+    elif t.get('tip_free'):
         spec['joint'] = dict(type='free_spin')
-    return spec
+    parts, notes = dict(driver=spec), []
+    if t.get('ring_free'):
+        spec['mass'] = round(m * .7, 3)
+        parts['driver_ring'] = dict(template='disc', params=dict(r_in=3.4, r_out=7.0, height=1.5), material='abs', mass=round(m * .3, 3), attach='driver', offset=[0, 0, 1.2],
+                                    joint=dict(type='free_spin'))
+        notes.append(f'{name}: free-spinning ring around the tip.')
+    if t.get('modes'):
+        notes.append(f'{name}: manual modes on the real part; modeled in its default mode.')
+    return parts, t, notes
 
 
-def part_spec(slot, p, name, gen, spin_count):
+def part_parts(slot, p, name, gen, spin_count):
     m = (p or {}).get('weight_g') or DEFAULT_G.get((p or {}).get('kind'), DEFAULT_G.get(KIND[slot][0], 3.0))
-    d = ((p or {}).get('desc') or '').lower()
     R = LAYER_R[gen]
+    t, notes, extra = traits(slot, p, name), [], {}
     if slot == 'driver':
-        s = driver_spec(p, name)
+        parts, t, notes = driver_parts(p, name, m)
+        s = parts.pop('driver')
+        extra = parts
+        m = s.get('mass', m)
+        top = s['params']['height'] - 2.0
+        extra['driver_top'] = dict(template='revolve', params=dict(profile=prof([(4, 0), (10.5, 0), (10.5, 1.5), (9.5, 2.2), (4, 2.2)])), material=s['material'] if s['material'] != 'rubber' else 'pom',
+                                   mass=round(m * .2, 3), attach='driver', offset=[0, 0, top])
+        m = round(m * .8, 3)
     elif slot == 'disc':
         r = 15.0 if m < 12 else 17.0 if m < 20 else 18.5
-        s = dict(template='disc', params=dict(r_in=4.0, r_out=r, height=4.5), material='zinc')
+        s = dict(template='revolve', params=dict(profile=prof([(4, 0), (r - 1, 0), (r, 1), (r, 3.5), (r - 1.5, 4.5), (7, 4.8), (4, 4.5)])), material='zinc')
     elif slot in ('frame', 'gravity_ring'):
-        s = dict(template='ring', params=dict(r_in=15.0, r_out=20.5, height=2.0, wings=count(d, 0), wing_len=2.0, wing_w=5.0), material='abs', offset=[0, 0, 1.0])
+        s = dict(template='ring', params=dict(r_in=15.0, r_out=20.5, height=2.0, wings=count(main_text(p)[0], 0), wing_len=2.0, wing_w=5.0), material='abs', offset=[0, 0, 1.0])
     elif slot == 'armor_tip':
         s = dict(template='disc', params=dict(r_in=6.0, r_out=12.0, height=2.0), material='abs')
     elif slot in ('layer', 'ring', 'blade'):
-        metal = slot == 'blade' or 'metal' in d
-        s = dict(template='ring', params=dict(r_in=7.0, r_out=R - 3.0, height=8.0 if slot == 'layer' else 5.0, wings=count(d, spin_count), wing_len=3.0, wing_w=7.0),
-                 material='zinc' if metal and slot == 'blade' else 'abs')
-        if 'rubber' in d:
-            s['material'] = 'rubber'
+        h = 7.0 if slot == 'layer' else 5.0
+        ro = R - 4.0
+        mat = 'zinc' if slot == 'blade' or t.get('metal') and slot != 'layer' else 'rubber' if t.get('rubber') else 'abs'
+        hub = [(11, h), (9, h + 2.0), (5, h + 2.0)] if slot == 'layer' else [(5, h)]
+        s = dict(template='revolve', params=dict(profile=prof([(5, 0), (ro - 2, 0), (ro, 1.5), (ro, h - 2.5), (ro - 3, h)] + hub)), material=mat)
+        n = t.get('contacts') or spin_count
+        att = (p or {}).get('type') == 'attack' or spin_count == 3
+        extra[f'{slot}_contacts'] = dict(template='blades', params=dict(count=n, r=ro - 1.5, length=4.5, width=8.0 if att else 10.0, height=h - 2.0,
+                                                                         shape='wedge' if att else 'round' if spin_count == 4 else 'box'),
+                                         material=mat, mass=round(m * .25, 3), attach=slot, offset=[0, 0, 1.0])
+        m = round(m * .75, 3)
+        if t.get('centrifugal'):
+            m0 = m
+            m = round(m0 * .8, 3)
+            for k in range(2):
+                a = math.pi * k
+                extra[f'{slot}_arm_{k + 1}'] = dict(template='blades', params=dict(count=1, r=R - 7.0, length=4.0, width=5.0, height=3.0, shape='round', phase=math.degrees(a)),
+                                                    material='abs', mass=round(m0 * .1, 3), attach=slot, offset=[0, 0, 2.0],
+                                                    joint=dict(type='slide', axis=[round(math.cos(a), 4), round(math.sin(a), 4), 0], throw=2.0), action='toggle', trigger=dict(while_above_rpm=3000))
+            notes.append(f'{name}: parts extend outward while spin is above 3000 rpm and retract below it.')
     elif slot == 'chassis':
         s = dict(template='disc', params=dict(r_in=6.0, r_out=R - 6.0, height=4.0), material='zinc' if m > 10 else 'abs')
     elif slot == 'armor':
@@ -111,7 +175,11 @@ def part_spec(slot, p, name, gen, spin_count):
     else:
         s = dict(template='disc', params=dict(r_in=0.0, r_out=9.0, height=4.0), material='abs')
     s['mass'] = round(float(m), 3)
-    return s
+    return {slot: s, **extra}, t, notes
+
+
+def part_spec(slot, p, name, gen, spin_count):
+    return part_parts(slot, p, name, gen, spin_count)[0][slot]
 
 
 def default_contacts(t):
@@ -133,14 +201,13 @@ def burst_lock(gen, parts_found, layer_names):
     drv = parts_found.get('driver')
     lay = parts_found.get('layer') or parts_found.get('ring') or parts_found.get('blade')
     torque = TORQUE
-    dn = (drv or {}).get('name', '')
-    if dn.endswith("'") or dn.endswith('′'):
+    dt = traits('driver', drv, (drv or {}).get('name', '')) if drv else {}
+    lt = traits('layer', lay, (lay or {}).get('name', '')) if lay else {}
+    ct = traits('chip', parts_found.get('chip'), '') if parts_found.get('chip') else {}
+    if dt.get('dash'):
         torque *= 1.6
-    ld = ((lay or {}).get('desc') or '').lower()
-    if re.search(r'(high|strong|great|excellent|good) burst resistance', ld):
-        torque *= 1.3
-    if re.search(r'(low|weak|poor|bad) burst resistance', ld):
-        torque *= .7
+    for t in (lt, ct):
+        torque *= {'high': 1.3, 'low': .7}.get(t.get('burst_res'), 1.0) * {'tall': 1.25, 'short': .75}.get(t.get('teeth'), 1.0)
     return dict(clicks=CLICKS[gen], click_deg=CLICK_DEG, torque=round(torque, 1), layer=layer_names)
 
 
@@ -161,8 +228,10 @@ def bey_cfg(name):
         if not p:
             missing.append(f'{key} {val}')
         found[slot] = p
-        parts[slot] = part_spec(slot, p, val, gen, nc)
+        ps, _, nn = part_parts(slot, p, val, gen, nc)
+        parts.update(ps)
         parts[slot]['label'] = val
+        notes += nn
     if 'driver' not in parts:
         parts['driver'] = part_spec('driver', None, '', gen, nc)
     if 'layer' not in parts and not {'ring', 'blade'} & set(parts):
@@ -173,7 +242,7 @@ def bey_cfg(name):
     if missing:
         notes.append('Not in the catalog, default shape and weight used: ' + ', '.join(missing))
     order = [p for p in ORDER if p in parts and 'attach' not in parts[p]]
-    layer = [p for p in parts if p not in BASE_UNIT]
+    layer = layer_parts(parts)
     spin = b.get('spin') or (found.get('layer') or {}).get('spin') or 'right'
     cfg = dict(name=b['name'], system='burst', generation=gen, spin='left' if spin == 'left' else 'right', rules='burst',
                launch=dict(style={'attack': 'attack', 'defense': 'defense'}.get(b.get('type'), 'stamina')), stack=order, parts=parts,
@@ -191,11 +260,12 @@ def parts_catalog():
         slot = next((s for s, ks in KIND.items() if p['kind'] in ks), None)
         if not slot:
             continue
-        spec = part_spec(slot, p, p['name'], p['generation'], default_contacts(p.get('type')))
+        ps, tr, nn = part_parts(slot, p, p['name'], p['generation'], default_contacts(p.get('type')))
+        spec = ps[slot]
         spec['label'] = p['name']
         out.append(dict(kind=slot, system='burst', generation=p['generation'], maker=p['maker'], name=p['name'] + (' (Hasbro)' if p['maker'] == 'Hasbro' else ''),
-                        weight=p.get('weight_g'), type=p.get('type'), spin=p.get('spin'), wbo=p.get('wbo'), source=p.get('source'), parts={slot: spec},
-                        gimmick=(spec.get('joint') or {}).get('type', 'none'), notes=[], modes={}))
+                        weight=p.get('weight_g'), type=p.get('type'), spin=p.get('spin'), wbo=p.get('wbo'), source=p.get('source'), parts=ps,
+                        gimmick=', '.join(k.replace('_', ' ') for k, v in tr.items() if v is True) or 'none', traits=tr, notes=nn, modes={}))
     return out
 
 

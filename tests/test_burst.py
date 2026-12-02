@@ -10,6 +10,10 @@ import compete as C
 import engine as E
 
 
+def slot_mass(cfg, slot):
+    return sum(v['mass'] for k, v in cfg['parts'].items() if k == slot or k.startswith(slot + '_'))
+
+
 def pair(a, b, torque=None, seed=0, time=20):
     ca, cb = B.bey_cfg(a), B.bey_cfg(b)
     if torque is not None:
@@ -35,7 +39,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(x['kind'], 'Driver')
         self.assertIsNotNone(B.find('chip', 'Dragon 1'))
         cfg = B.bey_cfg('burst-valkyrie-wing-accel')
-        self.assertEqual(cfg['parts']['driver']['mass'], B.find('driver', 'Accel')['weight_g'])
+        self.assertAlmostEqual(slot_mass(cfg, 'driver'), B.find('driver', 'Accel')['weight_g'], places=2)
 
     def test_dash_driver_locks_harder(self):
         plain = B.burst_lock('God', dict(driver=dict(name='Xtreme')), ['layer'])
@@ -76,8 +80,8 @@ class App(unittest.TestCase):
         self.assertEqual(b['cfg']['system'], 'burst')
         d = next(p for p in api.catalog_parts('driver') if p['system'] == 'burst' and p['name'] == 'Xtreme')
         b2 = api.swap_part(b['id'], 'driver', d['name'])
-        self.assertEqual(b2['cfg']['parts']['driver']['mass'], d['weight'])
-        self.assertEqual(b2['cfg']['burst']['layer'], ['layer'])
+        self.assertAlmostEqual(slot_mass(b2['cfg'], 'driver'), d['weight'], places=2)
+        self.assertEqual(b2['cfg']['burst']['layer'], ['layer', 'layer_contacts'])
         with self.assertRaises(ValueError):
             api.swap_part(b['id'], 'wheel', 'Storm')
         L = C.legality([b['id']], 'wbo-burst')

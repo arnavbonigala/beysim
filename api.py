@@ -674,7 +674,7 @@ def swap_cfg(cfg, kind, name):
         if v.get('attach') and v['attach'] not in cfg['parts']:
             v.pop('attach')
     if isinstance(cfg.get('burst'), dict):
-        cfg['burst']['layer'] = [k for k in cfg['parts'] if k not in BU.BASE_UNIT]
+        cfg['burst']['layer'] = BU.layer_parts(cfg['parts'])
     cfg.setdefault('notes', [])
     cfg['notes'] = [x for x in cfg['notes'] if isinstance(x, str)] + [f'Swapped in stock {kind} {p["name"]}.'] + p['notes']
     return cfg

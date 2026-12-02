@@ -331,6 +331,8 @@ def _burst_entry(b):
 def _burst_design(ref, f, cfg):
     parts, custom = {}, []
     for k, v in cfg.get('parts', {}).items():
+        if k not in BU.KIND and any(k.startswith(x + '_') for x in BU.KIND):
+            continue
         if k in BU.KIND and v.get('label'):
             parts[k] = _burst_part(k, v['label'], None)
         elif k in BU.KIND:
