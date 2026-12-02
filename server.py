@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 import trimesh
 import api
+import components as CO
 import engine as E
 import session
 
@@ -145,6 +146,15 @@ class H(BaseHTTPRequestHandler):
             return api.library()
         if p == ['launchers']:
             return api.launchers()
+        if p == ['components'] and m == 'GET':
+            return CO.list_components()
+        if p == ['components'] and m == 'POST':
+            b = self.json_body()
+            return CO.save_component(b.get('name'), b.get('features') or [], b.get('variables'))
+        if len(p) == 2 and p[0] == 'components' and m == 'GET':
+            return CO.get_component(p[1])
+        if len(p) == 2 and p[0] == 'components' and m == 'DELETE':
+            return CO.delete_component(p[1])
         if p == ['beys'] and m == 'GET':
             return api.list_beys()
         if p == ['beys'] and m == 'POST':
@@ -183,6 +193,11 @@ class H(BaseHTTPRequestHandler):
                 return bey_glb(bid), 'model/gltf-binary'
             if rest == ['check'] and m == 'GET':
                 return api.check(bid, rules=q.get('rules'))
+            if rest == ['components'] and m == 'POST':
+                b = self.json_body()
+                cfg, info = CO.insert(E.read_cfg(api.folder(bid)), b["part"], b["id"])
+                api.save_bey(bid, cfg)
+                return dict(info, bey=api.get_bey(bid))
             if rest == ['solve'] and m == 'POST':
                 b = self.json_body()
                 return api.solve_variable(bid, b['var'], b['measure'], b['target'], b.get('lo'), b.get('hi'), cfg=b.get('cfg'))

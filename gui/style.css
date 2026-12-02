@@ -289,3 +289,6 @@ table.sortable th:focus-visible { outline: 2px solid var(--accent); outline-offs
 .stat-grid.s4 { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .stat span { white-space: nowrap; }
 #lab-results:not(:empty) { margin-top: 14px; }
+
+.comp-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 0; padding-bottom: 8px; }
+.comp-bar select, .comp-bar input { flex: 1 1 140px; min-width: 0; }

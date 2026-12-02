@@ -889,13 +889,23 @@ function modCtx() {
     showOverlayMesh, clearOverlayMesh, panel: id => P(id),
   };
 }
-const STARTER = [{ type: 'sketch', name: 'Profile', plane: 'XY', entities: [{ id: 'c1', type: 'circle', c: [0, 0], r: 12 }], constraints: [{ type: 'coincident', a: 'c1.c', b: 'origin' }, { type: 'radius', a: 'c1', value: 12 }] }, { type: 'extrude', name: 'Body', sketch: 'Profile', distance: 4 }];
+const compOpts = list => ['starter', 'saved'].map(k => { const xs = list.filter(c => c.kind === k); return xs.length ? `<optgroup label="${k === 'starter' ? 'Starters' : 'Saved components'}">${xs.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${c.features} features${Object.keys(c.variables).length ? ', ' + Object.keys(c.variables).length + ' variables' : ''})</option>`).join('')}</optgroup>` : ''; }).join('');
+async function insertComponent(part, id) {
+  const c = await call('GET', `components/${encodeURIComponent(id)}`), spec = S.cfg.parts[part] || (S.cfg.parts[part] = { material: 'zinc' });
+  const feats = spec.features || (spec.features = []), taken = new Set(feats.map(f => f.name)), ren = {};
+  for (const f of c.features) { const n = f.name || f.type; let m = n, k = 2; while (taken.has(m)) m = `${n} ${k++}`; ren[n] = m; taken.add(m); }
+  for (const f of c.features) { f.name = ren[f.name || f.type]; for (const r of ['sketch', 'of']) if (ren[f[r]]) f[r] = ren[f[r]]; feats.push(f); }
+  S.cfg.variables = S.cfg.variables || {}; const added = Object.entries(c.variables || {}).filter(([k]) => !(k in S.cfg.variables));
+  for (const [k, v] of added) S.cfg.variables[k] = v;
+  scheduleSave(true); status(`Inserted ${c.name}${added.length ? `, added variables ${added.map(([k]) => k).join(', ')}` : ''}`);
+}
 async function renderFeatures(el) {
   const part = curPart(), key = `${S.id}|${part}|${S.cfg?.parts?.[part]?.features ? 'f' : 'n'}`;
   if (!S.id || !S.cfg) { el.innerHTML = '<p class="empty">No bey open.</p>'; el.dataset.fkey = ''; return; }
   if (!part) {
     el.dataset.fkey = '';
-    el.innerHTML = `<div class="pad"><p class="muted">No part selected.</p><div class="actions"><button class="btn primary" data-act="feat-new">New modeled part</button></div></div>`;
+    const comps = await call('GET', 'components');
+    el.innerHTML = `<div class="pad"><p class="muted">No part selected.</p>${field('New modeled part from', `<select id="comp-start">${compOpts(comps)}</select>`, 'Starters and saved components. Their variables are added to the bey.', 'comp-start')}<div class="actions"><button class="btn primary" data-act="feat-new">Create part</button></div></div>`;
     return;
   }
   if (el.dataset.fkey === key && el.childElementCount) return;
@@ -907,7 +917,10 @@ async function renderFeatures(el) {
   }
   await loadMod('features', 'cad');
   const m = await loadMod('features');
-  el.innerHTML = `<div class="sec-head pad"><h2>${esc(part)}</h2><span class="muted">feature history</span></div><div class="ft-host"></div>`;
+  const comps = await call('GET', 'components');
+  el.innerHTML = `<div class="sec-head pad"><h2>${esc(part)}</h2><span class="muted">feature history</span></div>
+    <div class="comp-bar pad"><label class="sr" for="comp-ins">Insert component</label><select id="comp-ins" class="mini"><option value="">Insert component…</option>${compOpts(comps)}</select>
+    <label class="sr" for="comp-name">Component name</label><input id="comp-name" class="mini" type="text" placeholder="Component name"><button class="btn" data-act="comp-save">Save features</button></div><div class="ft-host"></div>`;
   m.renderFeatureTree(el.querySelector('.ft-host'), {
     bid: S.id, part, features: spec.features, rollback: spec.rollback, variables: S.cfg.variables || {}, call,
     onPreview: r => { if (r.error && r.mesh) showOverlayMesh(r.mesh); else clearOverlayMesh(); },
@@ -2071,7 +2084,14 @@ document.addEventListener('click', async e => {
     if (act === 'ver-diff') { renderVersions(a.dataset.v); }
     if (act === 'ver-restore') { e.stopPropagation(); if (confirm('Restore this version? The current design is saved as a version first.')) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions/${encodeURIComponent(a.dataset.v)}/restore`); S.version[S.id] = (S.version[S.id] || 0) + 1; await selectBey(S.id); S.propTab = 'history'; renderProps(); status('Version restored'); } }
     if (act === 'feat-start') { const n = curPart(); S.cfg.parts[n].features = [{ type: 'fillet', name: 'Round top edge', radius: 0.5, edges: 'top' }]; scheduleSave(true); P('features').dataset.fkey = ''; setTimeout(() => renderMod('features'), 600); }
-    if (act === 'feat-new') { let k = 1; while (S.cfg.parts['body' + k]) k++; const n = 'body' + k; S.cfg.parts[n] = { features: clone(STARTER), material: 'zinc' }; scheduleSave(true); setTimeout(() => selectPart(n), 900); }
+    if (act === 'feat-new') { let k = 1; while (S.cfg.parts['body' + k]) k++; const n = 'body' + k; await insertComponent(n, $('#comp-start')?.value || 'starter:disc'); setTimeout(() => selectPart(n), 900); }
+    if (act === 'comp-save') {
+      const box = $('#comp-name'), name = box.value.trim(), part = curPart(), spec = S.cfg.parts[part];
+      if (!name) { box.setAttribute('aria-invalid', 'true'); box.focus(); return; }
+      const end = spec.rollback ?? (spec.features || []).length;
+      try { const r = await call('POST', 'components', { name, features: (spec.features || []).slice(0, end), variables: S.cfg.variables }); box.value = ''; box.removeAttribute('aria-invalid'); status(`Saved component ${r.name}: ${r.features} features`); P('features').dataset.fkey = ''; renderMod('features'); }
+      catch (e) { status(e.message); }
+    }
     if (act === 'sd-preview') await sdPreview(true);
     if (act === 'sd-draw') { sdRead(); const pr = await call('POST', 'stadium/preview', { spec: SD.spec, samples: 41 }); modal('', true); openSketch($('#modal-body'), { points: pr.section.filter((p, k) => k % 2 === 0 || k === pr.section.length - 1).map(p => [p[0], p[1]]), title: 'Stadium cross-section', onApply: async str => { SD.spec.shape = 'profile'; SD.spec.profile = str.split(' ').map(p => p.split(',').map(Number)).sort((a, b) => a[0] - b[0]).filter((p, k, arr) => k === 0 || p[0] > arr[k - 1][0]); delete SD.spec.radius; delete SD.spec.depth; closeModal(); renderStadiumEditor(); sdPreview(true); } }); }
     if (act === 'sd-save') { sdRead(); const name = $('#sd-name').value.trim(); if (!name) throw new Error('Name the stadium first.'); SD.name = name; await call('POST', 'stadiums', { name, spec: SD.spec }); await refreshStadiums(); status(`Saved stadium ${name}`); renderStadiumEditor(); }
@@ -2102,6 +2122,7 @@ P('props').addEventListener('input', e => { if (e.target.type !== 'select-one') 
 P('props').addEventListener('change', e => onDesignInput(e));
 P('library').addEventListener('toggle', e => { const d = e.target; if (d.dataset?.lib) { d.open ? LIB.open.add(d.dataset.lib) : LIB.open.delete(d.dataset.lib); if (d.open && d.dataset.lib === 'stock') fillStock(); } }, true);
 P('library').addEventListener('input', e => { if (e.target.id === 'lib-q') { LIB.q = e.target.value; fillStock(); } });
+document.addEventListener('change', async e => { if (e.target.id !== 'comp-ins' || !e.target.value) return; const id = e.target.value; e.target.value = ''; await insertComponent(curPart(), id); P('features').dataset.fkey = ''; setTimeout(() => renderMod('features'), 600); render(); });
 P('library').addEventListener('change', e => { if (e.target.id === 'lib-kind') { LIB.kind = e.target.value; fillStock(); } });
 $('#ws-reset').addEventListener('click', () => { try { localStorage.removeItem(wsKey(S.tab)); } catch { } DOCK?.setLayout(wsLayout(S.tab)); render(true); status('Layout reset'); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-pnode]')) { e.preventDefault(); selectPart(e.target.dataset.pnode); } });
