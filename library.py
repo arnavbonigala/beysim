@@ -58,6 +58,7 @@ PROCESSES = {
 RULESETS = {
     'team':  dict(label='Team class: 45 mm, 100 g', max_diameter=45.0, max_mass=100.0, max_height=None, min_mass=None),
     'metal': dict(label='Stock-style: 50 mm, 70 g', max_diameter=50.0, max_mass=70.0, max_height=None, min_mass=None),
+    'burst': dict(label='Burst: no size or mass limits', max_diameter=None, max_mass=None, max_height=None, min_mass=None),
     'open':  dict(label='Open: no limits', max_diameter=None, max_mass=None, max_height=None, min_mass=None),
 }
 
@@ -70,6 +71,15 @@ STADIUMS = {
     'bb10':     dict(label='BB-10 Attack Type BeyStadium (Takara Tomy, Metal Fight)', shape='profile', radius=170, depth=30, wall=30, pockets=3, pocket_width=45, grip=1.0,
                      profile=[[0, 0], [60, 2], [110, 7], [125, 11], [150, 19], [170, 30]], ridge=dict(r=125, height=2.5, width=8),
                      source='beyblade.fandom.com/wiki/Beystadium_Attack_Type_(Metal_Series): 34 cm diameter, 25 cm tornado ridge diameter, 3 cm depth, about 30 deg outer slope, 15.5 cm walls alternating with 15 cm exits. Ridge height and profile shape approximate.'),
+    'burst_standard': dict(label='B-09 Beystadium Standard Type (Takara Tomy, Burst)', shape='profile', radius=180, depth=32, wall=30, pockets=3, pocket_width=50, grip=1.0,
+                           profile=[[0, 0], [60, 2], [115, 8], [135, 13], [160, 22], [180, 32]], ridge=dict(r=135, height=2.5, width=8),
+                           source='beyblade.fandom.com/wiki/Beystadium_Standard_Type_(Burst): WBBA tournament standard 2015-07-18 to 2020-11-14, three exits. Dimensions and profile approximate.'),
+    'burst_db': dict(label='Beystadium DB Standard Type (Takara Tomy, Burst DB and BU)', shape='profile', radius=200, depth=32, wall=30, pockets=2, pocket_width=55, grip=1.0,
+                     profile=[[0, 0], [70, 2], [130, 8], [150, 13], [180, 22], [200, 32]], ridge=[dict(r=150, height=2.5, width=8), dict(r=60, height=1.5, width=6)],
+                     source='beyblade.fandom.com/wiki/Beystadium_DB_Standard_Type: tournament standard from 2021-04-24, 125 percent larger battle area than the Standard Type, two exits instead of three, a secondary ridge in the center. Dimensions approximate.'),
+    'burst_fence': dict(label='Burst Beystadium with spiked fences (Takara Tomy, Burst)', shape='profile', radius=180, depth=32, wall=30, pockets=3, pocket_width=50, grip=1.0,
+                        profile=[[0, 0], [60, 2], [115, 8], [135, 13], [160, 22], [180, 32]], ridge=dict(r=135, height=2.5, width=8), bumps=dict(n=6, r=150, height=6, width=10),
+                        source='beyblade.fandom.com/wiki/Burst_Beystadium: spiked fences that can be rearranged, made to raise burst finishes. Fences modeled as six bumps at 150 mm; size approximate.'),
     'bb46':     dict(label='BB-46 Standard Type BeyStadium (Takara Tomy, Metal Fight)', shape='bowl', radius=165, depth=25, wall=30, pockets=0, pocket_width=40, grip=1.0,
                      source='beysandbricks.com/takara-tomy-metal-fusion-beyblade-standard-type-beystadium-bb-46: about 13 in (33 cm) play surface. Depth and curve approximate.'),
     'rip_grind': dict(label='Rip Grind BeyStadium (Hasbro, Metal Fury)', shape='bowl', radius=207, depth=35, wall=40, pockets=0, pocket_width=40, grip=1.0,

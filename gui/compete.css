@@ -10,7 +10,7 @@
 .cp-sum dt { color: var(--muted); }
 .cp-sum dd { margin: 0; overflow-wrap: anywhere; }
 .cp-bans { margin: 6px 0; }
-.cp-bans summary { cursor: pointer; color: var(--accent); min-height: 24px; }
+.cp-bans summary { cursor: pointer; color: var(--accent-text); min-height: 24px; }
 .cp-bans ul { margin: 6px 0; padding-left: 18px; max-height: 260px; overflow: auto; }
 .cp-bans li { margin-bottom: 4px; }
 .cp-editor { display: grid; gap: 6px; margin-top: 8px; }
@@ -30,14 +30,6 @@
 .cp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
 .cp-form input[type="number"] { width: 100%; }
 .cp-form input[type="checkbox"] { justify-self: start; width: 18px; height: 18px; accent-color: var(--accent); }
-.cp-tiers { display: grid; gap: 4px; margin: 10px 0; }
-.cp-tier { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: stretch; background: var(--sunk); border-radius: var(--radius); min-height: 40px; }
-.cp-tier-l { display: grid; place-items: center; border-radius: var(--radius) 0 0 var(--radius); font: 700 18px/1 var(--display); color: var(--ink); border-left: 4px solid var(--rule); }
-.cp-tier-l.t-S { border-color: var(--err); background: color-mix(in srgb, var(--err) 16%, transparent); }
-.cp-tier-l.t-A { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
-.cp-tier-l.t-B { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
-.cp-tier-l.t-C { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.cp-tier-l.t-D { border-color: var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); }
 .cp-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 6px 6px 0; align-content: center; }
 .cp-chip { min-height: 28px; }
 .cp-counter { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; }
@@ -53,3 +45,6 @@
 .cp-form .field > label { padding-top: 7px; }
 .cp-use { margin-top: 4px; }
 .cp .table-scroll table { min-width: 0; }
+.cp-metagrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin: 8px 0; align-items: start; }
+.cp-rat { max-height: 320px; overflow: auto; }
+.cp-table tr.sel { background: var(--accent-soft); }

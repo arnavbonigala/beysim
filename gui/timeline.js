@@ -91,7 +91,7 @@ export class Timeline {
     const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
-    x.font = '12px Barlow, system-ui, sans-serif';
+    x.font = '12px "Source Sans 3", system-ui, sans-serif';
     return [x, w, h];
   }
 

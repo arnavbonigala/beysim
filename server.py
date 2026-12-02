@@ -266,7 +266,7 @@ class H(BaseHTTPRequestHandler):
             b = self.json_body()
             return api.import_url(b['url'], b.get('name'), b.get('files'))
         if p == ['catalog', 'beys'] and m == 'GET':
-            return api.catalog_beys(q.get('q', ''))
+            return api.catalog_beys(q.get('q', ''), q.get('system'))
         if p == ['catalog', 'beys'] and m == 'POST':
             b = self.json_body()
             return api.create_from_catalog(b['id'], b.get('name'))

@@ -84,7 +84,7 @@ dialog:has(.pf), dialog:has(.hp) { width: min(980px, calc(100vw - 32px)); paddin
 .cs-note { color: var(--muted); font-style: italic; }
 .cs-msg { font-family: var(--font); font-size: 12.5px; padding: 2px 0 6px; }
 .cs-in { display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--rule); }
-.cs-prompt { font: 12px/26px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--accent); flex: none; }
+.cs-prompt { font: 12px/26px var(--mono); color: var(--accent-text); flex: none; }
 .cs-in textarea { flex: 1; min-width: 0; resize: none; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 26px; max-height: 260px; }
 .cs[aria-busy="true"] .cs-prompt { color: var(--warn); }
 .cs-hint { margin: 0; padding: 0 8px 6px; font-size: 11.5px; color: var(--muted); }

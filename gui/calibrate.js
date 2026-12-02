@@ -1,32 +1,29 @@
 const M = { rpm: null, track: null, fit: null, video: null, circle: null, auto: true, seeds: [], mode: 'circle', charts: [], beys: ['', ''] };
 
 export function renderCalibrate(el, ctx) {
-  const { esc, fmt, charts } = ctx;
+  const { esc, fmt, charts, tip, hlp } = ctx;
   M.charts.forEach(c => c.destroy()); M.charts = [];
   const beyOpts = sel => `<option value="">None</option>` + (ctx.beys || []).map(b => `<option value="${esc(b.id)}"${b.id === sel ? ' selected' : ''}>${esc(b.name || b.id)}</option>`).join('');
   const stadiums = Object.entries(ctx.lib?.stadiums || { classic: { label: 'Classic' } });
   const c = M.circle;
   el.innerHTML = `<div class="calm">
   <section class="calm-sec" aria-labelledby="calm-h-rpm">
-    <h3 id="calm-h-rpm">Spin from sound</h3>
-    <p class="muted">Record a launch with your phone held near the stadium. beysim follows the spin tone and reads rpm over time.</p>
+    <h3 id="calm-h-rpm">Spin from sound${tip('Phone recording of a launch near the stadium. rpm comes from the spin tone.')}${hlp('new-av-calibration', 'video and sound calibration')}</h3>
     <label class="calm-drop" data-drop="audio" tabindex="0"><input type="file" accept="audio/*,video/*,.wav,.m4a,.mp3,.aac,.mp4,.mov,.webm" data-file="audio" class="sr" tabindex="-1">
-      <span>${M.audioName ? esc(M.audioName) : 'Drop a recording here or press to choose one'}</span></label>
+      <span>${M.audioName ? esc(M.audioName) : 'Drop audio or click to choose'}</span></label>
     <div class="calm-fields">
-      <div class="field"><label for="calm-contacts">Contacts per turn</label><input id="calm-contacts" type="number" min="1" max="12" step="1" placeholder="1" value="${esc(M.contacts ?? '')}" aria-describedby="calm-contacts-help"></div>
+      <div class="field"><label for="calm-contacts">Contacts per turn${tip('Sound pulses per turn: blades or ring points that rub. Blank plus a rough rpm detects it.')}</label><input id="calm-contacts" type="number" min="1" max="12" step="1" placeholder="1" value="${esc(M.contacts ?? '')}"></div>
       <div class="field"><label for="calm-hint">Rough launch rpm</label><input id="calm-hint" type="number" min="300" max="20000" step="100" placeholder="optional" value="${esc(M.hint ?? '')}"></div>
     </div>
-    <p class="muted small" id="calm-contacts-help">Contacts are the sound pulses per turn: blades or attack-ring points that rub. Leave it empty and give a rough rpm to detect it.</p>
     <button class="btn primary" data-act="rpm"${M.audioFile ? '' : ' disabled'}>Read spin</button>
     <div data-prog="rpm" aria-live="polite"></div>
     <div data-out="rpm">${M.rpm ? rpmStats(M.rpm, fmt) : ''}</div>
     ${M.rpm ? '<canvas class="xch calm-chart" data-chart="rpm"></canvas>' : ''}
   </section>
   <section class="calm-sec" aria-labelledby="calm-h-vid">
-    <h3 id="calm-h-vid">Paths from video</h3>
-    <p class="muted">Film from straight above. Drag the circle onto the stadium edge, or let beysim find it.</p>
+    <h3 id="calm-h-vid">Paths from video${tip('Top-down video. Drag the circle onto the stadium edge or use auto detect.')}</h3>
     <label class="calm-drop" data-drop="video" tabindex="0"><input type="file" accept="video/*,.mp4,.mov,.webm" data-file="video" class="sr" tabindex="-1">
-      <span>${M.videoName ? esc(M.videoName) : 'Drop a video here or press to choose one'}</span></label>
+      <span>${M.videoName ? esc(M.videoName) : 'Drop video or click to choose'}</span></label>
     ${M.video ? `<div class="calm-video" style="aspect-ratio:${M.vw || 16} / ${M.vh || 9};width:min(100%, calc(70vh * ${((M.vw || 16) / (M.vh || 9)).toFixed(4)}))"><video src="${M.video}" playsinline muted preload="auto" aria-label="Stadium video"></video>
       <canvas class="calm-overlay" tabindex="0" aria-label="Stadium circle and tracked paths. Arrow keys move the circle, Shift with up or down arrows resizes it."></canvas></div>
       <div class="calm-tools" role="group" aria-label="Playback">
@@ -35,9 +32,9 @@ export function renderCalibrate(el, ctx) {
         <span class="muted small" data-clock>0.00 s</span>
       </div>
       <div class="calm-tools" role="group" aria-label="Video tools">
-        <button class="btn${M.mode === 'seed' ? ' primary' : ''}" data-act="seed-mode" aria-pressed="${M.mode === 'seed'}">Mark start points</button>
+        <button class="btn${M.mode === 'seed' ? ' primary' : ''}" data-act="seed-mode" aria-pressed="${M.mode === 'seed'}">Start points</button>
         <button class="btn" data-act="seed-clear"${M.seeds.length ? '' : ' disabled'}>Clear points (${M.seeds.length})</button>
-        <label class="check-row"><input type="checkbox" data-auto ${M.auto ? 'checked' : ''}> Find the stadium edge automatically</label>
+        <label class="check-row"><input type="checkbox" data-auto ${M.auto ? 'checked' : ''}> Auto edge</label>
       </div>` : ''}
     <div class="calm-fields">
       <div class="field"><label for="calm-cx">Center x (px)</label><input id="calm-cx" type="number" step="1" value="${c ? Math.round(c.cx) : ''}" data-circ="cx"${M.video ? '' : ' disabled'}></div>
@@ -53,8 +50,7 @@ export function renderCalibrate(el, ctx) {
     ${M.track ? '<canvas class="xch calm-chart" data-chart="radius"></canvas>' : ''}
   </section>
   <section class="calm-sec" aria-labelledby="calm-h-fit">
-    <h3 id="calm-h-fit">Fit the physics</h3>
-    <p class="muted">beysim simulates the same beys and launch, then tunes the physics until the simulation matches your clip.</p>
+    <h3 id="calm-h-fit">Fit the physics${tip('Simulates the same beys and launch and tunes the checked settings to match the clip')}</h3>
     <div class="calm-fields">
       <div class="field"><label for="calm-b0">Bey</label><select id="calm-b0">${beyOpts(M.beys[0])}</select></div>
       <div class="field"><label for="calm-b1">Second bey</label><select id="calm-b1">${beyOpts(M.beys[1])}</select></div>
@@ -66,7 +62,7 @@ export function renderCalibrate(el, ctx) {
       ${[['tip_scale', 'Tip friction'], ['drag', 'Air drag'], ['grip', 'Stadium grip'], ['restitution', 'Bounciness']].map(([k, l]) => `<label class="check-row"><input type="checkbox" data-param="${k}" ${(M.params || ['tip_scale', ...(M.track ? ['grip'] : [])]).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
     </fieldset>
     <button class="btn primary" data-act="fit"${M.rpm || M.track ? '' : ' disabled'}>Fit</button>
-    <span class="muted small">${M.rpm || M.track ? '' : 'Read a recording or track a video first.'}</span>
+    <span class="muted small">${M.rpm || M.track ? '' : 'Needs a spin read or track'}</span>
     <div data-prog="fit" aria-live="polite"></div>
     <div data-out="fit">${M.fit ? fitStats(M.fit, esc) : ''}</div>
     ${M.fit ? '<canvas class="xch calm-chart" data-chart="fit"></canvas>' : ''}
@@ -129,7 +125,7 @@ export function renderCalibrate(el, ctx) {
       }
       draw();
     });
-    video.addEventListener('error', () => { const n = root.querySelector('[data-prog=track]'); if (n) n.innerHTML = '<p class="muted small">This browser cannot preview the video. Tracking still works and finds the stadium edge on its own.</p>'; });
+    video.addEventListener('error', () => { const n = root.querySelector('[data-prog=track]'); if (n) n.innerHTML = '<p class="muted small">No preview in this browser. Tracking uses auto edge.</p>'; });
     let raf = 0;
     const loop = () => { draw(); if (!video.paused) raf = requestAnimationFrame(loop); };
     video.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); });
@@ -233,17 +229,17 @@ export function renderCalibrate(el, ctx) {
         ctx.status(`Tracked ${r.beys.length} bey${r.beys.length > 1 ? 's' : ''} over ${r.frames} frames`);
       } else if (act === 'fit') {
         const beys = M.beys.filter(Boolean);
-        if (!beys.length) { ctx.status('Pick the bey from the clip first.'); return; }
-        if (!M.params.length) { ctx.status('Pick at least one setting to tune.'); return; }
+        if (!beys.length) { ctx.status('No bey picked'); return; }
+        if (!M.params.length) { ctx.status('No setting checked'); return; }
         const p = { beys, fit: M.params, stadium: M.stadium, max_time: M.maxTime, budget: M.budget };
         if (M.rpmJob) p.rpm_job = [M.rpmJob, ...beys.slice(1).map(() => null)];
         if (M.trackJob) p.track_job = M.trackJob;
         M.fit = await ctx.runJob('media_fit', p, $('[data-prog=fit]'));
-        ctx.status(`Fit done: error ${M.fit.loss_before} to ${M.fit.loss_after}`);
+        ctx.status(`Fit done, error ${M.fit.loss_before} to ${M.fit.loss_after}`);
       } else if (act === 'apply') {
         const r = await ctx.call('POST', 'media/apply', { apply: M.fit.apply, stadium: M.fit.stadium });
         M.applied = r;
-        ctx.status(r.stadium ? `Saved. Use the "${r.stadium.name}" stadium for calibrated battles.` : 'Saved for every simulation from now on.');
+        ctx.status(r.stadium ? `Saved, stadium "${r.stadium.name}"` : 'Saved');
       }
       renderCalibrate(el, ctx);
     } catch (err) {
@@ -259,15 +255,16 @@ function rpmStats(r, fmt) {
     <div class="stat"><b>${r.launch_rpm.toLocaleString()}</b><span>launch rpm</span></div>
     <div class="stat"><b>${fmt(r.spin_time)} s</b><span>spin time</span></div>
     <div class="stat"><b>${r.contacts}</b><span>contacts per turn</span></div></div>
-    ${d ? `<p class="muted small">Spin loss: ${fmt(d.a, 2)} + ${d.b.toPrecision(2)}·ω + ${d.c.toPrecision(2)}·ω² rad/s² (ω in rad/s). The fit predicts a stop at ${d.predicted_stop ?? '–'} s and tracks the measurement within ${fmt(d.rms_rpm, 0)} rpm.</p>` : ''}`;
+    ${d ? `<table><caption class="sr">Spin decay fit</caption><thead><tr><th title="Decay model: dω/dt = a + b·ω + c·ω², rad/s²">Model</th><th class="n">a</th><th class="n">b</th><th class="n">c</th><th class="n">Stop s</th><th class="n">RMS rpm</th></tr></thead><tbody><tr><td>a + b·ω + c·ω²</td><td class="n">${fmt(d.a, 2)}</td><td class="n">${d.b.toPrecision(2)}</td><td class="n">${d.c.toPrecision(2)}</td><td class="n">${d.predicted_stop ?? '–'}</td><td class="n">${fmt(d.rms_rpm, 0)}</td></tr></tbody></table>` : ''}`;
 }
 
 function trackStats(T, fmt, esc) {
   return `<div class="stat-grid calm-stats">
     <div class="stat"><b>${T.frames}</b><span>frames at ${fmt(T.fps, 0)} fps</span></div>
     <div class="stat"><b>${T.collisions.length}</b><span>collisions</span></div>
-    <div class="stat"><b>${T.beys.map(b => b.ring_out != null ? fmt(b.ring_out) + ' s' : '–').join(' / ')}</b><span>ring-out</span></div></div>
-    <p class="muted small">${T.circle.auto ? 'Stadium edge found automatically. ' : ''}${T.beys.map((b, i) => `Bey ${i + 1}: ${esc(b.still_from != null ? `still from ${fmt(b.still_from)} s` : 'moving to the end')}`).join('. ')}. Play or scrub the video to follow the paths.</p>`;
+    <div class="stat"><b>${T.beys.length}</b><span>beys</span></div></div>
+    <table><caption class="sr">Tracked beys</caption><thead><tr><th>Bey</th><th class="n">Ring-out s</th><th class="n">Still from s</th></tr></thead><tbody>${T.beys.map((b, i) => `<tr><td>${i + 1}</td><td class="n">${b.ring_out != null ? fmt(b.ring_out) : '–'}</td><td class="n">${b.still_from != null ? fmt(b.still_from) : '–'}</td></tr>`).join('')}</tbody></table>
+    <p class="muted small">Edge: ${T.circle.auto ? 'auto' : 'manual'}</p>`;
 }
 
 const LABEL = { tip_scale: 'Tip friction ×', drag: 'Air drag ×', grip: 'Stadium grip', damping: 'Contact damping' };
@@ -277,15 +274,16 @@ function fitStats(F, esc) {
   if (a.calibration?.flat_scale != null) rows.push(['Flat tip friction scale', a.calibration.flat_scale, 'saved calibration']);
   if (a.calibration?.point_scale != null) rows.push(['Point tip friction scale', a.calibration.point_scale, 'saved calibration']);
   if (a.stadium?.grip != null) rows.push(['Stadium grip', a.stadium.grip, 'saved stadium "calibrated"']);
-  if (a.stadium?.dampratio != null) rows.push(['Contact damping (lower is bouncier)', a.stadium.dampratio, 'saved stadium "calibrated"']);
+  if (a.stadium?.dampratio != null) rows.push(['Contact damping ratio', a.stadium.dampratio, 'saved stadium "calibrated"']);
   Object.entries(a.beys || {}).forEach(([id, v]) => rows.push([`Air drag, ${id}`, v.drag, 'bey design']));
   const pct = F.loss_before ? Math.round(100 * (1 - F.loss_after / F.loss_before)) : 0;
-  return `<div class="stat-grid calm-stats">
+  return `<div class="stat-grid calm-stats s4">
     <div class="stat"><b>${F.loss_before}</b><span>error before</span></div>
     <div class="stat"><b>${F.loss_after}</b><span>error after</span></div>
-    <div class="stat"><b>${pct}%</b><span>closer, ${F.evaluations} sims</span></div></div>
+    <div class="stat"><b>${pct}%</b><span>error reduction</span></div>
+    <div class="stat"><b>${F.evaluations}</b><span>simulations</span></div></div>
     <table><caption class="sr">Fitted values</caption><thead><tr><th>Setting</th><th class="n">Value</th><th>Goes into</th></tr></thead><tbody>
-    ${Object.entries(F.fitted).map(([k, v]) => `<tr><td>${esc(LABEL[k] || k)} (fit)</td><td class="n">${v}</td><td class="muted">multiplier or value tried</td></tr>`).join('')}
+    ${Object.entries(F.fitted).map(([k, v]) => `<tr><td>${esc(LABEL[k] || k)} (fit)</td><td class="n">${v}</td><td class="muted">fit</td></tr>`).join('')}
     ${rows.map(([n, v, w]) => `<tr><td>${esc(n)}</td><td class="n">${v}</td><td>${esc(w)}</td></tr>`).join('')}</tbody></table>
-    <button class="btn primary" data-act="apply">Apply</button> <span class="muted small">${M.applied ? 'Applied.' : 'Saves these values for later simulations.'}</span>`;
+    <button class="btn primary" data-act="apply" title="Saves these values for later simulations">Apply</button> <span class="muted small">${M.applied ? 'Applied' : ''}</span>`;
 }

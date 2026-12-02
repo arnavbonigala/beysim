@@ -62,10 +62,10 @@ class Rulesets(unittest.TestCase):
         spec = dict(id='house', label='House rules', points=dict(over=2, spin=1), match=dict(to=5), battle='counter', deck_size=3, duplicates='wheels_bottoms',
                     banned_parts=[dict(kind='wheel', name='Gravity')], releases=['takara'])
         R = C.save_ruleset(spec)
-        self.assertEqual(R['points'], dict(over=2, spin=1, separation=0))
+        self.assertEqual(R['points'], dict(over=2, spin=1, separation=0, burst=0))
         self.assertEqual(C.get_ruleset('house')['match'], dict(to=5, sets=1))
         self.assertIn('house', [r['id'] for r in C.rulesets()])
-        for bad in (dict(spec, colour='red'), dict(spec, battle='4on4'), dict(spec, points=dict(over=-1)), dict(spec, banned_parts=[dict(kind='blade', name='X')]),
+        for bad in (dict(spec, colour='red'), dict(spec, battle='4on4'), dict(spec, points=dict(over=-1)), dict(spec, banned_parts=[dict(kind='spoiler', name='X')]),
                     dict(spec, match=dict(to=0)), {k: v for k, v in spec.items() if k != 'deck_size'}, dict(spec, battle='1on1')):
             with self.assertRaises(ValueError):
                 C.validate(bad)

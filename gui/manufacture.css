@@ -26,3 +26,4 @@
 .mf-cand[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .mf-cand span { font-size: 12px; }
 .mf-ops li { background: var(--sunk); border: 1px solid var(--rule); border-radius: var(--radius); padding: 7px 9px; }
+.mf-table .n { text-align: right; font-variant-numeric: tabular-nums; }

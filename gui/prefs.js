@@ -104,7 +104,7 @@ export async function openPreferences(ctx) {
     const id = 'pf-' + p.key.replace(/\W/g, '-');
     const nav = p.key === 'nav.preset' ? navTable(prefs['nav.preset']) : '';
     return `<div class="pf-row${changed(p.key) ? ' pf-mod' : ''}" data-row="${esc(p.key)}">
-      <div class="pf-lab"><label for="${id}">${esc(p.label)}</label><p class="pf-desc" id="${id}-d">${esc(p.description)} <code>${esc(p.key)}</code></p>${nav}</div>
+      <div class="pf-lab"><label for="${id}">${esc(p.label)}<span class="tip" aria-hidden="true" data-tip="${esc(p.description)}"></span></label><p class="pf-desc" id="${id}-d"><span class="sr">${esc(p.description)} </span><code>${esc(p.key)}</code></p>${nav}</div>
       <div class="pf-ctl">${control(p)}<button type="button" class="btn icon pf-rf" data-reset="${esc(p.key)}" aria-label="Reset ${esc(p.label)} to default" title="Reset to default" ${changed(p.key) ? '' : 'hidden'}>↺</button></div>
       <p class="pf-err" id="${id}-e" role="alert"></p></div>`;
   }
@@ -126,8 +126,7 @@ export async function openPreferences(ctx) {
     const rows = commands.filter(c => !f || c.title.toLowerCase().includes(f) || c.id.includes(f) || (eff[c.id] || '').includes(f));
     if (!rows.length) return '';
     return `<div class="pf-keys">
-      <div class="pf-sec-head"><h3>Keyboard shortcuts</h3><button type="button" class="btn" data-pf="reset-keys" ${Object.keys(km).length ? '' : 'disabled'}>Reset all shortcuts</button></div>
-      <p class="pf-desc">Choose Change, then press the new keys. Esc cancels. ${platform === 'mac' ? '⌘' : 'Ctrl'} is written as mod in the keymap so it works on Mac and Windows.</p>
+      <div class="pf-sec-head"><h3>Keyboard shortcuts<span class="tip" aria-hidden="true" data-tip="Change, then press the new keys. Esc cancels. ${platform === 'mac' ? '⌘' : 'Ctrl'} is stored as mod."></span></h3><button type="button" class="btn" data-pf="reset-keys" ${Object.keys(km).length ? '' : 'disabled'}>Reset all</button></div>
       <div id="pf-conflict"></div>
       <table class="pf-ktable"><thead><tr><th scope="col">Command</th><th scope="col">Shortcut</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>
       ${rows.map(c => {

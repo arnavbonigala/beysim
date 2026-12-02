@@ -28,15 +28,15 @@ export function renderConsole(el, ctx) {
     <div class="cs-main">
       <div class="cs-bar">
         <label class="sr" for="cs-name">Script name</label><input id="cs-name" type="text" placeholder="script name" autocomplete="off" spellcheck="false">
-        <button type="button" class="btn" data-cs="save">Save script</button>
+        <button type="button" class="btn" data-cs="save">Save</button>
         <span class="cs-sp"></span>
         <button type="button" class="btn" data-cs="clear">Clear</button>
-        <button type="button" class="btn" data-cs="reset" title="Forget every variable in this console">Reset session</button>
+        <button type="button" class="btn" data-cs="reset" title="Forget every variable in this console">Reset</button>
       </div>
       <div class="cs-out" id="cs-out" role="log" aria-label="Console output" tabindex="0"><div class="cs-msg muted">Python with <code>api</code>, <code>engine</code>, <code>np</code>, <code>bey(id)</code>, <code>beys()</code>, <code>run(kind, *beys, **params)</code> and <code>show(id)</code> ready to use.</div></div>
       <div class="cs-in"><span class="cs-prompt" aria-hidden="true">&gt;&gt;&gt;</span><textarea id="cs-input" rows="1" spellcheck="false" autocomplete="off" aria-label="Python input" aria-describedby="cs-hint"></textarea>
-        <button type="button" class="btn primary" data-cs="run">Run</button></div>
-      <p class="cs-hint" id="cs-hint">Enter runs, Shift+Enter adds a line, Tab completes, ↑ and ↓ walk history, Esc then Tab leaves the input.</p>
+        <button type="button" class="btn primary" data-cs="run">Run</button><span class="tip" aria-hidden="true" data-tip="Enter runs, Shift+Enter adds a line, Tab completes, ↑ and ↓ walk history, Esc then Tab leaves the input." style="align-self:center"></span></div>
+      <p class="sr" id="cs-hint">Enter runs, Shift+Enter adds a line, Tab completes, ↑ and ↓ walk history, Esc then Tab leaves the input.</p>
     </div></div>`;
   const out = el.querySelector('#cs-out'), inp = el.querySelector('#cs-input'), nameEl = el.querySelector('#cs-name'), runBtn = el.querySelector('[data-cs="run"]');
 

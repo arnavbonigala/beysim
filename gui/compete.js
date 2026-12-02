@@ -1,9 +1,8 @@
-const TIER_INFO = { S: 'Top tier', A: 'Strong', B: 'Solid', C: 'Situational', D: 'Weak' };
 const POOLS = [['top12', 'Top 12'], ['top24', 'Top 24'], ['top30', 'Top 30'], ['all', 'Whole legal catalog'], ['deck', 'My deck slots only']];
 const pct = v => v == null ? 'n/a' : Math.round(v * 100) + '%';
 
 export async function renderCompete(el, ctx) {
-  const { call, runJob, status, esc, charts } = ctx;
+  const { call, runJob, status, esc, charts, tip, th, stat, hlp } = ctx;
   const st = el._cp ||= { rulesets: [], rid: 'wbo', rule: null, deck: ['', '', ''], deckB: ['', '', ''], legal: null, legalB: null, meta: null, deckRes: null, match: null, catalog: null,
     pool: 'top12', n: 2, budget: 120, time: 20, designs: false, objective: 'expected', err: null, editor: false, editText: '', editMsg: null, sel: null, charts: [] };
   if (!st.catalog) {
@@ -51,51 +50,50 @@ export async function renderCompete(el, ctx) {
     ${R.notes?.length ? `<details class="cp-bans"><summary>Rule notes</summary><ul>${R.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}`;
 
   const editor = st.editor ? `<div class="cp-editor">
-      <label for="cp-json">Custom ruleset JSON</label>
+      <label for="cp-json">Custom ruleset JSON${tip('Fields: id, label, points, match, battle, deck_size, duplicates, banned_parts, banned_beys, banned_combos, allowed_series, allowed_systems, releases, allow_custom, class, stadium, launcher, time, notes')}</label>
       <textarea id="cp-json" rows="14" spellcheck="false" aria-describedby="cp-json-msg">${esc(st.editText)}</textarea>
-      <p id="cp-json-msg" class="${st.editMsg?.ok ? 'cp-ok' : 'cp-err'}" role="status">${esc(st.editMsg?.text || 'Fields: id, label, points, match, battle, deck_size, duplicates, banned_parts, banned_beys, banned_combos, allowed_series, allowed_systems, releases, allow_custom, class, stadium, launcher, time, notes.')}</p>
+      <p id="cp-json-msg" class="${st.editMsg?.ok ? 'cp-ok' : 'cp-err'}" role="status">${esc(st.editMsg?.text || '')}</p>
       <div class="cp-row"><button type="button" class="btn" data-act="validate">Validate</button><button type="button" class="btn primary" data-act="save-rules">Save ruleset</button><button type="button" class="btn" data-act="close-editor">Close</button></div></div>` : '';
 
   const M = st.meta;
-  const tiers = M ? `<div class="cp-tiers" role="list" aria-label="Tier list">${M.tiers.map(t => `<div class="cp-tier" role="listitem"><div class="cp-tier-l t-${t.tier}" title="${TIER_INFO[t.tier]}"><span>${t.tier}</span></div>
-      <div class="cp-chips">${t.beys.map(b => `<button type="button" class="chip cp-chip" data-act="pick" data-id="${esc(b.id)}" aria-pressed="${st.sel === b.id}" title="Show counters and add to my deck">${esc(b.name)} <span class="num muted">${Math.round(b.elo)}</span></button>`).join('')}</div></div>`).join('')}</div>` : '';
+  const ratings = M ? `<div class="table-scroll cp-rat"><table class="cp-table sortable" aria-label="Ratings"><thead><tr>${th('#')}${th('Bey', '', false)}${th('Elo', 'Rating from the round robin')}${th('Low', '95% interval, lower')}${th('High', '95% interval, upper')}${th('Win %', 'Overall win rate in the round robin')}${th('Battles')}</tr></thead>
+      <tbody>${M.ratings.map((r, i) => `<tr class="click${st.sel === r.id ? ' sel' : ''}" tabindex="0" data-act="pick" data-id="${esc(r.id)}" aria-selected="${st.sel === r.id}"><td class="n">${i + 1}</td><td>${esc(r.name || nm(r.id))}</td><td class="n">${Math.round(r.elo)}</td><td class="n">${Math.round(r.lo)}</td><td class="n">${Math.round(r.hi)}</td><td class="n">${r.win_rate == null ? '–' : Math.round(100 * r.win_rate)}</td><td class="n">${r.games}</td></tr>`).join('')}</tbody></table></div>` : '';
   const counters = M && st.sel ? (() => {
-    const r = M.ratings.find(x => x.id === st.sel), cs = M.counters[st.sel] || [];
-    return `<div class="cp-counter" aria-live="polite"><h4>${esc(nm(st.sel))}</h4><p class="muted">Elo ${r ? Math.round(r.elo) : ''} (95% ${r ? Math.round(r.lo) + ' to ' + Math.round(r.hi) : ''}), ${r?.games || 0} battles, tier ${r?.tier || ''}</p>
-      ${cs.length ? `<p>Best counters: ${cs.map(c => `${esc(c.name)} <span class="num">${pct(c.win_rate)}</span>`).join(', ')}</p>` : '<p class="muted">No bey in the sample beats it more often than not.</p>'}
-      <button type="button" class="btn" data-act="add" data-id="${esc(st.sel)}">Add to my deck</button></div>`;
+    const cs = M.counters[st.sel] || [];
+    return `<div class="cp-counter" aria-live="polite"><div class="sec-head"><h4>${esc(nm(st.sel))}${tip('Opponents with a win rate above 50% against this bey')}</h4><button type="button" class="btn" data-act="add" data-id="${esc(st.sel)}">Add to deck</button></div>
+      ${cs.length ? `<table class="cp-table"><thead><tr>${th('Counter', '', false)}${th('Win %')}</tr></thead><tbody>${cs.map(c => `<tr><td>${esc(c.name)}</td><td class="n">${c.win_rate == null ? '–' : Math.round(100 * c.win_rate)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No counters in the sample</p>'}</div>`;
   })() : '';
 
   const D = st.deckRes;
-  const decks = D ? `<div class="table-scroll"><table class="cp-table" aria-label="Best decks"><thead><tr><th scope="col">#</th><th scope="col">Deck</th><th scope="col" class="n">Vs field</th><th scope="col" class="n">Worst</th><th scope="col" class="n"><abbr title="Expected points per battle">Pts</abbr></th></tr></thead>
-      <tbody>${D.rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${r.beys.map(b => esc(b.name)).join(', ')}<div class="muted cp-small">Hardest: ${esc(r.hardest.join(', '))}</div><button type="button" class="btn cp-use" data-act="use-deck" data-i="${i}">Use deck ${i + 1}</button></td><td class="n">${pct(r.expected)}</td><td class="n">${pct(r.worst)}</td><td class="n">${r.points_per_game.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const decks = D ? `<div class="table-scroll"><table class="cp-table" aria-label="Best decks"><thead><tr><th scope="col">#</th><th scope="col">Deck</th><th scope="col" class="n">Vs field${tip('Mean win rate against the pool')}</th><th scope="col" class="n">Worst${tip('Win rate against the hardest opponent')}</th><th scope="col" class="n">Pts${tip('Expected points per battle')}</th></tr></thead>
+      <tbody>${D.rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${r.beys.map(b => esc(b.name)).join(', ')}<div class="muted cp-small">Hardest: ${esc(r.hardest.join(', '))}</div><button type="button" class="chip cp-use" data-act="use-deck" data-i="${i}" aria-label="Use deck ${i + 1}">Use</button></td><td class="n">${pct(r.expected)}</td><td class="n">${pct(r.worst)}</td><td class="n">${r.points_per_game.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>` : '';
 
   const X = st.match;
-  const log = X ? `<p class="cp-result"><b>${X.winner ? `Deck ${X.winner.toUpperCase()} wins` : 'No winner'}</b> ${X.sets.a}-${X.sets.b} in sets, last score ${X.score.a}-${X.score.b}${X.odds != null ? `, predicted ${pct(X.odds)} for deck A` : ''}</p>
+  const log = X ? `<div class="stat-grid s4">${stat(X.winner ? X.winner.toUpperCase() : '–', 'Winner')}${stat(`${X.sets.a}-${X.sets.b}`, 'Sets')}${stat(`${X.score.a}-${X.score.b}`, 'Last score')}${stat(X.odds != null ? pct(X.odds) : '–', 'Predicted A', 'Deck A win probability from the meta')}</div>
       <div class="table-scroll"><table class="cp-table" aria-label="Battle log"><thead><tr><th scope="col">#</th><th scope="col">Deck A</th><th scope="col">Deck B</th><th scope="col">Result</th><th scope="col" class="n">Score</th></tr></thead>
-      <tbody>${X.log.map(l => `<tr><td class="n">${l.battle}</td><td>${esc(l.a.name)}</td><td>${esc(l.b.name)}</td><td>${l.winner ? `<b>${l.winner.toUpperCase()}</b> by ${esc(l.result)} finish` : 'Draw, replayed'}</td><td class="n">${l.score.a}-${l.score.b}${l.set_won ? ' set' : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
+      <tbody>${X.log.map(l => `<tr><td class="n">${l.battle}</td><td>${esc(l.a.name)}</td><td>${esc(l.b.name)}</td><td>${l.winner ? `<b>${l.winner.toUpperCase()}</b> ${esc(l.result)}` : 'Draw, replayed'}</td><td class="n">${l.score.a}-${l.score.b}${l.set_won ? ' set' : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
 
   st.charts.forEach(c => c.destroy?.()); st.charts = [];
   el.innerHTML = `<div class="cp">${st.err ? `<div class="error-box cp-wide" role="alert">${esc(st.err)}</div>` : ''}
     <datalist id="cp-beys">${opts()}</datalist>
-    <section class="cp-card" aria-labelledby="cp-h-rules"><h3 id="cp-h-rules">Ruleset</h3>
+    <section class="cp-card" aria-labelledby="cp-h-rules"><h3 id="cp-h-rules">Ruleset${hlp('new-competitive', 'competitive play')}</h3>
       <div class="cp-row"><label for="cp-rid" class="sr">Ruleset</label><select id="cp-rid">${st.rulesets.map(r => `<option value="${esc(r.id)}"${r.id === st.rid ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
-      <button type="button" class="btn" data-act="edit">${st.editor ? 'Reset editor' : 'Custom ruleset'}</button></div>${summary}${editor}</section>
+      <button type="button" class="btn" data-act="edit">${st.editor ? 'Reset editor' : 'Custom'}</button></div>${summary}${editor}</section>
     <section class="cp-card" aria-labelledby="cp-h-deck"><h3 id="cp-h-deck">My deck</h3>${slots('deck', st.legal, 'Deck A')}</section>
-    <section class="cp-card cp-wide" aria-labelledby="cp-h-meta"><h3 id="cp-h-meta">Meta</h3>
+    <section class="cp-card cp-wide" aria-labelledby="cp-h-meta"><h3 id="cp-h-meta">Meta${hlp('new-competitive-meta', 'meta')}</h3>
       <div class="cp-form">
         <div class="field"><label for="cp-pool">Pool</label><select id="cp-pool">${POOLS.map(([v, l]) => `<option value="${v}"${st.pool === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="field"><label for="cp-n">Battles per pair</label><input id="cp-n" type="number" min="1" max="20" value="${st.n}"></div>
-        <div class="field"><label for="cp-budget">Battle budget</label><input id="cp-budget" type="number" min="1" max="5000" value="${st.budget}" aria-describedby="cp-budget-h"><div class="hint" id="cp-budget-h">Most new battles to simulate. Cached pairs are free, so reruns only add what is new.</div></div>
+        <div class="field"><label for="cp-budget">Battle budget${tip('Most new battles to simulate. Cached pairs are free.')}</label><input id="cp-budget" type="number" min="1" max="5000" value="${st.budget}"></div>
         <div class="field"><label for="cp-time">Battle time (s)</label><input id="cp-time" type="number" min="5" max="180" value="${st.time}"></div>
         <div class="field"><label for="cp-designs">My designs</label><input id="cp-designs" type="checkbox"${st.designs ? ' checked' : ''}></div>
       </div>
       <div class="cp-row"><button type="button" class="btn primary" data-act="meta">Run meta</button></div><div id="cp-meta-prog"></div>
-      ${M ? `<p class="muted">${M.ids.length} beys, ${M.cache.sims} new battles, ${M.cache.hits} from cache, ${M.cache.pairs_sampled} of ${M.cache.pairs_total} pairs.</p>` : '<p class="muted">Run the meta to rank the pool: a round robin with ratings, a tier list and each bey\'s counters.</p>'}
-      ${tiers}${counters}${M ? `<div class="cp-heat" style="height:${Math.min(640, 150 + Math.min(40, M.ids.length) * 44)}px"><canvas id="cp-heat"></canvas></div>` : ''}</section>
+      ${M ? `<div class="stat-grid s4">${stat(M.ids.length, 'Beys')}${stat(M.cache.sims, 'New battles')}${stat(M.cache.hits, 'Cached')}${stat(`${M.cache.pairs_sampled}/${M.cache.pairs_total}`, 'Pairs')}</div>` : '<p class="muted">No meta run yet.</p>'}
+      <div class="cp-metagrid">${ratings}${counters}</div>${M ? `<div class="cp-heat" style="height:${Math.min(640, 150 + Math.min(40, M.ids.length) * 44)}px"><canvas id="cp-heat"></canvas></div>` : ''}</section>
     <section class="cp-card" aria-labelledby="cp-h-build"><h3 id="cp-h-build">Deck builder</h3>
-      <div class="field"><label for="cp-obj">Goal</label><select id="cp-obj"><option value="expected"${st.objective === 'expected' ? ' selected' : ''}>Best against the field</option><option value="maximin"${st.objective === 'maximin' ? ' selected' : ''}>Safest against counter-picks</option></select></div>
-      <div class="cp-row"><button type="button" class="btn primary" data-act="build"${M ? '' : ' disabled'}>Build decks</button>${M ? '' : '<span class="muted">Run the meta first.</span>'}</div><div id="cp-build-prog"></div>${decks}</section>
+      <div class="field"><label for="cp-obj">Goal</label><select id="cp-obj"><option value="expected"${st.objective === 'expected' ? ' selected' : ''}>Max mean win rate</option><option value="maximin"${st.objective === 'maximin' ? ' selected' : ''}>Max worst-case win rate</option></select></div>
+      <div class="cp-row"><button type="button" class="btn primary" data-act="build"${M ? '' : ' disabled'}>Build decks</button>${M ? '' : '<span class="muted">Needs a meta run</span>'}</div><div id="cp-build-prog"></div>${decks}</section>
     <section class="cp-card" aria-labelledby="cp-h-match"><h3 id="cp-h-match">Match simulator</h3>${slots('deckB', st.legalB, 'Deck B')}
       <div class="cp-row"><button type="button" class="btn primary" data-act="match">Play match</button></div><div id="cp-match-prog"></div>${log}</section>
   </div>`;
@@ -126,6 +124,7 @@ export async function renderCompete(el, ctx) {
     if (t.id === 'cp-rid') { st.rid = t.value; st.legal = st.legalB = null; await renderCompete(el, ctx); await legal('deck'); await legal('deckB'); return renderCompete(el, ctx); }
     if (t.dataset.slot) { st[t.dataset.slot][+t.dataset.i] = t.value.trim(); await legal(t.dataset.slot); readForm(); renderCompete(el, ctx); el.querySelector(`#${t.id}`)?.focus(); }
   });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('tr[data-act]')) e.target.click(); });
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
@@ -145,7 +144,7 @@ export async function renderCompete(el, ctx) {
       if (act === 'pick') st.sel = b.dataset.id;
       if (act === 'add') { const i = st.deck.indexOf(''); st.deck[i < 0 ? st.deck.length - 1 : i] = b.dataset.id; await legal('deck'); }
       if (act === 'use-deck') { st.deck = st.deckRes.rows[+b.dataset.i].beys.map(x => x.id); await legal('deck'); }
-      if (act === 'meta') { readForm(); b.disabled = true; st.meta = await runJob('meta', params(), el.querySelector('#cp-meta-prog')); status(`Meta ready: ${st.meta.ids.length} beys`); }
+      if (act === 'meta') { readForm(); b.disabled = true; st.meta = await runJob('meta', params(), el.querySelector('#cp-meta-prog'));  }
       if (act === 'build') { readForm(); b.disabled = true; st.deckRes = await runJob('deck', { ...params(), meta: st.meta.job, objective: st.objective, include: st.deck.filter(x => (ctx.beys || []).some(d => d.id === x) && st.meta.ids.includes(x)) }, el.querySelector('#cp-build-prog')); }
       if (act === 'match') {
         readForm(); b.disabled = true;

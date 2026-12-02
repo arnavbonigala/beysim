@@ -226,11 +226,11 @@ export function openConstraintSketch(el, { sketch, onApply, onCancel, title, var
       <span class="cad-sep" aria-hidden="true"></span>
       <label class="muted" for="cs-snap">Snap</label><select id="cs-snap" class="mini">${[0, .1, .25, .5, 1, 2].map(v => `<option value="${v}" ${v === snap ? 'selected' : ''}>${v ? v + ' mm' : 'off'}</option>`).join('')}</select>
       <button type="button" class="btn icon" id="cs-cons" title="Toggle construction (X)">Construction</button>
-      <button type="button" class="btn icon" id="cs-fit" title="Fit view (Shift+F)">Fit</button><button type="button" class="btn icon" id="cs-undo" title="Undo (Ctrl+Z)">Undo</button></div>
+      <button type="button" class="btn icon" id="cs-fit" title="Fit view (Shift+F)">Fit</button><button type="button" class="btn icon" id="cs-undo" title="Undo (Ctrl+Z)">Undo</button><span class="tip" aria-hidden="true" data-tip="Select with clicks (Shift adds). Double-click a dimension to edit it. Values take numbers or =expressions. Delete removes the selection." style="align-self:center"></span></div>
     <div class="cad-toolbar" role="toolbar" aria-label="Constraints">${CTOOLS.map(([k, l, s]) => `<button type="button" class="btn icon" data-con="${k}" title="${l} (${s})">${l}</button>`).join('')}</div>
     <div class="cad-sketch-body"><canvas id="cs-cv" class="sketch-cv cad-cv" tabindex="0" aria-label="Sketch canvas. Pick a tool, click to place points. Arrow keys nudge the selected point." aria-describedby="cs-help"></canvas>
       <div class="cad-side"><h3>Entities</h3><ul id="cs-ents" class="cad-list"></ul><h3>Constraints</h3><ul id="cs-cons-list" class="cad-list"></ul></div></div>
-    <p class="muted" id="cs-help">Select with clicks (Shift adds). Double-click a dimension to edit it. Values take numbers or =expressions. Delete removes the selection.</p>
+    <p class="sr" id="cs-help">Select with clicks (Shift adds). Double-click a dimension to edit it. Values take numbers or =expressions. Delete removes the selection.</p>
     <div id="cs-edit" class="cad-dim-edit" hidden><label for="cs-val" class="sr">Dimension value</label><input id="cs-val" type="text" inputmode="decimal" autocomplete="off"></div>
     <div id="cs-msg" role="alert" class="cad-msg"></div>
     <div class="actions"><button type="button" class="btn primary" id="cs-apply">Apply sketch</button><button type="button" class="btn" id="cs-cancel">Cancel</button></div></div>`;
@@ -307,7 +307,7 @@ export function openConstraintSketch(el, { sketch, onApply, onCancel, title, var
     for (let gx = Math.floor(mm(0, 0)[0] / step) * step; px([gx, 0])[0] < w; gx += step) { const q = px([gx, 0])[0]; g.beginPath(); g.moveTo(q, 0); g.lineTo(q, h); g.stroke(); }
     for (let gy = Math.floor(mm(0, h)[1] / step) * step; px([0, gy])[1] > 0; gy += step) { const q = px([0, gy])[1]; g.beginPath(); g.moveTo(0, q); g.lineTo(w, q); g.stroke(); }
     g.strokeStyle = css('--muted'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, view.oy); g.lineTo(w, view.oy); g.moveTo(view.ox, 0); g.lineTo(view.ox, h); g.stroke(); g.setLineDash([]);
-    g.fillStyle = css('--muted'); g.font = '11px Barlow, system-ui'; g.fillText(`grid ${step} mm`, 8, h - 8);
+    g.fillStyle = css('--muted'); g.font = '11px "Source Sans 3", system-ui'; g.fillText(`grid ${step} mm`, 8, h - 8);
     const isSel = r => sel.includes(r);
     for (const e of sk.entities) {
       const x0 = pack([e]); g.lineWidth = 2; g.setLineDash(e.construction ? [6, 4] : []);
@@ -323,7 +323,7 @@ export function openConstraintSketch(el, { sketch, onApply, onCancel, title, var
     }
     g.setLineDash([]);
     for (const [r, p] of allPoints()) { const [qx, qy] = px(p); g.fillStyle = isSel(r) ? css('--sel') : hover === r ? css('--ink') : css('--panel'); g.strokeStyle = r === 'origin' ? css('--muted') : css('--accent'); g.lineWidth = 1.5; g.beginPath(); g.arc(qx, qy, isSel(r) || hover === r ? 5 : 3.5, 0, 7); g.fill(); g.stroke(); }
-    g.font = '12px Barlow, system-ui';
+    g.font = '12px "Source Sans 3", system-ui';
     sk.constraints.forEach((c, i) => {
       if (c.value == null) return;
       const [qx, qy] = px(dimLabelPos(c)), t = (c.type === 'diameter' ? '⌀' : c.type === 'radius' ? 'R' : '') + (typeof c.value === 'string' ? c.value : +(+c.value).toFixed(3)) + (c.type === 'angle' ? '°' : '');

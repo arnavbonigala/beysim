@@ -123,7 +123,7 @@ def rate(row, F):
                else 'Round off or widen the hitting edge')
         msg = f'{what}, {cons}. {fix}' + (f' or use {better}.' if better and better != mat else '.')
     out = {k: v for k, v in row.items() if not k.startswith('_') and k != 'mname'}
-    return dict(out, contact_mpa=round(pc, 1), bending_mpa=None if sb is None else round(sb, 1), sf_contact=round(sfc, 2),
+    return dict(out, contact_mpa=round(pc, 1), dent_mpa=round(DENT * Y, 1), bending_mpa=None if sb is None else round(sb, 1), sf_contact=round(sfc, 2),
                 sf_bending=None if sb is None else round(sfb, 2), safety_factor=round(sf, 2), governs='bending' if bend else 'contact',
                 verdict=verdict, msg=msg)
 

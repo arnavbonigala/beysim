@@ -10,7 +10,7 @@ dialog.xp::backdrop { background: rgb(0 0 0 / .32); }
 .xp-o { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 8px 4px 4px; border-radius: 6px; cursor: default; }
 .xp-o[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 .xp-o[aria-disabled="true"] { color: color-mix(in srgb, var(--ink) 50%, var(--panel)); }
-.xp-ck { width: 14px; flex: none; text-align: center; color: var(--accent); }
+.xp-ck { width: 14px; flex: none; text-align: center; color: var(--accent-text); }
 .xp-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xp-t mark { background: none; color: color-mix(in srgb, var(--accent) 62%, var(--ink)); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .xp-g { flex: none; color: var(--muted); font-size: 12px; }

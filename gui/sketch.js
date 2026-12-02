@@ -39,7 +39,7 @@ export function openSketch(host, { points, title, onApply }) {
     const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
     if (!view) fit();
     const g = [.5, 1, 2, 5, 10].find(v => v * view.s > 18) || 10;
-    x.strokeStyle = css('--rule'); x.lineWidth = 1; x.font = '11px Barlow, system-ui';
+    x.strokeStyle = css('--rule'); x.lineWidth = 1; x.font = '11px "Source Sans 3", system-ui';
     for (let r = -Math.ceil(view.cx / view.s / g) * g; view.cx + r * view.s < w; r += g) { const px = view.cx + r * view.s; x.beginPath(); x.moveTo(px, 0); x.lineTo(px, h); x.stroke(); }
     for (let z = -Math.ceil((h - view.cy) / view.s / g) * g; view.cy - z * view.s > 0; z += g) { const py = view.cy - z * view.s; x.beginPath(); x.moveTo(0, py); x.lineTo(w, py); x.stroke(); }
     x.strokeStyle = css('--muted'); x.setLineDash([6, 4]); x.beginPath(); x.moveTo(view.cx, 0); x.lineTo(view.cx, h); x.stroke(); x.setLineDash([]);

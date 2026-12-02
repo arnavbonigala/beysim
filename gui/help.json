@@ -152,6 +152,12 @@
    "keywords": "metal saga stock beys parts swap"
   },
   {
+   "id": "design-burst",
+   "title": "Burst beys",
+   "parent": "design",
+   "body": "beysim has every Beyblade Burst generation: Burst, Dual Layer, God (SwitchStrike), Cho-Z (Turbo), GT (Rise), Superking (Surge), Dynamite Battle (QuadDrive), BU (QuadStrike) and Pro Series. 911 stock beys and 1,043 parts come from the Beyblade wiki with their published weights.\n\n### Create one\n\n**File › New Bey**, choose **Stock bey**, set **System** to Burst and search by name, generation or part.\n\n### Parts\n\n| Slot | Generations |\n| --- | --- |\n| Layer | all; GT Layer Base, Superking Ring, DB and BU Blade |\n| Chip or core | GT, Superking, DB, BU, Hasbro chips |\n| Layer weight | GT |\n| Chassis | Superking |\n| Armor | DB, BU |\n| Disc, Frame | God onward |\n| Driver | all |\n\n**Swap stock** lists parts from the same system.\n\n### Burst lock\n\nThe layer group (every part except the driver, disc and frame) sits on the driver with teeth and a spring. In each physics step beysim sums the torque that contacts with other beys put on the layer group against its spin. When the torque needed to keep the layer and base turning together passes the lock torque, the layer rotates back relative to the base. Each click angle of rotation is one click; when the force drops, the spring returns it to the last full click. Reaching the clicks-to-burst count is a burst finish.\n\n| Setting | Meaning |\n| --- | --- |\n| Clicks to burst | teeth the layer passes before it releases |\n| Click angle | layer rotation per click |\n| Lock torque | torque at the layer to driver interface each click must overcome |\n| Layer parts | parts that rotate with the layer |\n\nDefaults: 2 clicks for Burst and Dual Layer, 3 for God through Superking, 4 for DB and BU, 12° per click, 100 N·mm. Dash drivers (names ending in ') get 1.6 times the torque. These are model inputs; measure your own parts and edit them in Properties.\n\n### Results\n\nBattle results list bursts, mean clicks reached, peak layer rotation and burst time per bey. Burst finishes score 2 points in the default table and in the WBO Burst rulesets.\n\n### Stadiums and launchers\n\nB-09 Standard Type, DB Standard Type and the spiked-fence Burst Beystadium, plus Light Launcher (standard and Long Winder), Light Launcher LR, Entry Launcher, BeyLauncher LR, Long BeyLauncher and the Hasbro Ripcord Launcher. Stadium and launcher sizes are approximate where the wiki has no measurements."
+  },
+  {
    "id": "design-view-tools",
    "title": "Measure, section, explode and dimensions",
    "parent": "design",
@@ -284,7 +290,7 @@
    "id": "sim-hits",
    "title": "Results and hits",
    "parent": "simulate",
-   "body": "Results summarizes a set of battles: wins, win rate, points, how each bey won or went out, draws, average battle time, hits per battle and the hardest and typical impact in newtons.\n\nBelow the summary, every battle is listed with its winner, finish, time and hit count. Pick one to watch it. The hits table lists each impact with its peak force, when it peaked and where it landed. The hardest hit feeds the [durability check](#make-durability).",
+   "body": "Results lists battle count, draws, mean battle time, mean hits, peak and median hit force, then per bey: wins, points and finishes.\n\nEvery battle is listed with its winner, finish, time and hit count. Click a row to watch it. The hits table lists each impact with its peak force, time, distance from the stadium center and height. Click a hit to jump to it. Tables sort by any column.",
    "show": [
     {
      "label": "Show Results",
@@ -309,7 +315,7 @@
    "id": "analyze-optimizer",
    "title": "Optimizer",
    "parent": "analyze",
-   "body": "Pick the numbers to tune and a goal, and beysim searches the designs for you.\n\n- **Knobs**: any number in the bey file with a range, such as `variables.R=17:22` or `parts.tip.mass`. Add a step or mark a knob as whole numbers.\n- **Goals**: longest spin (stamina), highest win rate against opponents, or a weighted mix.\n- **Limits**: every candidate must pass the class rules plus any mass, diameter, height or wobble limits you add. Candidates that break a limit are rejected before any simulation runs.\n- **Search**: a Latin hypercube batch covers the range, then each round samples around the best design and narrows in. Every candidate runs with the same seeds.\n- **Results**: ranked candidates, a convergence chart, how strongly each knob moves the score, and the best design ready to save as a new bey.",
+   "body": "Pick the numbers to tune and a goal, and beysim searches the design space.\n\n- **Knobs**: any number in the bey file with a range, such as `variables.R=17:22` or `parts.tip.mass`. Add a step or mark a knob as whole numbers.\n- **Goals**: longest spin (stamina), highest win rate against opponents, or a weighted mix.\n- **Limits**: every candidate must pass the class rules plus any mass, diameter, height or wobble limits you add. Candidates that break a limit are rejected before any simulation runs.\n- **Search**: a Latin hypercube batch covers the range, then each round samples around the best design and narrows in. Every candidate runs with the same seeds.\n- **Results**: ranked candidates, a convergence chart, how strongly each knob moves the score, and the top-scoring design ready to save as a new bey.",
    "show": [
     {
      "label": "Open the optimizer",
@@ -399,7 +405,7 @@
    "id": "analyze-compare",
    "title": "Compare",
    "parent": "analyze",
-   "body": "Compare puts any beys side by side: mass, diameter, height, center of mass height, Iz, I⊥, their ratio, wobble rpm, imbalance, tip and materials, with the winner on each metric.",
+   "body": "Compare puts any beys side by side: mass, diameter, height, center of mass height, Iz, I⊥, their ratio, wobble rpm, imbalance, axis tilt, tip type and size, and tip material. Values only; no metric is ranked.",
    "show": [
     {
      "label": "Show Compare",
@@ -424,7 +430,7 @@
    "id": "make-rules",
    "title": "Rules",
    "parent": "make",
-   "body": "The check measures mass, diameter with every moving part at full travel, height, wobble-out rpm, Iz over I⊥ and imbalance, then tests the bey against its class: team, stock-style, open or your own limits. Imbalance and axis tilt are reported as advice. Choose the ruleset under **Check against** or on the Bey tab.",
+   "body": "The check measures mass, diameter with every moving part at full travel, height, center of mass height, wobble-out rpm, Iz over I⊥, imbalance and axis tilt.\n\nThe **Rules** table lists each limit in the selected ruleset (team, stock-style, open or your own) with the bey's value, the limit and Pass or Fail. Pick the ruleset next to the Rules heading or on the Bey tab. Rulesets without limits show no rows.",
    "show": [
     {
      "label": "Run checks",
@@ -437,21 +443,21 @@
    "id": "make-print",
    "title": "Printability",
    "parent": "make",
-   "body": "Each part is checked for the process you chose: thinnest wall against the process minimum, best print orientation and support area, and sealed voids that would trap powder. Fix a warning by thickening the wall, changing the process or adding a drain hole.",
+   "body": "For each part and its process the Printability table lists:\n\n- **Wall mm**: thinnest wall away from sharp edges, the 1st percentile of ray-cast thickness.\n- **Min mm / Rec. mm**: the process minimum and recommended wall.\n- **Overhang mm²**: area facing down more steeply than the process overhang angle, for the better of the two orientations (as modeled or flipped).\n- **Voids**: sealed internal cavities. Powder processes trap powder in them.\n- **Closed**: whether the mesh is watertight. Open meshes have no volume, so mass and walls are unknown.",
    "keywords": "dfm wall support powder"
   },
   {
    "id": "make-durability",
    "title": "Durability",
    "parent": "make",
-   "body": "For each outer part beysim estimates contact pressure at the hitting edge and bending at blade roots for a 60 N hit, or the hardest hit from your battles. It compares them to the material's yield and gives a safety factor and a plain verdict with a fix, such as a thicker root or a stronger material. Confirm final strength numbers in FEA.",
+   "body": "Durability estimates stress in each part that reaches the outer edge, for a 60 N reference hit, a force you type, or the hardest hit from your battles.\n\n- **Contact MPa**: Hertz line contact between the outermost edge and a steel opponent, with half the edge height touching. The edge radius comes from a fit to the outer rim.\n- **Dent MPa**: 1.6 × yield, the contact pressure where the surface starts to yield.\n- **Bending MPa**: the outermost feature as a cantilever loaded at its tip, with the section modulus measured at the blade root.\n- **SF contact** = dent / contact. **SF bending** = yield / bending. **SF** is the lower of the two.\n\nNot included: stress concentrations, fatigue and print layer weakness. [FEA](#new-fea) solves the full stress field.",
    "keywords": "strength stress safety factor"
   },
   {
    "id": "make-balance",
    "title": "Balance",
    "parent": "make",
-   "body": "Balance finds exactly where to add a tungsten counterweight or drill a hole. One plane fixes the center of mass; two planes cancel axis tilt too. Each suggestion shows the residual imbalance. Apply adds the counterweights as real parts, and the change is saved as a version you can undo.",
+   "body": "Balance reports imbalance (total mass × center of mass offset from the spin axis), the offset itself and the tilt of the principal axis.\n\nEach row is a computed operation on the outermost rigid closed part: add a tungsten counterweight or drill a hole, on one plane or two. One plane moves the center of mass onto the axis; two planes also cancel axis tilt. Columns give mass, radius r from the spin axis, angle counterclockwise from +X seen from above, height z above the tip, side, diameter, height or depth, and the predicted residual imbalance and tilt.\n\nPredictions treat each weight or hole as a point mass. **Apply** adds a counterweight as a real part and saves a version you can undo. No operation is computed below 0.005 g·mm and 0.05°.",
    "keywords": "counterweight imbalance tilt"
   },
   {
@@ -670,7 +676,7 @@
    "id": "new-fea",
    "title": "FEA and manufacturing",
    "parent": "new",
-   "body": "Finite element analysis checks stress in each part under battle loads with a stress map in the 3D view, going past the quick [durability](#make-durability) estimate. Manufacturing tools add process-aware cost and lead time estimates and vendor-ready exports.",
+   "body": "Finite element analysis solves stress in each part under a battle hit plus spin.\n\n- Linear-elastic, quadratic tetrahedra.\n- The part is clamped where it seats on the shaft or the next part.\n- The hit is spread over a 1.5 mm patch; spin adds a centrifugal body force.\n- Local contact pressure inside the hit patch is kept apart from structural stress. The Hertz estimate in [durability](#make-durability) covers it.\n- Not modeled: print porosity, layer weakness, residual stress.\n\nColumns: peak von Mises stress, yield, SF = yield / peak, the fatigue endurance limit and fatigue life in battles from Goodman + Basquin S-N + Miner damage summed over the battle's hits. The 3D view colors the part by stress, displacement or safety factor.",
    "status": "new",
    "keywords": "stress finite element cost"
   },
@@ -681,6 +687,13 @@
    "body": "Tournament rule sets from real organized play, a meta view of which combos win against the field, and a deck builder for three-bey formats that checks part conflicts across a deck and simulates deck against deck.",
    "status": "new",
    "keywords": "deck meta tournament rules format"
+  },
+  {
+   "id": "new-competitive-meta",
+   "title": "Meta ratings",
+   "parent": "new-competitive",
+   "body": "The meta runs a round robin over the pool and fits Elo ratings with a 95% interval from the battle results. The table lists rating, interval, win rate and battles per bey and sorts by any column. Click a row to see its counters: opponents with a win rate above 50% against it. The heatmap shows the win rate of each row bey against each column bey.",
+   "keywords": "elo rating round robin counters"
   }
  ]
 }

@@ -17,10 +17,10 @@ export function stressColors(values, min, max) {
 const gradient = () => `linear-gradient(90deg, ${VIRIDIS.map((c, i) => `rgb(${c}) ${Math.round(100 * i / (VIRIDIS.length - 1))}%`).join(', ')})`;
 
 export async function renderManufacture(el, ctx) {
-  const { call, runJob, status, esc, fmt } = ctx;
+  const { call, runJob, status, esc, fmt, tip, th, hlp } = ctx;
   const st = el._mf ||= { bey: ctx.id || ctx.bey?.id || ctx.beys?.[0]?.id || '', process: '', stock: '', part: '', plan: null, fea: null, field: 'stress', cand: 0, supports: true, preview: null,
     rpm: 6500, force: '', quality: 'normal', job: '', busy: false, err: null, shown: null };
-  if (!st.bey) { el.innerHTML = '<p class="empty">Create or open a bey to plan its manufacturing.</p>'; return; }
+  if (!st.bey) { el.innerHTML = '<p class="empty">No bey open.</p>'; return; }
   const q = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const base = () => `beys/${encodeURIComponent(st.bey)}/`;
   if (!st.plan || st.plan._key !== st.bey + st.process + st.stock) {
@@ -31,8 +31,7 @@ export async function renderManufacture(el, ctx) {
   if (!parts.some(p => p.name === st.part)) st.part = (parts.find(p => p.printed) || parts[0])?.name || '';
   const pl = parts.find(p => p.name === st.part);
   const fp = st.fea?.parts.find(p => p.name === st.part);
-  const verdict = v => `<span class="badge ${v === 'ok' ? 'ok' : v === 'warn' ? 'warn' : 'error'}">${esc((v || 'unknown').toUpperCase())}</span>`;
-  const life = f => !f ? '<span class="muted">no direct hit</span>' : f.infinite ? 'Unlimited' : f.life_battles == null ? 'n/a' : `${fmt(f.life_battles, 0)} battles`;
+  const life = f => !f ? '–' : f.infinite ? '∞' : f.life_battles == null ? '–' : fmt(f.life_battles, 0);
 
   const range = (p = fp) => {
     if (!p?.surface) return null;
@@ -49,15 +48,16 @@ export async function renderManufacture(el, ctx) {
     return `<figure class="mf-legend" aria-label="${esc(name)} color scale from ${fmt(r[0], d)} to ${fmt(r[1], d)} ${unit}">
       <div class="mf-bar" style="background:${gradient()}"></div>
       <figcaption class="mf-ticks num"><span>${fmt(r[0], d)}</span><span>${fmt((r[0] + r[1]) / 2, d)}</span><span>${fmt(r[1], d)}${st.field === 'safety' ? '+' : ''}</span></figcaption>
-      <p class="muted mf-cap">${esc(name)}${unit ? ` (${unit})` : ''}. Dark purple is ${st.field === 'safety' ? 'the weakest spot' : 'lowest'}, yellow is ${st.field === 'safety' ? 'the safest' : 'highest'}.</p></figure>`;
+      <p class="muted mf-cap">${esc(name)}${unit ? ` (${unit})` : ''}${st.field === 'safety' ? `, clipped at ${fmt(r[1], d)}` : ''}</p></figure>`;
   };
 
   const procOpts = `<option value="">Each part's own process</option>` + Object.entries(st.plan?.processes || {}).map(([k, v]) => `<option value="${esc(k)}" ${k === st.process ? 'selected' : ''}>${esc(v)}</option>`).join('');
-  const feaTable = st.fea ? `<table class="mf-table"><caption class="sr">FEA results per part</caption><thead><tr><th scope="col">Part</th><th scope="col">Peak stress</th><th scope="col">Safety</th><th scope="col">Fatigue</th><th scope="col"><span class="sr">Show</span></th></tr></thead><tbody>
-      ${st.fea.parts.map(p => `<tr${p.name === st.part ? ' aria-current="true"' : ''}><th scope="row">${esc(p.name)}</th>
-        <td class="num">${p.max_mpa == null ? '–' : fmt(p.max_mpa) + ' MPa'}</td><td>${p.safety_factor == null ? esc(p.msg || '') : `${verdict(p.verdict)} <span class="num">${fmt(p.safety_factor, 2)}</span>`}</td>
-        <td>${p.max_mpa == null ? '' : life(p.fatigue)}</td><td>${p.surface ? `<button type="button" class="btn" data-act="show" data-part="${esc(p.name)}">Show</button>` : ''}</td></tr>`).join('')}</tbody></table>
-      <p class="muted">${esc(st.fea.force_source)}: ${fmt(st.fea.force, 0)} N hit on the ${esc(st.fea.hit_part)} at ${fmt(st.fea.rpm, 0)} rpm. ${esc(st.fea.note)}</p>` : '';
+  const F = st.fea, v = (x, k = 1) => x == null ? '–' : fmt(x, k);
+  const feaTable = F ? `<dl class="kv"><dt>Hit</dt><dd>${fmt(F.force, 0)} N on ${esc(F.hit_part)}, ${esc(F.force_source)}</dd><dt>Spin</dt><dd>${fmt(F.rpm, 0)} rpm</dd>${F.hits_per_battle != null ? `<dt>Hits per battle</dt><dd>${F.hits_per_battle}</dd>` : ''}</dl>
+      <div class="table-scroll"><table class="mf-table sortable"><caption class="sr">FEA results per part</caption><thead><tr>${th('Part', '', false)}${th('Material', '', false)}${th('Peak σ MPa', 'Peak von Mises stress')}${th('Yield MPa', 'Material yield strength')}${th('SF', 'Yield / peak stress')}${th('Fatigue MPa', 'Endurance limit used for the S-N curve')}${th('Life battles', 'Goodman + Basquin S-N + Miner damage sum. ∞ when damage is negligible.')}<th scope="col"><span class="sr">Show</span></th></tr></thead><tbody>
+      ${F.parts.map(p => `<tr${p.name === st.part ? ' aria-current="true"' : ''}><td>${esc(p.name)}</td><td>${esc(p.material || '–')}</td>
+        ${p.max_mpa == null ? `<td colspan="5" class="muted">not solved${p.msg ? tip(p.msg) : ''}</td>` : `<td class="n">${v(p.max_mpa)}</td><td class="n">${v(p.yield_mpa, 0)}</td><td class="n"><b>${p.safety_factor >= 100 ? '≥100' : v(p.safety_factor, 2)}</b></td><td class="n">${v(p.fatigue?.fatigue_mpa, 0)}</td><td class="n">${life(p.fatigue)}</td>`}
+        <td>${p.surface ? `<button type="button" class="chip" data-act="show" data-part="${esc(p.name)}">Show</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
   const cands = pl?.candidates || [];
   const preview = st.preview && st.preview.name === st.part ? st.preview : null;
 
@@ -71,13 +71,12 @@ export async function renderManufacture(el, ctx) {
         <label>Part<select id="mf-part">${parts.map(p => `<option value="${esc(p.name)}" ${p.name === st.part ? 'selected' : ''}>${esc(p.name)}${p.printed ? '' : ' (not printed)'}</option>`).join('')}</select></label>
       </div>
       ${pl?.printed ? `<dl class="mf-dl"><dt>Process</dt><dd>${esc(pl.process_label)}</dd>
-        <dt>Shrink</dt><dd class="num">X/Y ${fmt(pl.shrink.xy * 100)}% (scale ${pl.shrink.scale_xy}), Z ${fmt(pl.shrink.z * 100)}% (scale ${pl.shrink.scale_z})</dd>
-        <dt>Source</dt><dd>${esc(pl.shrink.source)}</dd>
+        <dt>Shrink${tip(pl.shrink.source)}</dt><dd class="num">X/Y ${fmt(pl.shrink.xy * 100)}% (scale ${pl.shrink.scale_xy}), Z ${fmt(pl.shrink.z * 100)}% (scale ${pl.shrink.scale_z})</dd>
         <dt>Build size</dt><dd class="num">${pl.build_mm.map(v => fmt(v)).join(' x ')} mm</dd>
-        <dt>Volume</dt><dd class="num">${fmt(pl.volume_printed_mm3, 0)} mm³ printed, ${fmt(pl.volume_finished_mm3, 0)} mm³ finished</dd></dl>` : pl ? `<p>${esc(pl.msg)}</p>` : ''}
-      <div class="mf-row"><button type="button" class="btn primary" data-act="export" ${st.busy ? 'disabled' : ''}>Export manufacturing zip</button><span id="mf-exp" class="muted" role="status"></span></div>
+        <dt>Volume</dt><dd class="num">${fmt(pl.volume_printed_mm3, 0)} mm³ printed, ${fmt(pl.volume_finished_mm3, 0)} mm³ finished</dd></dl>` : pl ? `<dl class="mf-dl"><dt>Process</dt><dd>${esc(pl.process_label || pl.process || '–')}</dd><dt>Print plan</dt><dd>none</dd></dl>` : ''}
+      <div class="mf-row"><button type="button" class="btn primary" data-act="export" ${st.busy ? 'disabled' : ''} title="Print files, supports and FEA traveler">Export zip</button><span id="mf-exp" class="muted" role="status"></span></div>
     </section>
-    <section class="mf-card" aria-labelledby="mf-h-fea"><h3 id="mf-h-fea">Stress analysis (FEA)</h3>
+    <section class="mf-card" aria-labelledby="mf-h-fea"><h3 id="mf-h-fea">Stress analysis (FEA)${hlp('new-fea', 'FEA')}</h3>
       <div class="mf-grid">
         <label>Spin (rpm)<input id="mf-rpm" type="number" min="0" step="500" value="${esc(st.rpm)}"></label>
         <label>Hit force (N)<input id="mf-force" type="number" min="0" step="10" value="${esc(st.force)}" placeholder="from battle or 60"></label>
@@ -88,15 +87,14 @@ export async function renderManufacture(el, ctx) {
         <label class="mf-inline">Color by<select id="mf-field">${Object.entries(FIELDS).map(([k, [n]]) => `<option value="${k}" ${k === st.field ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
       <div id="mf-fea-prog"></div>${legend()}${feaTable}
     </section>
-    <section class="mf-card" aria-labelledby="mf-h-or"><h3 id="mf-h-or">Print orientation</h3>
-      ${cands.length ? `<ol class="mf-cands">${cands.map((c, i) => `<li><button type="button" class="mf-cand" data-act="cand" data-i="${i}" aria-pressed="${preview?.candidate === i}">
-          <b>Option ${i + 1}</b>${i === 0 ? ' <span class="badge ok">Best</span>' : ''}<span class="num muted">down [${c.down.map(v => fmt(v, 2)).join(', ')}], ${fmt(c.height_mm)} mm tall, ${fmt(c.overhang_mm2, 0)} mm² overhang, ${fmt(c.support_mm3, 0)} mm³ supports, ${fmt(c.plate_mm2, 0)} mm² on plate, ${fmt(c.critical_supported_pct, 0)}% of critical faces supported</span></button></li>`).join('')}</ol>
-        <label class="mf-inline"><input type="checkbox" id="mf-sup" ${st.supports ? 'checked' : ''} ${pl?.supports ? '' : 'disabled'}> Show supports${pl?.supports ? '' : ' (this process needs none)'}</label>
-        ${preview ? `<p class="muted" role="status">Previewing option ${preview.candidate + 1}: ${fmt(preview.support_mm3, 0)} mm³ of supports.</p>` : ''}` : '<p class="muted">Pick a printed part to see orientations.</p>'}
+    <section class="mf-card" aria-labelledby="mf-h-or"><h3 id="mf-h-or">Print orientation${hlp('make-print', 'print orientation')}</h3>
+      ${cands.length ? `<div class="table-scroll"><table class="mf-table sortable"><thead><tr>${th('#')}${th('Down', 'Build-plate normal, part frame', false)}${th('Height mm')}${th('Overhang mm²')}${th('Support mm³')}${th('Plate mm²', 'Contact area on the build plate')}${th('Critical %', 'Share of critical faces touched by supports')}<th scope="col"><span class="sr">Preview</span></th></tr></thead><tbody>
+        ${cands.map((c, i) => `<tr${preview?.candidate === i ? ' aria-current="true"' : ''}><td class="n">${i + 1}</td><td class="num">${c.down.map(v => fmt(v, 2)).join(', ')}</td><td class="n">${fmt(c.height_mm)}</td><td class="n">${fmt(c.overhang_mm2, 0)}</td><td class="n">${fmt(c.support_mm3, 0)}</td><td class="n">${fmt(c.plate_mm2, 0)}</td><td class="n">${fmt(c.critical_supported_pct, 0)}</td><td><button type="button" class="chip" data-act="cand" data-i="${i}" aria-pressed="${preview?.candidate === i}">Preview</button></td></tr>`).join('')}</tbody></table></div>
+        <label class="mf-inline"><input type="checkbox" id="mf-sup" ${st.supports ? 'checked' : ''} ${pl?.supports ? '' : 'disabled'}> Show supports${pl?.supports ? '' : ' (none for this process)'}</label>` : '<p class="muted">No printed part selected.</p>'}
     </section>
     <section class="mf-card" aria-labelledby="mf-h-mach"><h3 id="mf-h-mach">Machining</h3>
-      ${pl?.machining?.length ? `<ol class="mf-ops">${pl.machining.map(o => `<li><b>${esc(o.op[0].toUpperCase() + o.op.slice(1))} ${esc(o.feature)}</b>${o.dia_mm ? ` to Ø<span class="num">${fmt(o.dia_mm, 3)}</span> mm` : ''}, <span class="num">${fmt(o.stock_mm, 2)}</span> mm stock<br><span class="muted">${esc(o.tolerance)}${o.note ? '. ' + esc(o.note) : ''}</span></li>`).join('')}</ol>`
-        : '<p class="muted">No machining steps for this part.</p>'}
+      ${pl?.machining?.length ? `<div class="table-scroll"><table class="mf-table"><thead><tr>${th('#')}${th('Op', '', false)}${th('Feature', '', false)}${th('Ø mm')}${th('Stock mm', 'Material left for machining')}${th('Tolerance', '', false)}</tr></thead><tbody>${pl.machining.map((o, i) => `<tr><td class="n">${i + 1}</td><td>${esc(o.op[0].toUpperCase() + o.op.slice(1))}</td><td>${esc(o.feature)}</td><td class="n">${o.dia_mm ? fmt(o.dia_mm, 3) : '–'}</td><td class="n">${fmt(o.stock_mm, 2)}</td><td>${esc(o.tolerance)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="muted">No machining steps.</p>'}
     </section></div>`;
 
   const paint = name => {
@@ -145,13 +143,12 @@ export async function renderManufacture(el, ctx) {
         st.fea = await runJob('fea', p, el.querySelector('#mf-fea-prog'));
         st.busy = false;
         const w = st.fea.parts.find(x => x.name === st.fea.worst) || st.fea.parts.find(x => x.surface);
-        status(`FEA done: worst safety factor ${fmt(st.fea.safety_factor, 2)} on the ${st.fea.worst}`);
         if (w) st.part = w.name;
         await rerender(); if (w) paint(w.name); return;
       }
       if (act === 'export') {
         st.busy = true; b.disabled = true;
-        el.querySelector('#mf-exp').textContent = 'Building print files, supports and FEA traveler…';
+        el.querySelector('#mf-exp').textContent = 'Building…';
         const r = await call('GET', base() + 'manufacture.zip?' + q({ process: st.process, stock: st.stock, job: st.job, fea: 1 }), undefined, { raw: true });
         download(`${st.bey}-manufacture.zip`, await r.blob());
         st.busy = false; el.querySelector('#mf-exp').textContent = 'Saved.'; b.disabled = false;

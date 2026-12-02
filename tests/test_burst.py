@@ -1,0 +1,96 @@
+import os, sys, tempfile, unittest
+from pathlib import Path
+
+os.environ['BEYSIM_HOME'] = tempfile.mkdtemp(prefix='beysim-burst-')
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import api
+import burst as B
+import compete as C
+import engine as E
+
+
+def pair(a, b, torque=None, seed=0, time=20):
+    ca, cb = B.bey_cfg(a), B.bey_cfg(b)
+    if torque is not None:
+        ca['burst']['torque'] = cb['burst']['torque'] = torque
+    return B.simulate(dict(beys=[dict(cfg=ca, folder='.', launch=dict(rpm=7000)), dict(cfg=cb, folder='.', launch=dict(rpm=7000))], time=time, quality='fast', seed=seed))
+
+
+class Catalog(unittest.TestCase):
+    def test_every_bey_builds_with_published_mass(self):
+        R = B.raw()
+        self.assertGreater(len(R['beys']), 900)
+        self.assertEqual({b['generation'] for b in R['beys']}, set(B.GENS))
+        for b in R['beys'][::15]:
+            cfg = B.bey_cfg(B.bey_id(b))
+            s = E.stats(E.load_bey(cfg))
+            self.assertTrue(25 < s['M'] < 90, (b['name'], s['M']))
+            self.assertEqual(cfg['rules'], 'burst')
+            self.assertTrue(set(cfg['burst']['layer']) <= set(cfg['parts']))
+            self.assertNotIn('driver', cfg['burst']['layer'])
+
+    def test_part_weights_and_lookup(self):
+        x = B.find('driver', "Xtreme'", 'Takara Tomy')
+        self.assertEqual(x['kind'], 'Driver')
+        self.assertIsNotNone(B.find('chip', 'Dragon 1'))
+        cfg = B.bey_cfg('burst-valkyrie-wing-accel')
+        self.assertEqual(cfg['parts']['driver']['mass'], B.find('driver', 'Accel')['weight_g'])
+
+    def test_dash_driver_locks_harder(self):
+        plain = B.burst_lock('God', dict(driver=dict(name='Xtreme')), ['layer'])
+        dash = B.burst_lock('God', dict(driver=dict(name="Xtreme'")), ['layer'])
+        self.assertGreater(dash['torque'], plain['torque'])
+
+
+class Physics(unittest.TestCase):
+    def test_weak_lock_bursts_and_is_scored(self):
+        r = pair('burst-valkyrie-wing-accel', 'burst-spriggan-spread-fusion', torque=5, seed=1)
+        self.assertTrue(any(x['burst_t'] is not None for x in r['burst']), r['burst'])
+        hows = {e['how'] for e in r['eliminations']}
+        self.assertIn('burst', hows)
+        if r['winner'] is not None and r['eliminations'][-1]['how'] == 'burst':
+            self.assertEqual(r['finish'], 'burst')
+
+    def test_locked_layer_never_bursts(self):
+        r = pair('burst-valkyrie-wing-accel', 'burst-spriggan-spread-fusion', torque=1e6, seed=1)
+        self.assertTrue(all(x['burst_t'] is None and x['clicks'] == 0 for x in r['burst']))
+        self.assertNotIn('burst', {e['how'] for e in r['eliminations']})
+
+    def test_metal_beys_have_no_lock(self):
+        cfg = api.catalog_cfg(api.catalog_beys('pegasus', 'metal')[0]['id'])
+        self.assertNotIn('burst', cfg)
+        r = B.simulate(dict(beys=[dict(cfg=cfg, folder='.', launch=dict(rpm=6000))], time=1, quality='fast'))
+        self.assertEqual(r['burst'], [])
+
+    def test_relabel_uses_burst_time(self):
+        out = dict(winner=1, finish='spin-out', eliminations=[dict(bey=0, how='spin-out', t=4.58)], burst=[dict(bey=0, burst_t=4.584)])
+        B.relabel(out)
+        self.assertEqual(out['finish'], 'burst')
+        self.assertEqual(out['eliminations'][0], dict(bey=0, how='burst', t=4.584))
+
+
+class App(unittest.TestCase):
+    def test_create_swap_and_legality(self):
+        b = api.create_from_catalog('burst-valkyrie-wing-accel')
+        self.assertEqual(b['cfg']['system'], 'burst')
+        d = next(p for p in api.catalog_parts('driver') if p['system'] == 'burst' and p['name'] == 'Xtreme')
+        b2 = api.swap_part(b['id'], 'driver', d['name'])
+        self.assertEqual(b2['cfg']['parts']['driver']['mass'], d['weight'])
+        self.assertEqual(b2['cfg']['burst']['layer'], ['layer'])
+        with self.assertRaises(ValueError):
+            api.swap_part(b['id'], 'wheel', 'Storm')
+        L = C.legality([b['id']], 'wbo-burst')
+        self.assertEqual([v['rule'] for v in L['beys'][0]['violations']], [])
+        self.assertEqual(C.legality([b['id']], 'wbo')['beys'][0]['violations'][0]['rule'], 'system')
+
+    def test_formats_filter_parts(self):
+        std = C.pool_entries('all', C.get_ruleset('wbo-burst'))[0]
+        classic = C.pool_entries('all', C.get_ruleset('wbo-burst-classic'))[0]
+        self.assertGreater(len(std), len(classic))
+        self.assertTrue(all(e['system'] == 'burst' for e in classic))
+        self.assertEqual(C.get_ruleset('wbo-burst')['points']['burst'], 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

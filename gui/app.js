@@ -127,7 +127,7 @@ function drawGizmo() {
   const dpr = devicePixelRatio || 1, w = cv.clientWidth;
   if (cv.width !== w * dpr) { cv.width = cv.height = w * dpr; }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w);
-  x.font = `600 ${Math.round(w / 9)}px Barlow, system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `600 ${Math.round(w / 9)}px "Source Sans 3", system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
   for (const p of gizmoPoints()) {
     if (p.pos) { x.strokeStyle = p.c; x.lineWidth = 2; x.beginPath(); x.moveTo(w / 2, w / 2); x.lineTo(p.x, p.y); x.stroke(); }
     x.fillStyle = p.pos ? p.c : p.c + '66'; x.beginPath(); x.arc(p.x, p.y, w / (p.pos ? 9 : 12), 0, 7); x.fill();
@@ -356,11 +356,11 @@ function viewportPNG() {
 
 async function exportReport() {
   if (!S.id) { status('Open a bey first'); return; }
-  status('Building the design report…');
+  status('Building report…');
   const jobs = [S.battle?.result?.job, S.labResult?.job].filter(Boolean), img = viewportPNG();
   const r = await call('POST', `beys/${encodeURIComponent(S.id)}/report`, { jobs, images: img ? { '3D view': img } : undefined }, { raw: true });
   download(`${S.id}-report.html`, await r.blob());
-  status(`Report saved${jobs.length ? ` with ${jobs.length} result section${jobs.length > 1 ? 's' : ''}` : ''}. Open it in a browser and print to PDF if you need one.`);
+  status(`Report saved${jobs.length ? `, ${jobs.length} result section${jobs.length > 1 ? 's' : ''}` : ''}`);
 }
 
 async function shareBey() {
@@ -368,7 +368,7 @@ async function shareBey() {
   const img = viewportPNG();
   const r = await call('POST', `beys/${encodeURIComponent(S.id)}/pack`, img ? { thumbnail: img } : {}, { raw: true });
   download(`${S.id}.bey`, await r.blob());
-  status(`Saved ${S.id}.bey. Anyone with beysim can open it with File › Open.`);
+  status(`Saved ${S.id}.bey`);
 }
 
 function exportImage() {
@@ -725,7 +725,7 @@ function recordVideo() {
   $('#tp-video').setAttribute('aria-pressed', 'true'); $('#tp-video').textContent = 'Stop recording';
   if (V.speed < 0) V.speed = 1;
   seek(V.tl.loop ? V.tl.loop[0] : 0, true);
-  status('Recording. It stops at the end of the battle or the loop.');
+  status('Recording');
 }
 
 function exportBattle(kind) {
@@ -764,7 +764,7 @@ function drawChart() {
   const { t, ys, names, label } = V.chart;
   const L = 52, Rm = 12, T = 12, B = 24, tmax = Math.max(...t.map(a => Array.isArray(a) ? a.at(-1) : a)) || 1;
   const ymax = Math.max(1, ...ys.flat()) * 1.05;
-  x.font = '12px Barlow, system-ui'; x.fillStyle = ink; x.strokeStyle = rule; x.lineWidth = 1;
+  x.font = '12px "Source Sans 3", system-ui'; x.fillStyle = ink; x.strokeStyle = rule; x.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const yy = T + (h - T - B) * i / 4; x.beginPath(); x.moveTo(L, yy); x.lineTo(w - Rm, yy); x.stroke(); x.fillText(Math.round(ymax * (1 - i / 4)).toLocaleString(), 4, yy + 4); }
   x.fillText(label, 4, h - 6); x.fillText(fmt(tmax, 0) + ' s', w - Rm - 30, h - 6); x.fillText('0', L, h - 6);
   ys.forEach((y, i) => {
@@ -861,7 +861,7 @@ async function loadMod(file, css) {
 }
 function modCtx() {
   return {
-    call, runJob, status, esc, fmt, modal, closeModal, THREE, clone,
+    call, runJob, status, esc, fmt, modal, closeModal, THREE, clone, tip, hlp, th, stat,
     charts: CHARTS,
     get beys() { return S.beys; }, get lib() { return S.lib; }, get bey() { return S.id; }, get id() { return S.id; }, get cfg() { return S.cfg; }, get part() { return curPart(); }, get battle() { return S.battle?.result; },
     run: id => runCommand(id), selectBey: id => selectBey(id), refresh: async () => { await refreshBeys?.(); if (S.id) await selectBey(S.id); },
@@ -871,17 +871,17 @@ function modCtx() {
 const STARTER = [{ type: 'sketch', name: 'Profile', plane: 'XY', entities: [{ id: 'c1', type: 'circle', c: [0, 0], r: 12 }], constraints: [{ type: 'coincident', a: 'c1.c', b: 'origin' }, { type: 'radius', a: 'c1', value: 12 }] }, { type: 'extrude', name: 'Body', sketch: 'Profile', distance: 4 }];
 async function renderFeatures(el) {
   const part = curPart(), key = `${S.id}|${part}|${S.cfg?.parts?.[part]?.features ? 'f' : 'n'}`;
-  if (!S.id || !S.cfg) { el.innerHTML = '<p class="muted pad">Open a bey to model its parts.</p>'; el.dataset.fkey = ''; return; }
+  if (!S.id || !S.cfg) { el.innerHTML = '<p class="empty">No bey open.</p>'; el.dataset.fkey = ''; return; }
   if (!part) {
     el.dataset.fkey = '';
-    el.innerHTML = `<div class="pad"><p class="muted">Pick a part in the Outliner to see its feature history, or start a new part modeled from a sketch.</p><div class="actions"><button class="btn primary" data-act="feat-new">New modeled part</button></div></div>`;
+    el.innerHTML = `<div class="pad"><p class="muted">No part selected.</p><div class="actions"><button class="btn primary" data-act="feat-new">New modeled part</button></div></div>`;
     return;
   }
   if (el.dataset.fkey === key && el.childElementCount) return;
   el.dataset.fkey = key;
   const spec = S.cfg.parts[part];
   if (!spec.features) {
-    el.innerHTML = `<div class="pad"><p class="muted">${esc(part)} comes from ${spec.file ? 'a CAD file' : spec.profile ? 'a drawn profile' : 'a template'}. Add features to cut, fillet, pattern or shell it. They apply on top of its current shape.</p><div class="actions"><button class="btn primary" data-act="feat-start">Add features to ${esc(part)}</button></div></div>`;
+    el.innerHTML = `<div class="pad"><dl class="kv"><dt>Part</dt><dd>${esc(part)}</dd><dt>Source</dt><dd>${spec.file ? 'CAD file' : spec.profile ? 'Drawn profile' : 'Template'}</dd><dt>Features</dt><dd>0</dd></dl><div class="actions"><button class="btn primary" data-act="feat-start" title="Features apply on top of the current shape">Add features</button></div></div>`;
     return;
   }
   await loadMod('features', 'cad');
@@ -891,7 +891,7 @@ async function renderFeatures(el) {
     bid: S.id, part, features: spec.features, rollback: spec.rollback, variables: S.cfg.variables || {}, call,
     onPreview: r => { if (r.error && r.mesh) showOverlayMesh(r.mesh); else clearOverlayMesh(); },
     onChange: (features, rollback, { ok }) => {
-      if (!ok) { status('That feature fails, so the part keeps its last good shape until you fix it.'); return; }
+      if (!ok) { status('Feature failed, last good shape kept'); return; }
       S.cfg.parts[part].features = features;
       if (rollback == null) delete S.cfg.parts[part].rollback; else S.cfg.parts[part].rollback = rollback;
       el.dataset.fkey = `${S.id}|${part}|f`;
@@ -906,6 +906,7 @@ async function renderMod(id) {
   catch (e) { el.innerHTML = `<div class="error-box">${esc(m.title)} could not load: ${esc(e.message)}</div>`; console.error(e); }
 }
 function showOverlayMesh(mesh, colors) {
+  const had = !!V.overlayMesh;
   clearOverlayMesh();
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(mesh.vertices.flat(), 3));
@@ -916,13 +917,14 @@ function showOverlayMesh(mesh, colors) {
   V.world.add(V.overlayMesh);
   if (V.beyGroup) V.beyGroup.visible = false;
   V.overlayMesh.castShadow = V.overlayMesh.receiveShadow = true; V.dirty = true;
+  if (!had && !V.replay) { V.overlayMesh.updateMatrixWorld(true); frame(new THREE.Box3().setFromObject(V.overlayMesh)); }
   return V.overlayMesh;
 }
 function clearOverlayMesh() { if (V.overlayMesh) { V.world.remove(V.overlayMesh); V.overlayMesh.geometry.dispose(); V.overlayMesh = null; } if (V.beyGroup) V.beyGroup.visible = true; V.dirty = true; }
 const PANELS = { ...Object.fromEntries(Object.entries(MODS).map(([k, v]) => [k, v.title])), stadium: 'Stadium Designer', compare: 'Compare', outliner: 'Outliner', library: 'Library', viewport: '3D View', props: 'Properties', timeline: 'Timeline', graphs: 'Graphs', battle: 'Battle Setup', hits: 'Results', check: 'Make', lab: 'Analyze', chart: 'Chart', discover: 'Discover', agents: 'Agents', console: 'Console' };
 let DOCK = null;
 const panelsOf = l => l.type === 'tabs' ? l.panels : l.children.flatMap(panelsOf);
-const wsKey = ws => 'beysim.ws3.' + ws;
+const wsKey = ws => 'beysim.ws4.' + ws;
 function wsLayout(ws) { return WS[ws]; }
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
@@ -997,7 +999,7 @@ async function renderLibrary(el) {
   const tpl = Object.entries(S.lib.templates).map(([k, v]) => `<li><span class="nm" title="${esc(v.label)}">${esc(v.label)}</span><button class="chip" data-act="lib-add" data-t="${esc(k)}" ${S.cfg ? '' : 'disabled'} aria-label="Add ${esc(v.label)}">Add</button></li>`).join('');
   const mats = Object.entries(S.lib.materials).map(([k, v]) => `<li><span class="sw" style="width:10px;height:10px;border-radius:2px;background:${PLASTIC.has(k) ? S.lib.colors[0] : '#' + (MATCOL[k] ?? 0x9aa0a6).toString(16).padStart(6, '0')}"></span><span class="nm">${esc(v.label)}</span><span class="meta">${fmt(v.density, 2)} g/cm³ · μ ${fmt(v.friction, 2)}</span><button class="chip" data-act="lib-mat" data-m="${esc(k)}" ${sel ? '' : 'disabled'} title="${sel ? 'Use on ' + esc(sel) : 'Select a part first'}">Use</button></li>`).join('');
   const presets = Object.entries(S.lib.presets).map(([k, v]) => `<li><span class="nm">${esc(v)}</span><button class="chip" data-act="lib-preset" data-k="${esc(k)}">New bey</button></li>`).join('');
-  el.innerHTML = sec('templates', 'Part templates', `<p class="muted" style="margin:0 0 4px">Adds a parametric part to ${S.cfg ? esc(S.cfg.name) : 'the current bey'}.</p><ul class="lib-list">${tpl}</ul>`)
+  el.innerHTML = sec('templates', 'Part templates', `<ul class="lib-list">${tpl}</ul>`)
     + sec('stock', 'Stock parts (Metal Saga)', `<div class="row-2" style="margin-bottom:6px"><label class="sr" for="lib-kind">Part type</label><select id="lib-kind">${[['tip', 'Tips'], ['track', 'Tracks'], ['wheel', 'Wheels'], ['ring', 'Rings']].map(([k, l]) => opt(k, l, LIB.kind)).join('')}</select><label class="sr" for="lib-q">Search stock parts</label><input id="lib-q" type="search" placeholder="Search" value="${esc(LIB.q)}"></div><ul class="lib-list" id="lib-stock"><li class="muted">Loading…</li></ul>`)
     + sec('materials', 'Materials', `<ul class="lib-list">${mats}</ul>`)
     + sec('presets', 'Starting points', `<ul class="lib-list">${presets}</ul>`);
@@ -1010,7 +1012,22 @@ async function fillStock() {
 }
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
-const field = (label, input, hint, id) => `<div class="field"><label for="${id}">${esc(label)}</label>${input}${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`;
+const tip = t => t ? `<span class="tip" aria-hidden="true" data-tip="${esc(t)}"></span><span class="sr">. ${esc(t)}</span>` : '';
+const field = (label, input, hint, id) => `<div class="field"><label for="${id}">${esc(label)}${tip(hint)}</label>${input}</div>`;
+const hlp = (topic, label = 'this section') => `<button type="button" class="hlp" data-help="${esc(topic)}" aria-label="Help on ${esc(label)}" title="Help">?</button>`;
+const th = (label, def, n = true) => `<th${n ? ' class="n"' : ''} scope="col" tabindex="0">${esc(label)}${tip(def)}</th>`;
+const stat = (v, label, def) => `<div class="stat"><b>${v}</b><span>${esc(label)}${tip(def)}</span></div>`;
+function sortTable(h) {
+  const t = h.closest('table'), i = [...h.parentNode.children].indexOf(h), up = h.getAttribute('aria-sort') !== 'ascending';
+  t.querySelectorAll('thead th').forEach(x => x.removeAttribute('aria-sort'));
+  h.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+  const key = r => { const s = (r.children[i]?.textContent || '').trim(), v = parseFloat(s.replace(/^[×Ø]/, '').replace(/,/g, '')); return Number.isNaN(v) ? s.toLowerCase() : v; };
+  const tb = t.tBodies[0], rows = [...tb.rows].filter(r => !r.classList.contains('total')), tail = [...tb.rows].filter(r => r.classList.contains('total'));
+  rows.sort((a, b) => { const x = key(a), y = key(b), c = typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : 0) : typeof x === 'number' ? -1 : 1; return up ? c : -c; });
+  tb.append(...rows, ...tail);
+}
+document.addEventListener('click', e => { const h = e.target.closest?.('table.sortable thead th'); if (h && !e.target.closest('.tip')) sortTable(h); const q = e.target.closest?.('[data-help]'); if (q) openHelpFor(q.dataset.help); });
+document.addEventListener('keydown', e => { const h = e.target.closest?.('table.sortable thead th'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortTable(h); } });
 let uid = 0; const nid = () => 'f' + (++uid);
 
 function input(path, val, type = 'text', attrs = '') {
@@ -1041,7 +1058,7 @@ function renderProps() {
   const el = $('#prop-body');
   const keep = el.scrollTop, sig = `${tab}|${S.id}|${curPart() || ''}`, same = el.dataset.sig === sig;
   el.dataset.sig = sig;
-  if (!S.cfg) { el.innerHTML = `<p class="empty">Pick a bey in the outliner, or make a new one.</p><div class="actions" style="padding:0 14px"><button class="btn primary" data-act="new">New bey</button></div>`; return; }
+  if (!S.cfg) { el.innerHTML = `<p class="empty">No bey open.</p><div class="actions" style="padding:0 14px"><button class="btn primary" data-act="new">New bey</button></div>`; return; }
   const c = S.cfg, lib = S.lib;
   const parts = Object.keys(c.parts || {});
   const rules = typeof c.rules === 'string' || !c.rules ? (c.rules || 'open') : 'custom';
@@ -1049,11 +1066,11 @@ function renderProps() {
     const name = curPart();
     el.innerHTML = `<div id="save-error"></div>` + (name && c.parts[name]
       ? `<div class="prop-title"><span class="sw" style="width:12px;height:12px;border-radius:2px;background:${partSwatch(c.parts[name])}"></span><h2>${esc(name)}</h2><span class="muted mono-num" data-mass-of="${esc(name)}"></span></div>${partHTML(name, c.parts[name])}`
-      : `<p class="empty">Select a part in the outliner or click one in the 3D view.</p><ul class="lib-list">${parts.map(p => `<li class="click" data-pnode="${esc(p)}" tabindex="0"><span class="nm">${esc(p)}</span></li>`).join('')}</ul>`);
+      : `<p class="empty">No part selected.</p><ul class="lib-list">${parts.map(p => `<li class="click" data-pnode="${esc(p)}" tabindex="0"><span class="nm">${esc(p)}</span></li>`).join('')}</ul>`);
   } else if (tab === 'vars') {
     el.innerHTML = `<div id="save-error"></div>` + VARS_HTML(c);
   } else if (tab === 'history') {
-    el.innerHTML = `<div class="prop-title"><h2>History</h2><button class="btn" data-act="ver-snap">Save a version</button></div><div id="ver-body"><p class="muted">Loading…</p></div>`;
+    el.innerHTML = `<div class="prop-title"><h2>History</h2><button class="btn" data-act="ver-snap">Save version</button></div><div id="ver-body"><p class="muted">Loading…</p></div>`;
     renderVersions();
   } else if (tab === 'mass') {
     el.innerHTML = `<div class="prop-title"><h2>Mass properties</h2></div><div id="mp-body"><p class="muted">Loading…</p></div>`;
@@ -1075,22 +1092,27 @@ function renderProps() {
     ${F('File up axis', select('up', c.up || 'z', [['z', 'Z up'], ['y', 'Y up (SolidWorks default)'], ['x', 'X up']]))}
   </section>
   <section>
-    <div class="sec-head"><h3>Stack order</h3><button class="btn" data-act="stack-auto">${c.stack ? 'Use automatic stacking' : 'Set the order by hand'}</button></div>
-    ${c.stack ? `<p class="muted">Bottom to top. Parts in this list sit on top of each other.</p><ul class="list">${c.stack.map((p, i) => `<li><span style="flex:1">${esc(p)}</span><button class="btn icon" data-act="stack-up" data-i="${i}" aria-label="Move ${esc(p)} down the stack">↓</button><button class="btn icon" data-act="stack-down" data-i="${i}" aria-label="Move ${esc(p)} up the stack">↑</button><button class="btn icon" data-act="stack-rm" data-i="${i}" aria-label="Take ${esc(p)} out of the stack">✕</button></li>`).join('')}</ul>
+    <div class="sec-head"><h3>Burst lock${tip('Layer held to the driver by teeth and a spring. Hits against the spin direction ratchet it back one click at a time; past the last click it bursts.')}</h3>${c.burst ? '<button class="btn" data-act="burst-off">Remove</button>' : '<button class="btn" data-act="burst-on">Add</button>'}</div>
+    ${c.burst ? `${F('Clicks to burst', input('burst.clicks', c.burst.clicks, 'num', 'placeholder="3"'))}
+    ${F('Click angle (°)', input('burst.click_deg', c.burst.click_deg, 'num', 'placeholder="12"'), 'Layer rotation per tooth click')}
+    ${F('Lock torque (N·mm)', input('burst.torque', c.burst.torque, 'num', 'placeholder="100"'), 'Torque at the layer to driver interface that each click must overcome')}
+    ${field('Layer parts', `<div class="burst-parts">${Object.keys(c.parts).map(n => `<label class="check-row"><input type="checkbox" data-burst-layer="${esc(n)}" ${(c.burst.layer || []).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>`, 'Parts that rotate with the layer', '')}` : ''}
+  </section>
+  <section>
+    <div class="sec-head"><h3>Stack order${tip(c.stack ? 'Bottom to top. Listed parts sit on top of each other.' : 'Library parts stack by type: tip, track, wheel, ring, face. CAD parts keep their positions.')}</h3><button class="btn" data-act="stack-auto">${c.stack ? 'Automatic' : 'Manual'}</button></div>
+    ${c.stack ? `<ul class="list">${c.stack.map((p, i) => `<li><span style="flex:1">${esc(p)}</span><button class="btn icon" data-act="stack-up" data-i="${i}" aria-label="Move ${esc(p)} down the stack">↓</button><button class="btn icon" data-act="stack-down" data-i="${i}" aria-label="Move ${esc(p)} up the stack">↑</button><button class="btn icon" data-act="stack-rm" data-i="${i}" aria-label="Take ${esc(p)} out of the stack">✕</button></li>`).join('')}</ul>
       ${parts.filter(p => !c.stack.includes(p)).length ? `<div class="actions">${parts.filter(p => !c.stack.includes(p)).map(p => `<button class="chip" data-act="stack-add" data-part="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>` : ''}`
-      : `<p class="muted">Library parts stack by type: tip, track, wheel, ring, face. CAD parts keep their positions.</p>`}
+      : `<p class="muted">Automatic</p>`}
   </section>
   <section>
-    <div class="sec-head"><h3>Moves</h3><button class="btn" data-act="move-add">Add move</button></div>
-    <p class="muted">Each step is seconds:channel. Fire moves in a battle by name.</p>
-    ${Object.entries(c.moves || {}).map(([n, steps]) => `<div class="row-2" style="grid-template-columns:1fr 2fr auto;margin:6px 0"><input type="text" aria-label="Move name" value="${esc(n)}" data-move-name="${esc(n)}"><input type="text" aria-label="Steps for ${esc(n)}" value="${esc(steps.map(s => s.join(':')).join(', '))}" data-move-steps="${esc(n)}"><button class="btn icon" data-act="move-rm" data-move="${esc(n)}" aria-label="Delete move ${esc(n)}">✕</button></div>`).join('') || '<p class="muted">No moves yet.</p>'}
+    <div class="sec-head"><h3>Moves${tip('Steps as seconds:channel, comma separated. Fired in battle by name.')}</h3><button class="btn" data-act="move-add">Add move</button></div>
+    ${Object.entries(c.moves || {}).map(([n, steps]) => `<div class="row-2" style="grid-template-columns:1fr 2fr auto;margin:6px 0"><input type="text" aria-label="Move name" value="${esc(n)}" data-move-name="${esc(n)}"><input type="text" aria-label="Steps for ${esc(n)}" value="${esc(steps.map(s => s.join(':')).join(', '))}" data-move-steps="${esc(n)}"><button class="btn icon" data-act="move-rm" data-move="${esc(n)}" aria-label="Delete move ${esc(n)}">✕</button></div>`).join('') || '<p class="muted">None</p>'}
   </section>
   <section>
-    <div class="sec-head"><h3>Modes</h3><button class="btn" data-act="mode-add">Add mode</button></div>
-    <p class="muted">A mode changes parts before launch, like flipping a 4D frame. Write part changes as JSON.</p>
-    ${Object.entries(c.modes || {}).map(([n, m]) => `<div style="margin:8px 0"><div class="row-2" style="grid-template-columns:1fr auto"><input type="text" aria-label="Mode name" value="${esc(n)}" data-mode-name="${esc(n)}"><button class="btn icon" data-act="mode-rm" data-mode="${esc(n)}" aria-label="Delete mode ${esc(n)}">✕</button></div><textarea aria-label="Part changes for mode ${esc(n)}" data-mode-json="${esc(n)}">${esc(JSON.stringify(m, null, 1))}</textarea></div>`).join('') || '<p class="muted">No modes yet.</p>'}
+    <div class="sec-head"><h3>Modes${tip('Part changes applied before launch, as JSON')}</h3><button class="btn" data-act="mode-add">Add mode</button></div>
+    ${Object.entries(c.modes || {}).map(([n, m]) => `<div style="margin:8px 0"><div class="row-2" style="grid-template-columns:1fr auto"><input type="text" aria-label="Mode name" value="${esc(n)}" data-mode-name="${esc(n)}"><button class="btn icon" data-act="mode-rm" data-mode="${esc(n)}" aria-label="Delete mode ${esc(n)}">✕</button></div><textarea aria-label="Part changes for mode ${esc(n)}" data-mode-json="${esc(n)}">${esc(JSON.stringify(m, null, 1))}</textarea></div>`).join('') || '<p class="muted">None</p>'}
   </section>
-  ${c.source ? `<section><h3>Source</h3><p>${esc(c.source.title || '')}${c.source.author ? ' by ' + esc(c.source.author) : ''}</p><p class="muted">${esc(c.source.license || '')}</p>${c.source.url ? `<p><a href="${esc(c.source.url)}" target="_blank" rel="noopener">Open the original page</a></p>` : ''}</section>` : ''}
+  ${c.source ? `<section><h3>Source</h3><dl class="kv"><dt>Title</dt><dd>${esc(c.source.title || '–')}</dd><dt>Author</dt><dd>${esc(c.source.author || '–')}</dd><dt>License</dt><dd>${esc(c.source.license || '–')}</dd>${c.source.url ? `<dt>Link</dt><dd><a href="${esc(c.source.url)}" target="_blank" rel="noopener">Original page</a></dd>` : ''}</dl></section>` : ''}
   ${c.notes?.length ? `<section><h3>Model notes</h3><ul class="list">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></section>` : ''}`;
   }
   if (same) el.scrollTop = keep;
@@ -1098,9 +1120,8 @@ function renderProps() {
 }
 
 const VARS_HTML = c => `  <section>
-    <div class="sec-head" id="vars"><h3>Variables</h3><button class="btn" data-act="var-add">Add variable</button></div>
-    <p class="muted">Name a number once and use it in any number field as <code>=R+1</code>. Functions: sqrt, sin, cos, tan (degrees), min, max, abs, round, pi.</p>
-    ${Object.entries(c.variables || {}).map(([n, v]) => `<div class="var-row"><input type="text" aria-label="Variable name" value="${esc(n)}" data-var-name="${esc(n)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Value of ${esc(n)}" value="${esc(v)}" data-var-val="${esc(n)}" spellcheck="false"><button class="btn icon" data-act="var-rm" data-var="${esc(n)}" aria-label="Delete variable ${esc(n)}">✕</button></div>`).join('') || '<p class="muted">No variables yet.</p>'}
+    <div class="sec-head" id="vars"><h3>Variables${tip('Use in any number field as =R+1. Functions: sqrt, sin, cos, tan (degrees), min, max, abs, round, pi.')}${hlp('design-variables', 'variables')}</h3><button class="btn" data-act="var-add">Add variable</button></div>
+    ${Object.entries(c.variables || {}).map(([n, v]) => `<div class="var-row"><input type="text" aria-label="Variable name" value="${esc(n)}" data-var-name="${esc(n)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Value of ${esc(n)}" value="${esc(v)}" data-var-val="${esc(n)}" spellcheck="false"><button class="btn icon" data-act="var-rm" data-var="${esc(n)}" aria-label="Delete variable ${esc(n)}">✕</button></div>`).join('') || '<p class="muted">None</p>'}
   </section>
 `;
 
@@ -1110,12 +1131,11 @@ async function renderVersions(diff) {
     const vs = await call('GET', `beys/${encodeURIComponent(S.id)}/versions`);
     const d = diff ? await call('GET', `beys/${encodeURIComponent(S.id)}/diff?a=${encodeURIComponent(diff)}&b=current`) : null;
     if (!$('#ver-body')) return;
-    el.innerHTML = `<p class="muted">beysim keeps a version every time this bey changes, up to 200. Pick one to see what changed since then.</p>
-    ${d ? `<div class="note"><b>Since ${esc(vs.find(v => v.id === diff)?.time || diff)}</b>
+    el.innerHTML = `${d ? `<div class="note"><b>Since ${esc(vs.find(v => v.id === diff)?.time || diff)}</b>
       <div style="margin-top:4px">${Object.entries(d.stats || {}).map(([k, v]) => `${esc(k)} ${fmt(v.a, 2)} → ${fmt(v.b, 2)} (${v.delta > 0 ? '+' : ''}${fmt(v.delta, 2)})`).join(' · ')}</div>
-      <ul class="list" style="margin-top:6px">${(d.changes || []).slice(0, 60).map(c => `<li><span class="badge ${c.kind === 'added' ? 'ok' : c.kind === 'removed' ? 'fail' : 'warn'}">${esc(c.kind)}</span><code>${esc(c.path)}</code><span class="muted">${esc(JSON.stringify(c.old ?? ''))} → ${esc(JSON.stringify(c.new ?? ''))}</span></li>`).join('') || '<li class="muted">No differences.</li>'}</ul></div>` : ''}
-    <table><thead><tr><th>When</th><th>Note</th><th class="n">Mass</th><th class="n">Ø</th><th></th></tr></thead><tbody>
-    ${vs.map(v => `<tr class="click ${v.id === diff ? 'sel' : ''}" tabindex="0" data-act="ver-diff" data-v="${esc(v.id)}"><td>${esc(v.time)}</td><td>${esc(v.note || '')}</td><td class="n">${fmt(v.summary?.mass, 1)}</td><td class="n">${fmt(v.summary?.diameter, 1)}</td><td><button class="chip" data-act="ver-restore" data-v="${esc(v.id)}">Restore</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No versions yet. Edit the bey or save a version.</td></tr>'}</tbody></table>`;
+      <ul class="list" style="margin-top:6px">${(d.changes || []).slice(0, 60).map(c => `<li><span class="badge ${c.kind === 'added' ? 'ok' : c.kind === 'removed' ? 'fail' : 'warn'}">${esc(c.kind)}</span><code>${esc(c.path)}</code><span class="muted">${esc(JSON.stringify(c.old ?? ''))} → ${esc(JSON.stringify(c.new ?? ''))}</span></li>`).join('') || '<li class="muted">No changes</li>'}</ul></div>` : ''}
+    <table><thead><tr><th>When${tip('Click a row to diff it against the current design. Up to 200 kept.')}</th><th>Name</th><th class="n">Mass g</th><th class="n">Ø mm</th><th><span class="sr">Restore</span></th></tr></thead><tbody>
+    ${vs.map(v => `<tr class="click ${v.id === diff ? 'sel' : ''}" tabindex="0" data-act="ver-diff" data-v="${esc(v.id)}"><td>${esc(v.time)}</td><td>${esc(v.note || '')}</td><td class="n">${fmt(v.summary?.mass, 1)}</td><td class="n">${fmt(v.summary?.diameter, 1)}</td><td><button class="chip" data-act="ver-restore" data-v="${esc(v.id)}">Restore</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No versions</td></tr>'}</tbody></table>`;
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
 
@@ -1125,13 +1145,12 @@ function renderStadiumEditor(el) {
   SD.spec = SD.spec || clone(stadiumBase('classic'));
   const sp = SD.spec, num = (k, l, v, hint) => field(l, `<input id="sd-${k}" type="text" inputmode="decimal" data-sd="${k}" value="${v ?? ''}">`, hint || '', 'sd-' + k);
   const rg = [].concat(sp.ridge || [])[0] || {}, dm = sp.dimple || {}, bp = [].concat(sp.bumps || [])[0] || {}, tl = sp.slope_tilt || {};
-  el.innerHTML = `<div class="sec-head"><h2>Stadium Designer</h2><button class="btn" data-act="sd-preview">Preview</button></div>
-  <p class="muted">Shape a stadium and the physics uses exactly that surface. Start from a real stadium or draw your own cross-section.</p>
+  el.innerHTML = `<div class="sec-head"><h2>Stadium Designer${hlp('sim-stadium', 'stadium designer')}</h2><button class="btn" data-act="sd-preview">Preview</button></div>
   ${field('Start from', `<select id="sd-base">${S.stadiums.map(x => opt(x.name, (x.label || x.name) + (x.builtin ? '' : ' (yours)'), '')).join('')}</select>`, '', 'sd-base')}
   ${S.stadiums.find(x => x.name === SD.from)?.source ? `<p class="muted" style="font-size:12px">${esc(S.stadiums.find(x => x.name === SD.from).source)}</p>` : ''}
   <details class="box" open><summary>Bowl</summary><div class="in">
     ${field('Shape', `<select id="sd-shape" data-sd="shape">${[['bowl', 'Bowl'], ['cone', 'Cone'], ['flat', 'Flat with curved edge'], ['profile', 'Drawn profile']].map(([k, l]) => opt(k, l, sp.shape || 'bowl')).join('')}</select>`, '', 'sd-shape')}
-    ${sp.shape === 'profile' ? `<div class="actions" style="margin:4px 0 6px"><button class="btn" data-act="sd-draw">Edit the drawn profile</button></div>` : `<div class="actions" style="margin:4px 0 6px"><button class="btn" data-act="sd-draw">Draw a custom cross-section</button></div>`}
+    ${sp.shape === 'profile' ? `<div class="actions" style="margin:4px 0 6px"><button class="btn" data-act="sd-draw">Edit profile</button></div>` : `<div class="actions" style="margin:4px 0 6px"><button class="btn" data-act="sd-draw">Draw cross-section</button></div>`}
     ${num('radius', 'Radius (mm)', sp.radius)}${num('depth', 'Depth (mm)', sp.depth)}${num('wall', 'Wall height (mm)', sp.wall)}${num('pockets', 'Exit pockets', sp.pockets ?? 0)}${num('pocket_width', 'Pocket width (°)', sp.pocket_width)}${num('grip', 'Floor grip (×)', sp.grip ?? 1)}
   </div></details>
   <details class="box" ${sp.ridge ? 'open' : ''}><summary>Tornado ridge</summary><div class="in">${num('ridge.r', 'Radius (mm)', rg.r, 'Blank for none')}${num('ridge.height', 'Height (mm)', rg.height)}${num('ridge.width', 'Width (mm)', rg.width)}</div></details>
@@ -1140,7 +1159,7 @@ function renderStadiumEditor(el) {
   <details class="box" ${sp.slope_tilt ? 'open' : ''}><summary>Uneven table</summary><div class="in">${num('slope_tilt.deg', 'Tilt (°)', tl.deg, 'Blank for level')}${num('slope_tilt.dir', 'Toward (°)', tl.dir, '0 is +X, 90 is +Y')}</div></details>
   <div id="sd-msg"></div><div id="sd-chart"><canvas class="xch" style="height:180px"></canvas></div>
   <h3 style="margin-top:10px">Save</h3>
-  <div class="row-2" style="grid-template-columns:1fr auto auto"><label class="sr" for="sd-name">Stadium name</label><input id="sd-name" type="text" placeholder="my-arena" value="${esc(SD.name)}"><button class="btn primary" data-act="sd-save">Save stadium</button><button class="btn" data-act="sd-use">Use in battles</button></div>`;
+  <div class="row-2" style="grid-template-columns:1fr auto auto"><label class="sr" for="sd-name">Stadium name</label><input id="sd-name" type="text" placeholder="my-arena" value="${esc(SD.name)}"><button class="btn primary" data-act="sd-save">Save</button><button class="btn" data-act="sd-use">Use in battles</button></div>`;
   sdPreview(false);
 }
 function sdRead() {
@@ -1165,7 +1184,7 @@ async function sdPreview(show = true) {
   sdRead();
   try {
     const pr = await call('POST', 'stadium/preview', { spec: SD.spec, grid: 48 });
-    $('#sd-msg').innerHTML = `<p class="muted">Ø ${fmt(2 * pr.radius / 10, 1)} cm, ${fmt(pr.depth, 1)} mm deep${(pr.features || []).length ? ', ' + pr.features.map(f => f.type.replace('_', ' ')).join(', ') : ''}.</p>`;
+    $('#sd-msg').innerHTML = `<div class="stat-grid">${stat(fmt(2 * pr.radius, 0) + ' mm', 'Diameter')}${stat(fmt(pr.depth, 1) + ' mm', 'Depth')}${stat(esc((pr.features || []).map(f => f.type.replace('_', ' ')).join(', ') || 'none'), 'Features')}</div>`;
     if (SD.chart) SD.chart.destroy();
     SD.chart = lineChart($('#sd-chart canvas'), { series: [{ name: 'Floor', x: pr.section.map(p => p[0]), y: pr.section.map(p => p[1]) }], xLabel: 'Distance from center', xUnit: 'mm', yLabel: 'Height', yUnit: 'mm' });
     if (show) { clearWorld(); const m = await stadiumModel(SD.spec); shade(m.group, false, true); fitShadow(m.s.radius * 1.15); V.world.add(m.group); V.stadiumS = m.s; frame(new THREE.Box3(new THREE.Vector3(-m.s.radius, -m.s.radius, 0), new THREE.Vector3(m.s.radius, m.s.radius, m.s.depth + m.s.wall)).applyMatrix4(V.world.matrixWorld), 1.1, [.8, .9, .9]); V.stadiumPreview = true; }
@@ -1176,20 +1195,19 @@ async function refreshStadiums() { try { S.stadiums = await call('GET', 'stadium
 async function renderCompare(el) {
   el = el || P('compare'); if (!el) return;
   S.cmp = S.cmp || [S.id, S.beys.find(b => b.id !== S.id)?.id].filter(Boolean);
-  el.innerHTML = `<div class="sec-head"><h2>Compare</h2><button class="btn primary" data-act="cmp-run">Compare</button></div>
-    <p class="muted">Pick two or more beys to see them side by side.</p>
+  el.innerHTML = `<div class="sec-head"><h2>Compare${hlp('analyze-compare', 'compare')}</h2><button class="btn primary" data-act="cmp-run">Compare</button></div>
     <div class="cmp-picks">${S.beys.map(b => `<label class="check-row"><input type="checkbox" data-cmp value="${esc(b.id)}" ${S.cmp.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div><div id="cmp-body"></div>`;
   if (S.cmp.length >= 2) runCompare();
 }
 async function runCompare() {
   const el = $('#cmp-body'); if (!el) return;
-  if (S.cmp.length < 2) { el.innerHTML = '<p class="muted">Pick at least two beys.</p>'; return; }
+  if (S.cmp.length < 2) { el.innerHTML = '<p class="empty">Pick two or more beys.</p>'; return; }
   try {
     const r = await call('GET', `compare?ids=${S.cmp.map(encodeURIComponent).join(',')}`);
     el.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Metric</th>${r.beys.map((b, i) => `<th class="n"><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${S.lib.colors[i % 6]};margin-right:4px"></span>${esc(b.name)}</th>`).join('')}</tr></thead><tbody>
-      ${r.metrics.map(m => `<tr title="${esc(m.note || '')}"><td>${esc(m.label)}${m.unit ? ` <span class="muted">${esc(m.unit)}</span>` : ''}</td>${r.beys.map(b => { const v = m.values[b.id]; return `<td class="n" ${m.winner === b.id ? 'style="color:var(--ok);font-weight:600"' : ''}>${typeof v === 'number' ? fmt(v, Math.abs(v) < 10 ? 3 : 1) : esc(v ?? '–')}</td>`; }).join('')}</tr>`).join('')}
+      ${r.metrics.map(m => `<tr><td>${esc(m.label)}${m.unit ? ` <span class="muted">${esc(m.unit)}</span>` : ''}</td>${r.beys.map(b => { const v = m.values[b.id]; return `<td class="n">${typeof v === 'number' ? fmt(v, Math.abs(v) < 10 ? 3 : 1) : esc(v ?? '–')}</td>`; }).join('')}</tr>`).join('')}
       <tr><td>Tip</td>${r.beys.map(b => `<td class="n">${esc(b.tip?.type || '')} ${b.tip?.size_mm != null ? fmt(b.tip.size_mm, 1) + ' mm' : ''}</td>`).join('')}</tr>
-      <tr><td><b>Better on</b></td>${r.beys.map(b => `<td class="n"><b>${r.wins[b.id] ?? 0}</b></td>`).join('')}</tr></tbody></table></div>`;
+      <tr><td>Tip material</td>${r.beys.map(b => `<td class="n">${esc(b.tip?.material || '–')}</td>`).join('')}</tr></tbody></table></div>`;
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
 
@@ -1198,13 +1216,13 @@ async function renderMassProps() {
   try {
     const d = await loadProps(), T = d.total, m3 = a => `<div class="matrix">${a.flat().map(x => `<span>${fmt(x, 1)}</span>`).join('')}</div>`;
     if (!$('#mp-body')) return;
-    el.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Part</th><th class="n">Mass g</th><th class="n">Volume mm³</th><th class="n">Density g/cm³</th><th class="n">CoM x, y, z mm</th><th class="n">Principal I g·mm²</th></tr></thead><tbody>
+    el.innerHTML = `<div class="table-scroll"><table class="sortable"><thead><tr>${th('Part', '', false)}${th('Mass g')}${th('Volume mm³')}${th('Density g/cm³')}${th('CoM x, y, z mm', 'Center of mass')}${th('Principal I g·mm²', 'Principal moments of inertia')}</tr></thead><tbody>
       ${d.parts.map(p => `<tr class="click" tabindex="0" data-act="sel-part" data-part="${esc(p.name)}"><td>${esc(p.name)}${p.watertight ? '' : ' <span class="badge warn">open mesh</span>'}</td><td class="n">${fmt(p.mass, 3)}</td><td class="n">${fmt(p.volume, 0)}</td><td class="n">${fmt(p.density, 2)}</td><td class="n">${p.com.map(x => fmt(x, 2)).join(', ')}</td><td class="n">${p.principal.map(x => fmt(x, 0)).join(', ')}</td></tr>`).join('')}
-      <tr><td><b>Total</b></td><td class="n"><b>${fmt(T.mass, 3)}</b></td><td></td><td></td><td class="n">${T.com.map(x => fmt(x, 3)).join(', ')}</td><td class="n">${T.principal.map(x => fmt(x, 0)).join(', ')}</td></tr></tbody></table></div>
+      <tr class="total"><td><b>Total</b></td><td class="n"><b>${fmt(T.mass, 3)}</b></td><td></td><td></td><td class="n">${T.com.map(x => fmt(x, 3)).join(', ')}</td><td class="n">${T.principal.map(x => fmt(x, 0)).join(', ')}</td></tr></tbody></table></div>
       <div class="row-2" style="margin-top:10px;align-items:start"><div><div class="muted" style="font-size:13px">Inertia tensor about the center of mass (g·mm²)</div>${m3(T.inertia)}</div>
       <div><div class="muted" style="font-size:13px">Principal axes (rows)</div><div class="matrix">${T.axes.flat().map(x => `<span>${fmt(x, 3)}</span>`).join('')}</div></div></div>
-      <p class="muted" style="margin-top:8px">Radii of gyration ${T.gyration.map(x => fmt(x, 2)).join(', ')} mm. Gyroscopic limit ${T.wcrit_rpm.toLocaleString()} rpm, wobble-out ${T.wobble_rpm.toLocaleString()} rpm.</p>
-      <div class="actions"><button class="btn" data-act="mp-csv">Download as CSV</button><button class="btn" data-act="mp-show" aria-pressed="${V.ov.com}">${V.ov.com ? 'Hide' : 'Show'} the axes in 3D</button></div>`;
+      <div class="stat-grid s4" style="margin-top:8px">${T.gyration.map((x, i) => stat(fmt(x, 2), `Gyration k${i + 1} mm`, 'Radius of gyration about principal axis ' + (i + 1))).join('')}${stat(T.wcrit_rpm.toLocaleString(), 'Gyroscopic limit rpm', 'Spin above which the bey is gyroscopically stable')}${stat(T.wobble_rpm.toLocaleString(), 'Wobble-out rpm', 'Spin below which the bey cannot stay upright')}</div>
+      <div class="actions"><button class="btn" data-act="mp-csv">CSV</button><button class="btn" data-act="mp-show" aria-pressed="${V.ov.com}">${V.ov.com ? 'Hide' : 'Show'} axes in 3D</button></div>`;
     for (const p of S.bey?.parts || []) { const m = $(`#prop-body [data-mass-of="${CSS.escape(p.name)}"]`); if (m) m.textContent = fmt(p.mass, 2) + ' g'; }
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
@@ -1218,6 +1236,8 @@ function renderSummary() {
     : (S.bey.error ? `<div class="error-box">${esc(S.bey.error)}</div>` : '');
   for (const p of S.bey.parts || []) $$(`[data-mass-of="${CSS.escape(p.name)}"]`).forEach(m => { m.textContent = fmt(p.mass, 2) + ' g' + (p.watertight ? '' : ' · open mesh'); });
 }
+
+document.addEventListener('change', e => { const b = e.target.closest?.('input[data-burst-layer]'); if (!b || !S.cfg?.burst) return; const n = b.dataset.burstLayer, L = new Set(S.cfg.burst.layer || []); b.checked ? L.add(n) : L.delete(n); S.cfg.burst.layer = Object.keys(S.cfg.parts).filter(x => L.has(x)); scheduleSave(); });
 
 function mechOf(spec) {
   if (spec.action === 'toggle') return 'toggle';
@@ -1238,12 +1258,12 @@ function partHTML(name, spec) {
   return `<details class="part" data-part="${esc(name)}" ${S.open.has(name) ? 'open' : ''}>
   <summary><span class="sw" style="background:${swatch}"></span><span class="pn">${esc(name)}${spec.role === 'tip' || (t && t.role === 'tip' && spec.role !== 'none') ? ' <span class="badge ok">tip</span>' : ''}${mech !== 'fixed' ? ` <span class="badge warn">${mech}</span>` : ''}</span><span class="pm" data-mass-of="${esc(name)}"></span></summary>
   <div class="body">
-    <div class="muted" style="font-size:13px">${spec.file ? 'CAD file: ' + esc(spec.file) : 'Library: ' + esc(t?.label || spec.template)}</div>
+    <div class="muted" style="font-size:13px">${spec.file ? 'CAD file: ' + esc(spec.file) : spec.features ? 'Modeled with features' : 'Library: ' + esc(t?.label || spec.template)}</div>
     ${F('Material', select(`${P}.material`, mat, [...Object.entries(lib.materials).map(([k, v]) => [k, v.label]), ...(mat === 'custom' ? [['custom', 'Custom']] : [])]))}
     ${F('Mass override', input(`${P}.mass`, spec.mass, 'num', 'placeholder="from material" '), 'Weigh the real part and enter grams. The density is fitted to match.')}
     ${F('Friction', input(`${P}.friction`, spec.friction, 'num', `placeholder="${lib.materials[mat]?.friction ?? ''}"`))}
     ${F('Floor contact', select(`${P}.role`, spec.role || (t?.role === 'tip' ? 'tip' : 'none'), [['none', 'Not the tip'], ['tip', 'Tip: touches the floor']]))}
-    ${spec.profile ? `<div class="note">Shape comes from a drawn profile. <button class="btn" data-act="profile-revert" data-part="${esc(name)}">Back to the original shape</button></div>` : ''}
+    ${spec.profile ? `<div class="sec-head"><span class="muted">Shape: drawn profile</span><button class="btn" data-act="profile-revert" data-part="${esc(name)}">Revert shape</button></div>` : ''}
     ${t && !spec.profile ? `<div class="group"><h4>Shape</h4>${t.params.map(p => p.options
       ? F(p.name.replace(/_/g, ' '), select(`${P}.params.${p.name}`, spec.params?.[p.name] ?? p.default, p.options.map(o => [o, o.replace(/_/g, ' ')])), p.help)
       : F(p.name.replace(/_/g, ' ') + (p.unit ? ` (${p.unit})` : ''), input(`${P}.params.${p.name}`, spec.params?.[p.name], typeof p.default === 'string' ? 'str' : 'num', `placeholder="${esc(p.default ?? 'auto')}"`), p.help)).join('')}</div>` : ''}
@@ -1331,13 +1351,13 @@ function setMech(name, mech) {
 /* ---------- check ---------- */
 function durabilityHTML(d) {
   if (!d) return '';
-  const cls = v => v === 'ok' ? 'ok' : v === 'warn' ? 'warn' : v === 'fail' ? 'fail' : '';
-  return `<section><div class="sec-head"><h3>Durability</h3><span class="badge ${cls(d.verdict)}">${esc((d.verdict || '').toUpperCase())}</span></div>
-    <p class="muted">At a ${fmt(d.force, 0)} N hit (${esc(d.force_source || '')}). ${esc(d.note || '')}</p>
-    <div class="row-2" style="grid-template-columns:auto 1fr;align-items:center;margin-bottom:6px"><label class="vb-l" for="dur-force">Test another hit (N)</label><div style="display:flex;gap:6px"><input id="dur-force" type="text" inputmode="decimal" value="${fmt(d.force, 0)}"><button class="btn" data-act="dur-run">Recheck</button></div></div>
-    <div class="table-scroll"><table><thead><tr><th>Part</th><th>Material</th><th class="n">Contact MPa</th><th class="n">Bending MPa</th><th class="n">Yield MPa</th><th class="n">Safety</th><th></th></tr></thead><tbody>
-    ${(d.parts || []).map(p => `<tr title="${esc(p.msg)}"><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td class="n">${fmt(p.contact_mpa, 0)}</td><td class="n">${p.bending_mpa != null ? fmt(p.bending_mpa, 0) : '–'}</td><td class="n">${fmt(p.yield_mpa, 0)}</td><td class="n">${fmt(p.safety_factor, 2)}</td><td><span class="badge ${cls(p.verdict)}">${esc(p.verdict)}</span></td></tr>`).join('')}</tbody></table></div>
-    <ul class="list">${(d.parts || []).filter(p => p.verdict !== 'ok').map(p => `<li><span class="badge ${cls(p.verdict)}">${esc(p.name)}</span><span>${esc(p.msg)}</span></li>`).join('')}</ul></section>`;
+  const v = (x, k = 0) => x == null ? '–' : fmt(x, k);
+  return `<section id="dur-sec"><div class="sec-head"><h3>Durability${hlp('make-durability', 'durability')}</h3></div>
+    <div class="row-2" style="grid-template-columns:auto auto 1fr;align-items:center;margin-bottom:6px"><label class="vb-l" for="dur-force">Hit force (N)</label><div style="display:flex;gap:6px"><input id="dur-force" type="text" inputmode="decimal" value="${fmt(d.force, 0)}" style="width:80px"><button class="btn" data-act="dur-run">Recheck</button></div><span class="muted">${esc(d.force_source || '')}</span></div>
+    ${(d.parts || []).length ? `<div class="table-scroll"><table class="sortable"><thead><tr>${th('Part', '', false)}${th('Material', '', false)}${th('Contact MPa', 'Hertz line-contact pressure at the outermost edge against steel')}${th('Dent MPa', 'Pressure where the material starts to dent: 1.6 × yield')}${th('Bending MPa', 'Cantilever bending stress at the blade root')}${th('Yield MPa', 'Material yield strength')}${th('SF contact', 'Dent pressure / contact pressure')}${th('SF bending', 'Yield / bending stress')}${th('SF', 'Lower of the two safety factors')}${th('Edge r mm', 'Fitted radius of the hitting edge')}${th('Root w×h mm', 'Blade root cross-section')}</tr></thead><tbody>
+    ${d.parts.map(p => p.verdict === 'unknown' ? `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td colspan="9" class="muted">open mesh, not computed</td></tr>`
+      : `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td class="n">${v(p.contact_mpa)}</td><td class="n">${v(p.dent_mpa)}</td><td class="n">${v(p.bending_mpa)}</td><td class="n">${v(p.yield_mpa)}</td><td class="n">${v(p.sf_contact, 2)}</td><td class="n">${v(p.sf_bending, 2)}</td><td class="n"><b>${v(p.safety_factor, 2)}</b></td><td class="n">${v(p.edge_radius, 2)}</td><td class="n">${p.root_width != null ? `${fmt(p.root_width, 2)}×${fmt(p.root_height, 2)}` : '–'}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="empty">No part reaches the outer edge.</p>'}</section>`;
 }
 
 async function renderBalance() {
@@ -1345,30 +1365,43 @@ async function renderBalance() {
   try {
     const b = await call('GET', `beys/${encodeURIComponent(S.id)}/balance`);
     if (!$('#bal-body')) return;
-    el.innerHTML = `<p>${esc(b.msg)}</p>${b.note ? `<p class="muted">${esc(b.note)}</p>` : ''}
-      ${(b.suggestions || []).map(x => `<div class="note"><b>${x.kind === 'add' ? 'Add' : 'Drill'}, ${x.planes} plane${x.planes > 1 ? 's' : ''}</b>: ${esc(x.msg)}<br><span class="muted">Leaves ${fmt(x.residual?.imbalance_gmm, 4)} g·mm and ${fmt(x.residual?.axis_tilt, 3)}° tilt.</span>${x.kind === 'add' ? `<div class="actions" style="margin-top:6px"><button class="btn" data-act="bal-apply" data-i="${x.index}">Add this counterweight</button></div>` : ''}</div>`).join('')}`;
+    const sg = b.suggestions || [];
+    const rows = sg.map(x => x.items.map((it, j) => `<tr${j ? '' : ' class="grp"'}>${j ? '' : `<td rowspan="${x.items.length}">${x.kind === 'add' ? 'Add' : 'Drill'}</td><td rowspan="${x.items.length}" class="n">${x.planes}</td>`}<td>${esc(x.host)}</td><td class="n">${fmt(it.mass_g, 3)}</td><td class="n">${fmt(it.r, 1)}</td><td class="n">${fmt(it.angle, 0)}</td><td class="n">${fmt(it.z, 2)}</td><td>${esc(it.side)}</td><td class="n">${fmt(it.dia, 1)}</td><td class="n">${fmt(it.height ?? it.depth, 2)}</td>${j ? '' : `<td rowspan="${x.items.length}" class="n">${fmt(x.residual?.imbalance_gmm, 4)}</td><td rowspan="${x.items.length}" class="n">${fmt(x.residual?.axis_tilt, 3)}</td><td rowspan="${x.items.length}">${x.kind === 'add' ? `<button class="chip" data-act="bal-apply" data-i="${x.index}">Apply</button>` : ''}</td>`}</tr>`).join('')).join('');
+    el.innerHTML = `<div class="stat-grid">${stat(fmt(b.imbalance_gmm, 4), 'Imbalance g·mm', 'Total mass × center of mass offset from the spin axis')}${stat(fmt(b.com_offset_um, 1), 'CoM offset µm', 'Center of mass distance from the spin axis')}${stat(fmt(b.axis_tilt, 3), 'Axis tilt °', 'Angle between the principal axis and the spin axis')}</div>
+      ${sg.length ? `<div class="table-scroll" style="margin-top:8px"><table><thead><tr>${th('Op', '', false)}${th('Planes', 'One plane moves the center of mass. Two planes also cancel axis tilt.')}${th('Host', 'Part that takes the weight or hole', false)}${th('Mass g', 'Added or removed mass')}${th('r mm', 'Distance from the spin axis')}${th('Angle °', 'Counterclockwise from +X, seen from above')}${th('z mm', 'Height above the tip')}${th('Side', '', false)}${th('Ø mm', 'Counterweight or hole diameter')}${th('h mm', 'Counterweight height or hole depth')}${th('Resid. g·mm', 'Predicted imbalance after this operation')}${th('Resid. tilt °', 'Predicted axis tilt after this operation')}<th><span class="sr">Apply</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<p class="empty">${b.imbalance_gmm < .005 && b.axis_tilt < .05 ? 'No operation computed: under 0.005 g·mm and 0.05°.' : 'No rigid closed host part.'}</p>`}`;
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
 
+function limitRows(c) {
+  const ch = c.rules.find(r => /^Channels used/.test(r.msg));
+  return c.limits.map(l => `<tr><td>${esc(l.label)} ${l.kind}</td><td class="n">${fmt(l.value, 2)} ${esc(l.unit)}</td><td class="n">${fmt(l.limit, 2)} ${esc(l.unit)}</td><td><span class="badge ${l.ok ? 'ok' : 'fail'}">${l.ok ? 'Pass' : 'Fail'}</span></td></tr>`).join('')
+    + (ch ? `<tr><td>Channels</td><td class="n">${esc(ch.msg.replace(/^Channels used: /, '').replace(/ \(.*$/, ''))}</td><td class="n">1 to 16</td><td><span class="badge ${ch.ok ? 'ok' : 'fail'}">${ch.ok ? 'Pass' : 'Fail'}</span></td></tr>` : '');
+}
+
+function printRows(c) {
+  const v = (x, k = 2) => x == null ? '–' : fmt(x, k);
+  return c.parts.map(p => { const q = p.dfm_data || {}; return `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td title="${esc(p.process_label)}">${esc(p.process_label.match(/\(([^)]+)\)/)?.[1] || p.process_label)}</td><td class="n">${fmt(p.mass, 2)}</td><td class="n">${v(q.wall_mm)}</td><td class="n">${v(q.min_wall_mm)}</td><td class="n">${v(q.good_wall_mm)}</td><td class="n">${v(q.support_mm2, 0)}</td><td>${esc(q.orient || '–')}</td><td class="n">${q.voids ?? 0}</td><td>${q.watertight === false ? 'No' : 'Yes'}</td></tr>`; }).join('');
+}
+
 async function renderCheck(el) {
-  if (!S.id) { el.innerHTML = '<h2>Check</h2><p class="muted">Pick a bey first.</p>'; return; }
+  if (!S.id) { el.innerHTML = '<h2>Check</h2><p class="empty">No bey open.</p>'; return; }
   el.innerHTML = `<h2>Check</h2><p class="muted">Checking ${esc(S.cfg?.name || S.id)}…</p>`;
   const rules = $('#check-rules')?.value;
   try {
     const c = await call('GET', `beys/${encodeURIComponent(S.id)}/check${rules ? '?rules=' + rules : ''}`);
     if (S.tab !== 'check') return;
     setTimeout(renderBalance, 0);
+    const rs = rules || (typeof S.cfg.rules === 'string' ? S.cfg.rules : 'open');
     el.innerHTML = `
-    <div class="sec-head"><h2>${esc(c.name)}</h2><span class="badge ${c.ok ? 'ok' : 'fail'}">${c.ok ? 'Ready to make' : 'Needs fixes'}</span></div>
-    <div class="stat-grid"><div class="stat"><b>${c.mass} g</b><span>mass</span></div><div class="stat"><b>${c.diameter} mm</b><span>diameter</span></div><div class="stat"><b>${c.height} mm</b><span>height</span></div>
-    <div class="stat"><b>${c.wobble_rpm}</b><span>wobble-out rpm</span></div><div class="stat"><b>${c.ratio}</b><span>Iz / I⊥ (higher spins steadier)</span></div><div class="stat"><b>${c.imbalance_gmm}</b><span>imbalance g·mm</span></div></div>
-    <section><h3>Rules and balance</h3><ul class="list">${c.rules.map(r => `<li><span class="badge ${r.ok ? 'ok' : r.advice ? 'warn' : 'fail'}">${r.ok ? 'Pass' : r.advice ? 'Note' : 'Fail'}</span><span>${esc(r.msg)}</span></li>`).join('')}</ul></section>
+    <div class="sec-head"><h2>${esc(c.name)}</h2><button class="btn primary" data-act="export" title="One STL per part in print orientation, REPORT.md and bey.toml">Print files</button><p hidden id="chk-done"></p></div>
+    <div class="stat-grid s4">${stat(fmt(c.mass, 2) + ' g', 'Mass')}${stat(fmt(c.diameter, 2) + ' mm', 'Diameter', 'Moving parts at full travel')}${stat(fmt(c.height, 2) + ' mm', 'Height')}${stat(fmt(c.com_height, 2) + ' mm', 'CoM height', 'Center of mass above the tip')}
+    ${stat(Number(c.wobble_rpm).toLocaleString(), 'Wobble-out rpm', 'Spin below which the bey cannot stay upright')}${stat(fmt(c.ratio, 3), 'Iz / I⊥', 'Spin inertia over tilt inertia')}${stat(fmt(c.imbalance_gmm, 3), 'Imbalance g·mm', 'Total mass × center of mass offset')}${stat(fmt(c.axis_tilt, 3) + '°', 'Axis tilt', 'Principal axis against the spin axis')}</div>
+    <section><div class="sec-head"><h3>Rules${hlp('make-rules', 'rules')}</h3><label class="sr" for="check-rules">Ruleset</label><select id="check-rules" style="width:auto">${Object.entries(S.lib.rulesets).map(([k, v]) => opt(k, v.label, rs)).join('')}</select></div>
+      ${c.limits.length || c.rules.some(r => /^Channels used/.test(r.msg)) ? `<table><thead><tr>${th('Limit', '', false)}${th('Value')}${th('Limit value')}${th('Result', '', false)}</tr></thead><tbody>${limitRows(c)}</tbody></table>` : '<p class="empty">No limits in this ruleset.</p>'}</section>
     ${durabilityHTML(c.durability)}
-    <section><div class="sec-head"><h3>Balance</h3></div><div id="bal-body"><p class="muted">Checking balance…</p></div></section>
-    <section><h3>Printability</h3>${c.parts.map(p => `<h4 style="margin:12px 0 4px">${esc(p.name)} <span class="muted" style="font-weight:400">${esc(p.material)}, ${fmt(p.mass, 2)} g, ${esc(p.process_label)}</span></h4><ul class="list">${p.dfm.map(d => `<li><span class="badge ${d.level}">${d.level === 'ok' ? 'OK' : d.level === 'warn' ? 'Warning' : 'Error'}</span><span>${esc(d.msg)}</span></li>`).join('') || '<li class="muted">No checks for this process.</li>'}</ul>`).join('')}</section>
-    <section><h3>Make it</h3>${F('Check against', select('', rules || (typeof S.cfg.rules === 'string' ? S.cfg.rules : 'open'), Object.entries(S.lib.rulesets).map(([k, v]) => [k, v.label])).map((x, i) => i ? x.replace('<select', '<select id="check-rules"') : 'check-rules'))}
-      <div class="actions"><button class="btn primary" data-act="export">Download print files</button></div>
-      <p hidden id="chk-done"></p><p class="muted">One STL per part in its best print orientation, plus REPORT.md and bey.toml.</p></section>`;
+    <section><div class="sec-head"><h3>Balance${hlp('make-balance', 'balance')}</h3></div><div id="bal-body"><p class="muted">Computing…</p></div></section>
+    <section><div class="sec-head"><h3>Printability${hlp('make-print', 'printability')}</h3></div><div class="table-scroll"><table class="sortable"><thead><tr>${th('Part', '', false)}${th('Material', '', false)}${th('Process', '', false)}${th('Mass g')}${th('Wall mm', 'Thinnest wall away from edges (1st percentile)')}${th('Min mm', 'Process minimum wall')}${th('Rec. mm', 'Process recommended wall')}${th('Overhang mm²', 'Overhang area needing support in the better of the two orientations')}${th('Orient', 'Orientation with less overhang', false)}${th('Voids', 'Sealed internal voids')}${th('Closed', 'Watertight mesh', false)}</tr></thead><tbody>${printRows(c)}</tbody></table></div></section>`;
   } catch (e) { el.innerHTML = `<h2>Check</h2><div class="error-box">${esc(e.message)}</div>`; }
 }
 
@@ -1446,8 +1479,8 @@ function hitsHTML() {
   const B = S.battle, x = B?.watch != null ? B.result.results[B.watch] : null;
   if (!x?.impacts?.length) return '';
   const name = i => esc(x.beys[i]);
-  return `<h3 style="margin-top:14px">Hits in battle ${B.watch + 1}</h3><p class="muted">Pick a hit to jump to it.</p><div class="table-scroll"><table><thead><tr><th class="n">Time</th><th>Between</th><th class="n">Peak N</th><th class="n">From center mm</th><th class="n">Height mm</th></tr></thead><tbody>
-  ${x.impacts.slice(0, 300).map(h => `<tr class="click" tabindex="0" data-act="hit" data-t="${h.t_peak ?? h.t}"><td class="n">${(h.t_peak ?? h.t).toFixed(3)} s</td><td>${name(h.a)} and ${name(h.b)}</td><td class="n">${fmt(h.peak, 1)}</td><td class="n">${h.pos ? fmt(Math.hypot(h.pos[0], h.pos[1]), 1) : '–'}</td><td class="n">${h.pos ? fmt(h.pos[2], 1) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<h3 style="margin-top:14px">Hits, battle ${B.watch + 1}</h3><div class="table-scroll"><table class="sortable"><thead><tr>${th('Time s')}${th('Between', '', false)}${th('Peak N', 'Peak contact force')}${th('r mm', 'Distance from the stadium center')}${th('z mm', 'Height above the floor')}</tr></thead><tbody>
+  ${x.impacts.slice(0, 300).map(h => `<tr class="click" tabindex="0" data-act="hit" data-t="${h.t_peak ?? h.t}" title="Jump to this hit"><td class="n">${(h.t_peak ?? h.t).toFixed(3)}</td><td>${name(h.a)} / ${name(h.b)}</td><td class="n">${fmt(h.peak, 1)}</td><td class="n">${h.pos ? fmt(Math.hypot(h.pos[0], h.pos[1]), 1) : '–'}</td><td class="n">${h.pos ? fmt(h.pos[2], 1) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function readBattle() {
@@ -1457,8 +1490,9 @@ function readBattle() {
   return { beys: B.slots.map(s => { const o = Object.fromEntries(Object.entries(s).filter(([k, v]) => v !== '' && v != null && !['launcher', 'pull', 'technique'].includes(k))); if (s.launcher) { o.profile = { launcher: s.launcher, pull: s.pull || 'normal', technique: s.technique || 'flat' }; delete o.rpm; } return o; }), n: B.n, time: B.time, judge: B.judge, quality: B.quality, stadium: B.stadium, replays: Math.min(B.n, 12) };
 }
 
+const JOBN = { fea: 'FEA', media_rpm: 'Spin read', media_track: 'Tracking', media_fit: 'Fit', deck: 'Deck build', robustness: 'Robustness', optimize: 'Optimize', battle: 'Battle', stamina: 'Stamina', tournament: 'Tournament', sweep: 'Sweep', combos: 'Combos', calibrate: 'Calibration', wear: 'Wear', meta: 'Meta', match: 'Match' };
 async function runJob(kind, params, progEl) {
-  const j = await call('POST', 'jobs', { kind, params });
+  const j = await call('POST', 'jobs', { kind, params }), t0 = performance.now();
   progEl.innerHTML = `<div class="progress" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="muted" id="prog-txt">Starting…</p>`;
   let fails = 0;
   for (;;) {
@@ -1469,35 +1503,40 @@ async function runJob(kind, params, progEl) {
     const pct = s.total ? Math.round(100 * s.done / s.total) : 0;
     const bar = $('.progress', progEl); if (bar) { bar.firstChild.style.width = pct + '%'; bar.setAttribute('aria-valuenow', pct); }
     const txt = $('#prog-txt', progEl); if (txt) txt.textContent = s.total ? `${s.done} of ${s.total} simulations` : 'Starting…';
-    status(`${kind}: ${s.done}/${s.total || '?'}`);
-    if (s.state === 'done') { progEl.innerHTML = ''; status(`${kind} finished`); return { ...s.result, job: j.id }; }
+    status(`${JOBN[kind] || kind} ${s.done}/${s.total || '?'}`);
+    if (s.state === 'done') { progEl.innerHTML = ''; status(`${JOBN[kind] || kind} done, ${Math.round((performance.now() - t0) / 1000)} s`); return { ...s.result, job: j.id }; }
     if (s.state === 'error') { progEl.innerHTML = `<div class="error-box">${esc(s.error)}</div>`; status(''); throw new Error(s.error); }
   }
 }
 
 function renderBattleResults() {
   const el = P('hits'); if (!el) return;
-  if (!S.battle?.result) { el.innerHTML = '<p class="empty">Battle results and every hit show up here after you run battles.</p>'; return; }
+  if (!S.battle?.result) { el.innerHTML = '<p class="empty">No battles run yet.</p>'; return; }
   const r = S.battle.result, s = r.summary;
-  el.innerHTML = `<h3>Results</h3>
-  <table><thead><tr><th>Bey</th><th class="n">Wins</th><th class="n">Points</th><th>How</th></tr></thead><tbody>
+  el.innerHTML = `<div class="sec-head"><h3>Results${hlp('sim-hits', 'results')}</h3></div>
+  <div class="stat-grid s4">${stat(r.results.length, 'Battles')}${stat(s.draws, 'Draws')}${stat(s.avg_time + ' s', 'Mean time')}${stat(s.avg_hits, 'Mean hits')}${stat(s.peak_impact + ' N', 'Peak hit')}${stat(s.median_impact + ' N', 'Median hit')}</div>
+  <table style="margin-top:8px"><thead><tr><th>Bey</th><th class="n">Wins</th><th class="n">Points</th><th>Finishes</th></tr></thead><tbody>
   ${s.beys.map((b, i) => `<tr><td><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${S.lib.colors[i % 6]};margin-right:6px"></span>${esc(b.name)}<div class="bar" style="margin-top:4px"><i style="width:${100 * b.win_rate}%;background:${S.lib.colors[i % 6]}"></i></div></td><td class="n">${b.wins} (${Math.round(100 * b.win_rate)}%)</td><td class="n">${b.points}</td><td>${Object.entries(b.finishes).map(([k, v]) => `${esc(k)} ${v}`).join(', ') || '–'}</td></tr>`).join('')}
   </tbody></table>
-  <p class="muted">${s.draws} draws. Battles last ${s.avg_time} s on average with ${s.avg_hits} hits. Hardest hit ${s.peak_impact} N, typical ${s.median_impact} N.</p>
-  <h3 style="margin-top:14px">Battles</h3><p class="muted">Pick a battle to watch it.</p>
-  <table><thead><tr><th>#</th><th>Winner</th><th>Finish</th><th class="n">Time</th><th class="n">Hits</th></tr></thead><tbody>
-  ${r.results.map((x, k) => `<tr class="click ${S.battle.watch === k ? 'sel' : ''}" tabindex="0" data-act="watch" data-k="${k}"><td>${k + 1}</td><td>${x.winner == null ? 'Draw' : esc(x.beys[x.winner])}</td><td>${x.finish.startsWith('time') || x.winner == null ? esc(x.finish) : x.eliminations.map(e => esc(e.name) + ' ' + esc(e.how)).join(', ')}</td><td class="n">${x.time} s</td><td class="n">${x.hits}</td></tr>`).join('')}
-  </tbody></table>${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
+  <h3 style="margin-top:14px">Battles</h3>
+  <div class="table-scroll"><table class="sortable"><thead><tr>${th('#')}${th('Winner', '', false)}${th('Finish', '', false)}${th('Time s')}${th('Hits')}</tr></thead><tbody>
+  ${r.results.map((x, k) => `<tr class="click ${S.battle.watch === k ? 'sel' : ''}" tabindex="0" data-act="watch" data-k="${k}" title="Watch battle ${k + 1}"><td class="n">${k + 1}</td><td>${x.winner == null ? 'Draw' : esc(x.beys[x.winner])}</td><td>${x.finish.startsWith('time') || x.winner == null ? esc(x.finish) : x.eliminations.map(e => esc(e.name) + ' ' + esc(e.how)).join(', ')}</td><td class="n">${x.time}</td><td class="n">${x.hits}</td></tr>`).join('')}
+  </tbody></table></div>${burstHTML(r)}${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
+}
+function burstHTML(r) {
+  const rows = r.summary.beys.map((b, i) => { const xs = r.results.map(x => (x.burst || []).find(y => y.bey === i)).filter(Boolean); return xs.length ? { name: b.name, n: xs.length, burst: xs.filter(x => x.burst_t != null).length, clicks: xs.reduce((a, x) => a + x.clicks, 0) / xs.length, of: xs[0].of, peak: Math.max(...xs.map(x => x.peak_deg)), deg: xs[0].click_deg, tq: xs[0].torque_nmm, t: xs.filter(x => x.burst_t != null).map(x => x.burst_t) } : null; }).filter(Boolean);
+  if (!rows.length) return '';
+  return `<h3 style="margin-top:14px">Burst lock${tip('Layer clicks reached per battle. Each click is one tooth of rotation against the spin; the layer bursts at the last click.')}</h3><table><thead><tr><th>Bey</th><th class="n">Bursts</th><th class="n">Clicks${tip('Mean clicks reached per battle, out of the clicks it takes to burst')}</th><th class="n">Peak °</th><th class="n">Burst time s</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.burst} of ${x.n}</td><td class="n">${fmt(x.clicks, 2)} of ${x.of}</td><td class="n">${fmt(x.peak, 1)}</td><td class="n">${x.t.length ? fmt(x.t.reduce((a, b) => a + b, 0) / x.t.length, 2) : '–'}</td></tr>`).join('')}</tbody></table>`;
 }
 function modeEventsHTML() {
   const ev = WEARMOD && V.result ? WEARMOD.gimmickEventsForTimeline(V.result) : [];
   if (!ev.length) return '';
-  return `<h3 style="margin-top:14px">Gimmicks</h3><table><thead><tr><th class="n">Time</th><th>Bey</th><th>What happened</th></tr></thead><tbody>${ev.map(x => `<tr class="click" tabindex="0" data-act="seek-t" data-t="${x.t}"><td class="n">${fmt(x.t, 2)} s</td><td>${esc(S.battle?.result?.summary?.beys?.[x.bey]?.name ?? 'Bey ' + (x.bey + 1))}</td><td>${esc(x.label)}</td></tr>`).join('')}</tbody></table>`;
+  return `<h3 style="margin-top:14px">Gimmicks</h3><table><thead><tr><th class="n">Time</th><th>Bey</th><th>Event</th></tr></thead><tbody>${ev.map(x => `<tr class="click" tabindex="0" data-act="seek-t" data-t="${x.t}"><td class="n">${fmt(x.t, 2)} s</td><td>${esc(S.battle?.result?.summary?.beys?.[x.bey]?.name ?? 'Bey ' + (x.bey + 1))}</td><td>${esc(x.label)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 async function watch(k) {
   const B = S.battle, r = B.result;
-  if (k >= (r.params.replays ?? 0)) { status('No replay was recorded for that battle. Replays are kept for the first 12.'); return; }
+  if (k >= (r.params.replays ?? 0)) { status(`No replay for battle ${k + 1}, first 12 kept`); return; }
   B.watch = k; B.replayOn = true; renderBattleResults();
   status('Loading replay…');
   const rep = await call('GET', `jobs/${r.job}/replay/${k}`);
@@ -1515,14 +1554,13 @@ function renderLab(el) {
   const tabs = [['optimize', 'Optimize'], ['robust', 'Robustness'], ['stamina', 'Stamina test'], ['tournament', 'Tournament'], ['sweep', 'Sweep a setting'], ['combos', 'Combo finder'], ['calibrate', 'Calibrate']];
   let body = '';
   const sel = S.labSel || (S.id ? [S.id] : []);
-  if (sub === 'stamina') body = `<p class="muted">Each bey spins alone. See how long it lasts and how far it drifts.</p><h3>Beys</h3>${beyChecks(sel)}
+  if (sub === 'stamina') body = `<h3>Beys</h3>${beyChecks(sel)}
     ${field('Launch rpm', '<input id="lab-rpm" type="number" value="6500">', '', 'lab-rpm')}${field('Runs each', '<input id="lab-n" type="number" value="3" min="1">', '', 'lab-n')}${field('Time limit (s)', '<input id="lab-time" type="number" value="600">', '', 'lab-time')}
     <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div>${field('Accuracy', `<select id="lab-q">${opt('fast', 'Fast', 'fast')}${opt('normal', 'Normal', '')}</select>`, '', 'lab-q')}`;
-  if (sub === 'tournament') body = `<p class="muted">Every bey battles every other bey from both sides.</p><h3>Beys</h3>${beyChecks(sel)}
+  if (sub === 'tournament') body = `<h3>Beys</h3>${beyChecks(sel)}
     ${field('Battles per pair', '<input id="lab-n" type="number" value="4" min="2">', '', 'lab-n')}${field('Launch rpm', '<input id="lab-rpm" type="number" value="7000">', '', 'lab-rpm')}${field('Time limit (s)', '<input id="lab-time" type="number" value="60">', '', 'lab-time')}
     <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div>${field('Accuracy', `<select id="lab-q">${opt('fast', 'Fast', 'fast')}${opt('normal', 'Normal', '')}</select>`, '', 'lab-q')}`;
-  if (sub === 'sweep') body = `<p class="muted">Battle two beys again and again while one setting changes.</p>
-    ${field('Bey A', `<select id="sw-a">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, '', 'sw-a')}${field('Bey B', `<select id="sw-b">${S.beys.map(b => opt(b.id, b.name, S.beys.find(x => x.id !== S.id)?.id)).join('')}</select>`, '', 'sw-b')}
+  if (sub === 'sweep') body = `    ${field('Bey A', `<select id="sw-a">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, '', 'sw-a')}${field('Bey B', `<select id="sw-b">${S.beys.map(b => opt(b.id, b.name, S.beys.find(x => x.id !== S.id)?.id)).join('')}</select>`, '', 'sw-b')}
     ${field('Change', `<select id="sw-path">${[['beys.0.rpm', 'Bey A launch rpm'], ['beys.1.rpm', 'Bey B launch rpm'], ['beys.0.tilt', 'Bey A launch tilt'], ['beys.0.style', 'Bey A launch style'], ['stadium.grip', 'Floor grip'], ['stadium.depth', 'Stadium depth'], ['stadium.radius', 'Stadium radius'], ['time', 'Time limit']].map(([k, l]) => opt(k, l, '')).join('')}</select>`, '', 'sw-path')}
     ${field('Values', '<input id="sw-values" type="text" value="5000, 6000, 7000, 8000, 9000">', 'Comma separated', 'sw-values')}${field('Battles each', '<input id="lab-n" type="number" value="6">', '', 'lab-n')}
     ${field('Launch rpm', '<input id="lab-rpm" type="number" value="7000">', 'For beys the sweep does not change', 'lab-rpm')}${field('Time limit (s)', '<input id="lab-time" type="number" value="60">', '', 'lab-time')}
@@ -1530,10 +1568,9 @@ function renderLab(el) {
   if (sub === 'combos') {
     const base = S.labBase || S.id;
     const partsOf = S.beys.flatMap(b => b.partNames?.map(p => [b, p]) || []);
-    body = `<p class="muted">Pick parts from any bey in your collection. Every combination is checked, spin tested and battled.</p>
-    ${field('Base bey', `<select id="cb-base">${S.beys.map(b => opt(b.id, b.name, base)).join('')}</select>`, '', 'cb-base')}
+    body = `    ${field('Base bey', `<select id="cb-base">${S.beys.map(b => opt(b.id, b.name, base)).join('')}</select>`, '', 'cb-base')}
     <div id="cb-slots"><p class="muted">Loading parts…</p></div>
-    <h3 style="margin-top:12px">Also try stock parts</h3><p class="muted">Each pick is swapped in whole, mechanism included.</p>
+    <h3 style="margin-top:12px">Stock parts${tip('Each pick swaps in whole, mechanism included')}</h3>
     <div id="cb-stock">${['tip', 'track', 'wheel', 'ring'].map(k => field({ tip: 'Tips', track: 'Tracks', wheel: 'Wheels', ring: 'Energy rings' }[k], `<select id="cbs-${k}" multiple size="4" data-stock="${k}"></select>`, '', 'cbs-' + k)).join('')}</div>
     ${field('Opponent', `<select id="cb-opp"><option value="">None, stamina only</option>${S.beys.map(b => opt(b.id, b.name, '')).join('')}</select>`, '', 'cb-opp')}
     ${field('Runs each', '<input id="lab-n" type="number" value="3">', '', 'lab-n')}${field('Launch rpm', '<input id="lab-rpm" type="number" value="7000">', '', 'lab-rpm')}
@@ -1541,14 +1578,13 @@ function renderLab(el) {
   }
   if (sub === 'robust') {
     const L = S.launchers;
-    body = `<p class="muted">Real launches vary. This runs your bey over many launches sampled from a launcher and a person's technique, then shows how often it still wins and where its winning launch window is.</p>
-    ${field('Bey', `<select id="rb-bey">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, '', 'rb-bey')}
+    body = `    ${field('Bey', `<select id="rb-bey">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, '', 'rb-bey')}
     ${field('Opponent', `<select id="rb-opp"><option value="">None, stamina only</option>${S.beys.map(b => opt(b.id, b.name, S.beys.find(x => x.id !== S.id)?.id)).join('')}</select>`, '', 'rb-opp')}
     ${field('Launcher', `<select id="rb-launcher">${rbLaunchers(S.id)}</select>`, 'Only launchers that fit the bey\'s spin direction', 'rb-launcher')}
     ${field('Pull', `<select id="rb-pull">${launchOpts(L?.profile.pull, 'pull')}</select>`, '', 'rb-pull')}
     ${field('Technique', `<select id="rb-tech">${launchOpts(L?.profile.technique, 'technique')}</select>`, '', 'rb-tech')}
     ${field('Grip', `<select id="rb-grip">${launchOpts(L?.profile.grip, 'grip')}</select>`, '', 'rb-grip')}
-    ${field('Consistency', `<input id="rb-cons" type="range" min="0" max="1" step="0.05" value="${L?.profile.consistency ?? .7}" style="accent-color:var(--accent)">`, 'Left: shaky beginner. Right: tournament player.', 'rb-cons')}
+    ${field('Consistency', `<input id="rb-cons" type="range" min="0" max="1" step="0.05" value="${L?.profile.consistency ?? .7}" style="accent-color:var(--accent)">`, '0: widest launch spread. 1: tightest.', 'rb-cons')}
     ${field('Launches', '<input id="lab-n" type="number" value="40" min="8">', '', 'lab-n')}${field('Time limit (s)', '<input id="lab-time" type="number" value="30">', '', 'lab-time')}
     <input id="lab-rpm" type="hidden" value="0">
     <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div>${field('Accuracy', `<select id="lab-q">${opt('fast', 'Fast', 'fast')}${opt('normal', 'Normal', '')}</select>`, '', 'lab-q')}`;
@@ -1556,11 +1592,10 @@ function renderLab(el) {
   if (sub === 'optimize') {
     const c = S.cfg || {}, paths = knobPaths(c);
     S.opKnobs = S.opKnobs || defaultKnobs(c, paths);
-    body = `<p class="muted">Pick settings to vary and a goal. The optimizer simulates designs, keeps the ones inside your rules, and homes in on the best.</p>
-    ${field('Bey', `<select id="op-bey">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, 'Knob suggestions come from the bey open in Design', 'op-bey')}
+    body = `    ${field('Bey', `<select id="op-bey">${S.beys.map(b => opt(b.id, b.name, S.id)).join('')}</select>`, 'Knob paths come from the bey open in Design', 'op-bey')}
     <div class="sec-head" style="margin-top:8px"><h3>Knobs</h3><button class="btn" data-act="op-add">Add knob</button></div>
     <datalist id="op-paths">${paths.map(([p, v]) => `<option value="${esc(p)}">${esc(p)} = ${esc(v)}</option>`).join('')}</datalist>
-    <div id="op-knobs">${S.opKnobs.map((k, i) => `<div class="var-row" style="grid-template-columns:2.2fr 1fr 1fr .8fr auto"><input type="text" list="op-paths" aria-label="Knob ${i + 1} setting" data-op="${i}" data-k="path" value="${esc(k.path)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} min" data-op="${i}" data-k="min" value="${esc(k.min)}" placeholder="min"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} max" data-op="${i}" data-k="max" value="${esc(k.max)}" placeholder="max"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} step" data-op="${i}" data-k="step" value="${esc(k.step ?? '')}" placeholder="step"><button class="btn icon" data-act="op-del" data-i="${i}" aria-label="Remove knob ${i + 1}">✕</button></div>`).join('') || '<p class="muted">Add at least one knob.</p>'}</div>
+    <div id="op-knobs">${S.opKnobs.map((k, i) => `<div class="var-row" style="grid-template-columns:2.2fr 1fr 1fr .8fr auto"><input type="text" list="op-paths" aria-label="Knob ${i + 1} setting" data-op="${i}" data-k="path" value="${esc(k.path)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} min" data-op="${i}" data-k="min" value="${esc(k.min)}" placeholder="min"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} max" data-op="${i}" data-k="max" value="${esc(k.max)}" placeholder="max"><input type="text" inputmode="decimal" aria-label="Knob ${i + 1} step" data-op="${i}" data-k="step" value="${esc(k.step ?? '')}" placeholder="step"><button class="btn icon" data-act="op-del" data-i="${i}" aria-label="Remove knob ${i + 1}">✕</button></div>`).join('') || '<p class="empty">No knobs.</p>'}</div>
     <h3 style="margin-top:10px">Goal</h3>
     ${field('Maximize', `<select id="op-goal">${opt('stamina', 'Stamina (spin time)', S.opGoal)}${opt('win_rate', 'Win rate against opponents', S.opGoal)}${opt('weighted', 'Both, weighted', S.opGoal)}</select>`, '', 'op-goal')}
     ${field('Opponents', `<select id="op-opp" multiple size="4">${S.beys.filter(b => b.id !== S.id).map(b => opt(b.id, b.name, '')).join('')}</select>`, 'For win rate. Hold Cmd or Ctrl to pick several.', 'op-opp')}
@@ -1568,22 +1603,20 @@ function renderLab(el) {
     <h3 style="margin-top:10px">Limits</h3>
     ${field('Max mass (g)', '<input id="op-maxm" type="text" inputmode="decimal" placeholder="from the class rules">', '', 'op-maxm')}${field('Max diameter (mm)', '<input id="op-maxd" type="text" inputmode="decimal" placeholder="from the class rules">', '', 'op-maxd')}
     <h3 style="margin-top:10px">Budget</h3>
-    ${field('Designs to simulate', '<input id="op-budget" type="number" value="24" min="4">', 'Illegal designs are rejected without simulating and do not count', 'op-budget')}${field('Runs per design', '<input id="lab-n" type="number" value="2" min="1">', '', 'lab-n')}
-    ${field('Launch rpm', '<input id="lab-rpm" type="number" value="7000">', '', 'lab-rpm')}${field('Time limit (s)', '<input id="lab-time" type="number" value="40">', 'Spin still going at the limit is projected forward', 'lab-time')}
+    ${field('Designs to simulate', '<input id="op-budget" type="number" value="24" min="4">', 'Designs outside the limits are skipped and not counted', 'op-budget')}${field('Runs per design', '<input id="lab-n" type="number" value="2" min="1">', '', 'lab-n')}
+    ${field('Launch rpm', '<input id="lab-rpm" type="number" value="7000">', '', 'lab-rpm')}${field('Time limit (s)', '<input id="lab-time" type="number" value="40">', 'Spin left at the limit is extrapolated', 'lab-time')}
     <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div>${field('Accuracy', `<select id="lab-q">${opt('fast', 'Fast', 'fast')}${opt('normal', 'Normal', '')}</select>`, '', 'lab-q')}`;
   }
   if (sub === 'calibrate') {
     S.calRows = S.calRows || [{ bey: S.id || S.beys[0]?.id, rpm: 7000, seconds: '' }];
-    body = `<p>Time a few real beys with a stopwatch in your stadium, with your launcher. beysim fits its friction model to match, then uses that everywhere.</p>
-    <p class="muted">Use beys you own and have modeled. Mix flat tips (like RF) and point tips (like S, B, WD) to fit both settings. Launch rpm is an estimate: string launchers reach about 8000 to 10000 rpm.</p>
-    <div id="cal-rows">${S.calRows.map((r, i) => `<div class="row-3" style="grid-template-columns:2fr 1fr 1fr auto;margin:6px 0"><select aria-label="Bey ${i + 1}" data-cal="${i}" data-k="bey">${S.beys.map(b => opt(b.id, b.name, r.bey)).join('')}</select><input type="number" aria-label="Launch rpm" data-cal="${i}" data-k="rpm" value="${r.rpm}"><input type="number" step="any" aria-label="Measured seconds" placeholder="seconds" data-cal="${i}" data-k="seconds" value="${r.seconds}"><button class="btn icon" data-act="cal-rm" data-i="${i}" aria-label="Remove row ${i + 1}">✕</button></div>`).join('')}</div>
-    <div class="actions"><button class="btn" data-act="cal-add">Add a measurement</button><button class="btn" data-act="cal-reset">Reset to defaults</button></div>
-    <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div><p class="muted" id="cal-now"></p>`;
+    body = `<h3>Measurements${tip('Bey, launch rpm and stopwatch spin time')}</h3>    <div id="cal-rows">${S.calRows.map((r, i) => `<div class="row-3" style="grid-template-columns:2fr 1fr 1fr auto;margin:6px 0"><select aria-label="Bey ${i + 1}" data-cal="${i}" data-k="bey">${S.beys.map(b => opt(b.id, b.name, r.bey)).join('')}</select><input type="number" aria-label="Launch rpm" data-cal="${i}" data-k="rpm" value="${r.rpm}"><input type="number" step="any" aria-label="Measured seconds" placeholder="seconds" data-cal="${i}" data-k="seconds" value="${r.seconds}"><button class="btn icon" data-act="cal-rm" data-i="${i}" aria-label="Remove row ${i + 1}">✕</button></div>`).join('')}</div>
+    <div class="actions"><button class="btn" data-act="cal-add">Add row</button><button class="btn" data-act="cal-reset">Reset</button></div>
+    <div id="lab-st">${stadiumHTML('lab', { preset: 'classic' })}</div><dl class="kv" id="cal-now"></dl>`;
   }
-  el.innerHTML = `<h2>Lab</h2><div class="subtabs" role="tablist">${tabs.map(([k, l]) => `<button class="chip" role="tab" aria-pressed="${k === sub}" aria-selected="${k === sub}" data-act="lab" data-k="${k}">${l}</button>`).join('')}</div>
+  el.innerHTML = `<h2>Lab${hlp({ optimize: 'analyze-optimizer', robust: 'analyze-robustness', stamina: 'analyze-stamina', tournament: 'analyze-tournament', sweep: 'analyze-sweep', combos: 'analyze-combos', calibrate: 'analyze-calibrate' }[sub], 'this analysis')}</h2><div class="subtabs" role="tablist">${tabs.map(([k, l]) => `<button class="chip" role="tab" aria-pressed="${k === sub}" aria-selected="${k === sub}" data-act="lab" data-k="${k}">${l}</button>`).join('')}</div>
   ${body}<div class="actions"><button class="btn primary" data-act="run-lab">Run</button></div><div id="lab-progress"></div><section id="lab-results"></section>`;
   if (sub === 'combos') loadComboSlots();
-  if (sub === 'calibrate') call('GET', 'calibration').then(c => { const e = $('#cal-now'); if (e) e.textContent = `Current: flat tip friction ×${c.flat_scale}, point tip friction ×${c.point_scale}.`; });
+  if (sub === 'calibrate') call('GET', 'calibration').then(c => { const e = $('#cal-now'); if (e) e.innerHTML = `<dt>Flat tip friction</dt><dd>×${c.flat_scale}</dd><dt>Point tip friction</dt><dd>×${c.point_scale}</dd>`; });
   if (S.labResult?.kind === sub || (S.labResult && sub === 'combos' && S.labResult.kind === 'combos')) renderLabResults();
 }
 
@@ -1615,10 +1648,10 @@ async function loadComboSlots() {
   const all = await Promise.all(S.beys.map(async b => ({ b, cfg: (await call('GET', `beys/${encodeURIComponent(b.id)}?light=1`)).cfg })));
   S.comboSrc = all;
   const baseCfg = all.find(x => x.b.id === base).cfg;
-  $('#cb-slots').innerHTML = Object.keys(baseCfg.parts).map(pn => `<div class="slot"><div class="slot-head"><b style="flex:1">${esc(pn)}</b></div>
-    <label class="sr" for="cb-${esc(pn)}">Alternatives for ${esc(pn)}</label>
+  $('#cb-slots').innerHTML = Object.keys(baseCfg.parts).map(pn => `<div class="slot"><div class="slot-head"><b style="flex:1">${esc(pn)}${tip('Ctrl or Cmd picks several')}</b></div>
+    <label class="sr" for="cb-${esc(pn)}">Alternatives for ${esc(pn)}. Ctrl or Cmd picks several.</label>
     <select id="cb-${esc(pn)}" multiple size="4" data-combo="${esc(pn)}" style="margin-top:6px">${all.flatMap(({ b, cfg }) => Object.keys(cfg.parts).map(p => opt(`${b.id}|${p}`, `${b.name} › ${p}`, b.id === base && p === pn ? `${b.id}|${p}` : ''))).join('')}<option value="__none">Leave it off</option></select></div>`).join('') +
-    '<p class="muted">Hold Ctrl or Cmd to pick several parts per slot. The current part is selected.</p>';
+    '';
   $$('#cb-slots select').forEach(s => { [...s.options].forEach(o => { if (o.value === `${base}|${s.dataset.combo}`) o.selected = true; }); });
 }
 
@@ -1705,26 +1738,27 @@ function renderLabResults() {
   }
   if (r.kind === 'combos') labCharts([['scatter', 'Combos: stamina against mass', { points: r.rows.map(x => ({ x: x.mass, y: x.stamina_time, label: x.label })), xLabel: 'Mass', xUnit: 'g', yLabel: 'Stamina', yUnit: 's', frontier: true }, 320]]);
   if (r.kind === 'stamina') {
-    el.innerHTML = `<h3>Spin times</h3><table><thead><tr><th>Bey</th><th class="n">Average</th><th class="n">Range</th><th class="n">Drift</th></tr></thead><tbody>${[...r.rows].sort((a, b) => b.avg_time - a.avg_time).map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.avg_time} s</td><td class="n">${fmt(x.min_time)} to ${fmt(x.max_time)} s</td><td class="n">${x.avg_drift} mm</td></tr>`).join('')}</tbody></table><p class="muted">Drift is the average distance from the stadium center.</p>`;
+    el.innerHTML = `<h3>Spin times</h3><table class="sortable"><thead><tr>${th('Bey', '', false)}${th('Mean s')}${th('Min s')}${th('Max s')}${th('Drift mm', 'Mean distance from the stadium center')}</tr></thead><tbody>${r.rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.avg_time}</td><td class="n">${fmt(x.min_time)}</td><td class="n">${fmt(x.max_time)}</td><td class="n">${x.avg_drift}</td></tr>`).join('')}</tbody></table>`;
     resize();
     $('#hud').innerHTML = r.rows.map((x, i) => `<div class="row"><span class="sw" style="background:${S.lib.colors[i % 6]}"></span>${esc(x.name)}<span class="big">${x.avg_time} s</span></div>`).join('');
   }
   if (r.kind === 'tournament') {
-    el.innerHTML = `<h3>Standings</h3><table><thead><tr><th>#</th><th>Bey</th><th class="n">Points</th><th class="n">Wins</th></tr></thead><tbody>${r.standings.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td class="n">${s.points}</td><td class="n">${s.wins} / ${s.games}</td></tr>`).join('')}</tbody></table>
-    <h3 style="margin-top:14px">Who beat whom</h3><p class="muted">Wins of the row bey against the column bey.</p><div style="overflow-x:auto"><table><thead><tr><th></th>${r.names.map((n, i) => `<th class="n" title="${esc(n)}">${i + 1}</th>`).join('')}</tr></thead><tbody>${r.names.map((n, i) => `<tr><td>${i + 1}. ${esc(n)}</td>${r.wins[i].map((w, j) => `<td class="n">${i === j ? '–' : `${w}/${r.games[i][j]}`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML = `<h3>Standings</h3><table class="sortable"><thead><tr>${th('Bey', '', false)}${th('Points')}${th('Wins')}${th('Games')}${th('Win %')}</tr></thead><tbody>${r.standings.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${s.points}</td><td class="n">${s.wins}</td><td class="n">${s.games}</td><td class="n">${s.games ? Math.round(100 * s.wins / s.games) : '–'}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:14px">Head to head${tip('Wins of the row bey against the column bey')}</h3><div style="overflow-x:auto"><table><thead><tr><th></th>${r.names.map((n, i) => `<th class="n" title="${esc(n)}">${i + 1}</th>`).join('')}</tr></thead><tbody>${r.names.map((n, i) => `<tr><td>${i + 1}. ${esc(n)}</td>${r.wins[i].map((w, j) => `<td class="n">${i === j ? '–' : `${w}/${r.games[i][j]}`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   if (r.kind === 'sweep') {
     const names = r.rows[0].summary.beys?.map(b => b.name) || [];
-    el.innerHTML = `<h3>${esc(r.path)}</h3><table><thead><tr><th>Value</th>${names.map(n => `<th>${esc(n)} wins</th>`).join('')}<th class="n">Draws</th></tr></thead><tbody>${r.rows.map(row => `<tr><td>${esc(row.value)}</td>${(row.summary.beys || []).map((b, i) => `<td><div class="bar"><i style="width:${100 * b.win_rate}%;background:${S.lib.colors[i % 6]}"></i></div>${Math.round(100 * b.win_rate)}%</td>`).join('')}<td class="n">${row.summary.draws ?? ''}</td></tr>`).join('')}</tbody></table>`;
+    el.innerHTML = `<h3>${esc(r.path)}</h3><table><thead><tr><th>Value</th>${names.map(n => `<th>${esc(n)} win %</th>`).join('')}<th class="n">Draws</th></tr></thead><tbody>${r.rows.map(row => `<tr><td>${esc(row.value)}</td>${(row.summary.beys || []).map((b, i) => `<td><div class="bar"><i style="width:${100 * b.win_rate}%;background:${S.lib.colors[i % 6]}"></i></div>${Math.round(100 * b.win_rate)}%</td>`).join('')}<td class="n">${row.summary.draws ?? ''}</td></tr>`).join('')}</tbody></table>`;
   }
   if (r.kind === 'robustness') {
     const pc = o => o ? `${fmt(o.p5, 1)} / ${fmt(o.p50, 1)} / ${fmt(o.p95, 1)}` : '–';
     const battle = r.mode === 'battle';
-    el.innerHTML = `<h3>Result over ${r.n} launches</h3><div class="stat-grid">${battle
-      ? `<div class="stat"><b>${Math.round(100 * r.win_rate)}%</b><span>win rate</span></div><div class="stat"><b>${Math.round(100 * r.ci[0])} to ${Math.round(100 * r.ci[1])}%</b><span>95% range</span></div><div class="stat"><b>${r.wins}-${r.losses}-${r.draws}</b><span>wins, losses, draws</span></div>`
-      : `<div class="stat"><b>${fmt(r.spin_time?.p50, 1)} s</b><span>median spin time</span></div><div class="stat"><b>${fmt(r.spin_time?.p5, 1)} s</b><span>worst 5%</span></div><div class="stat"><b>${fmt(r.spin_time?.p95, 1)} s</b><span>best 5%</span></div>`}</div>
-      <p class="muted" style="margin-top:8px">${battle ? `Final spin p5 / median / p95: ${(r.final_rpm || []).map ? '' : ''}${pc(r.final_rpm)} rpm.` : ''} ${r.sensitivity?.[0] ? `Biggest factor: ${esc(r.sensitivity[0].variable)} (r = ${fmt(r.sensitivity[0].effect, 2)}).` : ''}</p>
-      <h3 style="margin-top:10px">What matters most</h3><table><thead><tr><th>Launch variable</th><th class="n">Effect</th><th>By quartile</th></tr></thead><tbody>${(r.sensitivity || []).map(x => `<tr><td>${esc(x.variable)}</td><td class="n">${fmt(x.effect, 2)}</td><td>${x.bins.map(b => `${fmt(b.lo, dp(x.bins.at(-1).hi - x.bins[0].lo))} to ${fmt(b.hi, dp(x.bins.at(-1).hi - x.bins[0].lo))}: ${battle ? Math.round(100 * b.value) + '%' : fmt(b.value, 1) + ' s'}`).join(', ')}</td></tr>`).join('')}</tbody></table>`;
+    const nb = Math.max(0, ...(r.sensitivity || []).map(x => x.bins.length)), sp = x => dp(x.bins.at(-1).hi - x.bins[0].lo);
+    const t3 = (o, u, k = 1) => [['p5', 'p5'], ['p50', 'median'], ['p95', 'p95']].map(([q, l]) => stat(o ? fmt(o[q], k) : '–', `${u} ${l}`)).join('');
+    el.innerHTML = `<h3>${r.n} launches</h3><div class="stat-grid">${battle
+      ? `${stat(Math.round(100 * r.win_rate) + '%', 'Win rate')}${stat(`${Math.round(100 * r.ci[0])} to ${Math.round(100 * r.ci[1])}%`, '95% CI')}${stat(`${r.wins}-${r.losses}-${r.draws}`, 'W-L-D')}${t3(r.final_rpm, 'Final rpm', 0)}`
+      : t3(r.spin_time, 'Spin s')}</div>
+      <h3 style="margin-top:10px">Sensitivity${tip('Effect: correlation of each launch variable with the outcome. Q columns: outcome per quartile of that variable.')}</h3><div class="table-scroll"><table class="sortable"><thead><tr>${th('Variable', '', false)}${th('Effect r')}${Array.from({ length: nb }, (_, i) => th('Q' + (i + 1))).join('')}</tr></thead><tbody>${(r.sensitivity || []).map(x => `<tr><td>${esc(x.variable)}</td><td class="n">${fmt(x.effect, 2)}</td>${x.bins.map(b => `<td class="n" title="${fmt(b.lo, sp(x))} to ${fmt(b.hi, sp(x))}">${battle ? Math.round(100 * b.value) + '%' : fmt(b.value, 1)}<div class="muted" style="font-size:10.5px">${fmt(b.lo, sp(x))} to ${fmt(b.hi, sp(x))}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     const w = r.window, mid = e => e.slice(0, -1).map((v, k) => fmt((v + e[k + 1]) / 2, dp(e.at(-1) - e[0])));
     labCharts([
       ['heat', battle ? 'Launch window: win rate by launch rpm and tilt' : 'Launch window: spin time by launch rpm and tilt', { rows: mid(w.tilt_edges).map(t => t + '° tilt'), cols: mid(w.rpm_edges).map(v => v + ' rpm'), values: battle ? w.value : w.value.map(row => row.map(v => v == null ? null : Math.max(0, Math.min(1, v / (2 * w.threshold))))), format: battle ? v => Math.round(100 * v) + '%' : v => fmt(v * 2 * w.threshold, 1) + ' s', valueLabel: battle ? 'win rate' : 'spin time' }, 320],
@@ -1735,10 +1769,10 @@ function renderLabResults() {
   if (r.kind === 'optimize') {
     const kp = r.knobs.map(k => k.path), short = p => p.replace(/^parts\./, '').replace('.params.', '.');
     const best = r.best;
-    el.innerHTML = `<h3>Best design</h3>${best ? `<div class="note"><b>${kp.map(p => `${esc(short(p))} = ${fmt(best.knobs[p], 3)}`).join(', ')}</b><br>Score ${fmt(best.score, 3)} ± ${fmt(best.stderr ?? best.std, 3)}${r.baseline?.score != null ? `, baseline ${fmt(r.baseline.score, 3)}` : ''}. ${r.evaluated} designs simulated, ${r.rejected} rejected by the rules.</div>
-      <div class="actions"><button class="btn primary" data-act="op-save" data-i="0">Save the best as a new bey</button></div>` : '<p class="muted">No legal design was found. Widen the knob ranges or relax the limits.</p>'}
-      <h3 style="margin-top:12px">All designs</h3><div class="table-scroll"><table><thead><tr><th>#</th>${kp.map(p => `<th class="n">${esc(short(p))}</th>`).join('')}<th class="n">Score</th><th class="n">Stamina s</th><th class="n">Wins</th><th class="n">Mass g</th><th class="n">Ø mm</th><th></th></tr></thead><tbody>
-      ${r.rows.slice(0, 80).map((x, i) => `<tr ${x.legal ? '' : 'class="muted"'}><td>${x.legal ? x.rank ?? i + 1 : '<span class="badge fail" title="' + esc((x.reasons || []).join('; ')) + '">rules</span>'}</td>${kp.map(p => `<td class="n">${fmt(x.knobs[p], 3)}</td>`).join('')}<td class="n">${x.score != null ? fmt(x.score, 3) : '–'}</td><td class="n">${x.projected_time != null ? fmt(x.projected_time, 1) : x.stamina_time != null ? fmt(x.stamina_time, 1) : '–'}</td><td class="n">${x.win_rate != null ? Math.round(100 * x.win_rate) + '%' : '–'}</td><td class="n">${fmt(x.mass, 1)}</td><td class="n">${fmt(x.diameter, 1)}</td><td>${x.legal && x.score != null ? `<button class="chip" data-act="op-save" data-i="${i}">Save</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML = `<h3>Top score</h3><div class="stat-grid s4">${stat(best ? `${fmt(best.score, 3)} ± ${fmt(best.stderr ?? best.std, 3)}` : '–', 'Score', 'Goal value, ± standard error')}${stat(r.baseline?.score != null ? fmt(r.baseline.score, 3) : '–', 'Baseline', 'Score of the unchanged bey')}${stat(r.evaluated, 'Simulated')}${stat(r.rejected, 'Outside limits')}</div>
+      ${best ? `<dl class="kv">${kp.map(p => `<dt>${esc(short(p))}</dt><dd>${fmt(best.knobs[p], 3)}</dd>`).join('')}</dl><div class="actions"><button class="btn primary" data-act="op-save" data-i="0">Save as bey</button></div>` : '<p class="empty">No design inside the limits.</p>'}
+      <h3 style="margin-top:12px">Designs</h3><div class="table-scroll"><table class="sortable"><thead><tr>${th('#')}${kp.map(p => th(short(p))).join('')}${th('Score')}${th('Stamina s')}${th('Win %')}${th('Mass g')}${th('Ø mm')}<th><span class="sr">Save</span></th></tr></thead><tbody>
+      ${r.rows.slice(0, 80).map((x, i) => `<tr ${x.legal ? '' : 'class="muted"'}><td class="n">${x.legal ? x.rank ?? i + 1 : '<span class="badge fail" title="' + esc((x.reasons || []).join('; ')) + '">Fail</span>'}</td>${kp.map(p => `<td class="n">${fmt(x.knobs[p], 3)}</td>`).join('')}<td class="n">${x.score != null ? fmt(x.score, 3) : '–'}</td><td class="n">${x.projected_time != null ? fmt(x.projected_time, 1) : x.stamina_time != null ? fmt(x.stamina_time, 1) : '–'}</td><td class="n">${x.win_rate != null ? Math.round(100 * x.win_rate) : '–'}</td><td class="n">${fmt(x.mass, 1)}</td><td class="n">${fmt(x.diameter, 1)}</td><td>${x.legal && x.score != null ? `<button class="chip" data-act="op-save" data-i="${i}">Save</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     const legal = r.rows.filter(x => x.score != null);
     labCharts([
       ['line', 'Convergence', { series: [{ name: 'Best so far', x: r.history.map(h => h.eval), y: r.history.map(h => h.best) }, { name: 'Each design', x: r.history.map(h => h.eval), y: r.history.map(h => h.score) }], xLabel: 'Designs simulated', yLabel: 'Score' }, 260],
@@ -1747,44 +1781,43 @@ function renderLabResults() {
     ]);
   }
   if (r.kind === 'calibrate') {
-    el.innerHTML = `<h3>Calibrated</h3><p>Flat tip friction ×${r.calibration.flat_scale}, point tip friction ×${r.calibration.point_scale}. Saved for every simulation from now on.</p>
-    <table><thead><tr><th>Setting</th><th class="n">Value</th><th class="n">Error</th></tr></thead><tbody>${r.table.map(x => `<tr${x.value === r.calibration[x.setting] ? ' class="sel"' : ''}><td>${x.setting === 'flat_scale' ? 'Flat tips' : 'Point tips'}</td><td class="n">×${x.value}</td><td class="n">${x.rms_log_error}</td></tr>`).join('')}</tbody></table><p class="muted">Error is how far simulated spin times land from yours (0 is perfect, 0.1 is about 10% off).</p>`;
+    el.innerHTML = `<h3>Calibration</h3><div class="stat-grid">${stat('×' + r.calibration.flat_scale, 'Flat tip friction')}${stat('×' + r.calibration.point_scale, 'Point tip friction')}${stat('Saved', 'Status', 'Applies to every later simulation')}</div>
+    <table style="margin-top:8px"><thead><tr>${th('Setting', '', false)}${th('Value')}${th('RMS log error', 'Spread between simulated and measured spin times. 0.1 is about 10%.')}</tr></thead><tbody>${r.table.map(x => `<tr${x.value === r.calibration[x.setting] ? ' class="sel"' : ''}><td>${x.setting === 'flat_scale' ? 'Flat tips' : 'Point tips'}</td><td class="n">×${x.value}</td><td class="n">${x.rms_log_error}</td></tr>`).join('')}</tbody></table>`;
   }
   if (r.kind === 'combos') {
-    el.innerHTML = `<h3>Best combos</h3><table><thead><tr><th>Combo</th><th class="n">Stamina</th>${r.rows[0]?.win_rate != null ? '<th class="n">Wins</th>' : ''}<th class="n">Mass</th><th></th></tr></thead><tbody>${r.rows.map((x, i) => `<tr><td>${x.legal ? '' : '<span class="badge fail">Breaks rules</span> '}${esc(x.label)}</td><td class="n">${x.stamina_time} s</td>${x.win_rate != null ? `<td class="n">${Math.round(100 * x.win_rate)}%</td>` : ''}<td class="n">${x.mass} g</td><td><button class="btn" data-act="save-combo" data-i="${i}">Save as bey</button></td></tr>`).join('')}</tbody></table>`;
+    el.innerHTML = `<h3>Combos</h3><table class="sortable"><thead><tr>${th('Combo', '', false)}${th('Stamina s')}${r.rows[0]?.win_rate != null ? th('Win %') : ''}${th('Mass g')}${th('Rules', 'Against the bey\'s class limits', false)}<th><span class="sr">Save</span></th></tr></thead><tbody>${r.rows.map((x, i) => `<tr><td>${esc(x.label)}</td><td class="n">${x.stamina_time}</td>${x.win_rate != null ? `<td class="n">${Math.round(100 * x.win_rate)}</td>` : ''}<td class="n">${x.mass}</td><td><span class="badge ${x.legal ? 'ok' : 'fail'}">${x.legal ? 'Pass' : 'Fail'}</span></td><td><button class="chip" data-act="save-combo" data-i="${i}">Save</button></td></tr>`).join('')}</tbody></table>`;
   }
 }
 
 /* ---------- discover ---------- */
 async function renderDiscover(el) {
   const D = S.discover;
-  el.innerHTML = `<div class="sec-head"><h2>Discover designs</h2></div>
-  <p class="muted">Search community beyblade designs on Printables and import one in a click. For Thingiverse, Cults3D, MakerWorld or your own files, download them and drop them on "Import files".</p>
-  <form id="disc-form" class="actions" style="margin:0 0 12px"><label class="sr" for="disc-q">Search Printables</label><input id="disc-q" type="search" value="${esc(D.q)}" style="flex:1;min-width:180px"><button class="btn primary">Search</button><button type="button" class="btn" data-act="import-files">Import files</button><button type="button" class="btn" data-act="import-link">Import a link</button></form>
+  el.innerHTML = `<div class="sec-head"><h2>Discover designs${tip('Searches Printables. For other sites, download the files and use Import files.')}${hlp('library', 'discover')}</h2></div>
+  <form id="disc-form" class="actions" style="margin:0 0 12px"><label class="sr" for="disc-q">Search Printables</label><input id="disc-q" type="search" value="${esc(D.q)}" style="flex:1;min-width:180px"><button class="btn primary">Search</button><button type="button" class="btn" data-act="import-files">Import files</button><button type="button" class="btn" data-act="import-link">Import link</button></form>
   <div id="disc-grid"><p class="muted">Searching…</p></div>`;
   $('#disc-form').addEventListener('submit', e => { e.preventDefault(); D.q = $('#disc-q').value; D.offset = 0; D.data = null; renderDiscover(el); });
   try {
     if (!D.data) D.data = await call('GET', `search?q=${encodeURIComponent(D.q)}&offset=${D.offset}&limit=24`);
     if (S.tab !== 'discover') return;
     const d = D.data;
-    $('#disc-grid').innerHTML = `<p class="muted">${d.total} designs. Each one keeps its author and license.</p><div class="designs">${d.items.map((x, i) => `<article class="design">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : '<div style="aspect-ratio:4/3;background:var(--sunk)"></div>'}<div class="dbody"><span class="dname">${esc(x.name)}</span><span class="dmeta">by ${esc(x.author || 'unknown')} · ${(x.downloads || 0).toLocaleString()} downloads</span><span class="dmeta">${esc(x.license || '')}</span></div><button class="btn" data-act="disc-import" data-i="${i}">Import</button></article>`).join('')}</div>
-    <div class="actions">${D.offset ? '<button class="btn" data-act="disc-prev">Previous</button>' : ''}${D.offset + 24 < d.total ? '<button class="btn" data-act="disc-next">More designs</button>' : ''}</div>`;
-  } catch (e) { $('#disc-grid').innerHTML = `<div class="error-box">Could not reach Printables: ${esc(e.message)}. You can still import files you downloaded.</div>`; }
+    $('#disc-grid').innerHTML = `<p class="muted">${d.total} designs</p><div class="designs">${d.items.map((x, i) => `<article class="design">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : '<div style="aspect-ratio:4/3;background:var(--sunk)"></div>'}<div class="dbody"><span class="dname">${esc(x.name)}</span><span class="dmeta">by ${esc(x.author || 'unknown')} · ${(x.downloads || 0).toLocaleString()} downloads</span><span class="dmeta">${esc(x.license || '')}</span></div><button class="btn" data-act="disc-import" data-i="${i}">Import</button></article>`).join('')}</div>
+    <div class="actions">${D.offset ? '<button class="btn" data-act="disc-prev">Previous</button>' : ''}${D.offset + 24 < d.total ? '<button class="btn" data-act="disc-next">Next</button>' : ''}</div>`;
+  } catch (e) { $('#disc-grid').innerHTML = `<div class="error-box">Printables unreachable: ${esc(e.message)}</div>`; }
 }
 
 async function importDesign(item) {
   modal(`<h2>${esc(item.name)}</h2><p class="muted">Loading files…</p>`);
   try {
     const m = await call('GET', `design?url=${encodeURIComponent(item.url)}`);
-    modal(`<h2>${esc(m.name)}</h2><p class="muted">by ${esc(m.author || 'unknown')}. ${esc(m.license || '')}</p>
-      <p>Pick the files to import. Each solid becomes a part.</p>
-      <div>${m.files.map(f => `<label class="check-row"><input type="checkbox" name="f" value="${esc(f.id)}" ${f.default ? 'checked' : ''} ${f.importable ? '' : 'disabled'}> ${esc(f.name)} <span class="muted">${(f.size / 1e6).toFixed(1)} MB${f.importable ? '' : ', not a 3D format beysim reads'}</span></label>`).join('')}</div>
+    modal(`<h2>${esc(m.name)}</h2><dl class="kv"><dt>Author</dt><dd>${esc(m.author || '–')}</dd><dt>License</dt><dd>${esc(m.license || '–')}</dd></dl>
+      <h3>Files${tip('Each solid becomes a part')}</h3>
+      <div>${m.files.map(f => `<label class="check-row"><input type="checkbox" name="f" value="${esc(f.id)}" ${f.default ? 'checked' : ''} ${f.importable ? '' : 'disabled'}> ${esc(f.name)} <span class="muted">${(f.size / 1e6).toFixed(1)} MB${f.importable ? '' : ', unsupported format'}</span></label>`).join('')}</div>
       ${field('Name', `<input id="imp-name" type="text" value="${esc(m.name)}">`, '', 'imp-name')}
       <div class="actions"><button class="btn primary" value="go" id="imp-go">Import</button><button class="btn" value="cancel">Cancel</button></div><div id="imp-msg"></div>`);
     $('#imp-go').addEventListener('click', async e => {
       e.preventDefault();
       const files = $$('#modal input[name=f]:checked').map(i => i.value);
-      $('#imp-msg').innerHTML = '<p class="muted">Downloading and importing…</p>';
+      $('#imp-msg').innerHTML = '<p class="muted">Importing…</p>';
       try {
         const b = await call('POST', 'import/url', { url: m.url, name: $('#imp-name').value, files });
         closeModal(); await afterImport(b);
@@ -1796,51 +1829,50 @@ async function importDesign(item) {
 async function afterImport(b) {
   await refreshBeys();
   if (S.tab !== 'design') setWorkspace('design'); await selectBey(b.id);
-  if (b.import_info?.laid_out) status('These parts were laid out flat for printing. They are centered and stacked in file order: check the stack order and flip any upside-down part.');
+  if (b.import_info?.laid_out) status('Imported flat-laid parts: centered, stacked in file order');
 }
 
 /* ---------- agents ---------- */
 function renderAgents(el) {
   const py = 'python3 beysim.py';
-  el.innerHTML = `<h2>Connect an agent</h2>
-  <p>AI agents can design, check and battle beys three ways. All three use the same workspace as this app, so anything an agent makes shows up here.</p>
-  <section><h3>MCP server</h3><p>Add beysim to Claude Code or any MCP client. Run this in the beysim folder:</p>
+  el.innerHTML = `<h2>Connect an agent${hlp('agents', 'agents')}</h2>
+  <section><h3>MCP server${tip('Run in the beysim folder, or add the JSON to an MCP config file')}</h3>
   <pre class="code">claude mcp add beysim -- ${py} mcp</pre>
-  <p>Or add it to an MCP config file:</p>
   <pre class="code">{"mcpServers": {"beysim": {"command": "python3", "args": ["/path/to/beysim/beysim.py", "mcp"]}}}</pre>
-  <p class="muted">Tools: list_beys, get_bey, library, check_bey, create_bey, save_bey, delete_bey, search_designs, design_files, import_design, export_bey, run_battle, run_stamina, run_tournament, run_sweep, run_combos, get_job.</p></section>
-  <section><h3>Command line with JSON</h3><p>Every command prints JSON with --json.</p>
+  <dl class="kv"><dt>Tools</dt><dd>list_beys, get_bey, library, check_bey, create_bey, save_bey, delete_bey, search_designs, design_files, import_design, export_bey, run_battle, run_stamina, run_tournament, run_sweep, run_combos, get_job</dd></dl></section>
+  <section><h3>Command line${tip('Every command prints JSON with --json')}</h3>
   <pre class="code">${py} --json list
 ${py} --json check azrael
 ${py} --json battle azrael stock-attack -n 8 --rpm 6500,7900
 ${py} --json stamina azrael stock-stamina --quality fast
 ${py} --json sweep azrael striker --path beys.0.rpm --values 5000,7000,9000
 ${py} api create_bey '{"name": "Test", "preset": "stock-attack"}'</pre></section>
-  <section><h3>HTTP API</h3><p>While this app runs, the same functions are at <code>/api/…</code> on this address. Requests need the X-Token header from this session, so only this app and tools you give the token to can use it.</p></section>
-  <section><h3>Bey file format</h3><p>Each bey is a folder with a bey.toml and its STL files in ${esc(S.home || '~/beysim')}/beys. Agents can write bey.toml directly. Part fields: file or template + params, material, mass, offset, rotate, center, attach, role, joint, action, channel, trigger, impulse.</p></section>`;
+  <section><h3>HTTP API and files</h3><dl class="kv"><dt>Endpoint</dt><dd><code>/api/…</code> on this address</dd><dt>Auth</dt><dd>X-Token header from this session</dd><dt>Bey folder</dt><dd>${esc(S.home || '~/beysim')}/beys/&lt;id&gt;/bey.toml + STL files</dd><dt>Part fields</dt><dd>file or template + params, material, mass, offset, rotate, center, attach, role, joint, action, channel, trigger, impulse</dd></dl></section>`;
 }
 
 
 let CATALOG = null;
 async function catalogList() { if (!CATALOG) CATALOG = await call('GET', 'catalog/beys'); return CATALOG; }
 function catalogPicker() {
-  return `${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, L-Drago, 4D, C145">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="8"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
+  return `${field('System', '<select id="cat-sys"><option value="">All</option><option value="metal">Metal Saga</option><option value="burst">Burst</option></select>', '', 'cat-sys')}${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, Valkyrie, Cho-Z, GT">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="10"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
 }
 async function bindCatalogPicker() {
   const all = await catalogList();
-  const fill = () => { const q = $('#cat-q').value.toLowerCase(); $('#cat-pick').innerHTML = all.filter(b => !q || JSON.stringify(b).toLowerCase().includes(q)).slice(0, 300).map(b => opt(b.id, `${b.name}${b.code ? ' (' + b.code + ')' : ''}, ${b.series || ''} ${b.type || ''}`, '')).join(''); };
-  $('#cat-q').addEventListener('input', fill); fill();
+  const fill = () => { const q = $('#cat-q').value.toLowerCase(), sy = $('#cat-sys').value; $('#cat-pick').innerHTML = all.filter(b => (!sy || b.system === sy) && (!q || JSON.stringify(b).toLowerCase().includes(q))).slice(0, 400).map(b => opt(b.id, `${b.name}${b.code ? ' (' + b.code + ')' : ''}, ${b.generation || b.series || ''}${b.maker === 'Hasbro' ? ' Hasbro' : ''}, ${b.type || ''}`, '')).join(''); };
+  $('#cat-q').addEventListener('input', fill); $('#cat-sys').addEventListener('change', fill); fill();
 }
 const PARTS_CACHE = {};
 async function stockParts(kind) { if (!PARTS_CACHE[kind]) PARTS_CACHE[kind] = await call('GET', `catalog/parts?kind=${kind}`); return PARTS_CACHE[kind]; }
 async function swapDialog() {
-  modal(`<h2>Swap in a stock part</h2><p class="muted">Replaces this bey's tip, track, wheel or ring with a Metal Saga part, mechanism included.</p>
-  ${field('Part type', `<select id="sw-kind">${[['tip', 'Performance tip'], ['track', 'Spin track'], ['wheel', 'Fusion or 4D wheel'], ['ring', 'Energy ring']].map(([k, l]) => opt(k, l, 'tip')).join('')}</select>`, '', 'sw-kind')}
+  const kinds = S.cfg?.system === 'burst' ? [['layer', 'Layer'], ['disc', 'Disc'], ['frame', 'Frame'], ['driver', 'Driver'], ['ring', 'Ring'], ['chassis', 'Chassis'], ['chip', 'Chip or core'], ['weight', 'Layer weight'], ['blade', 'Blade'], ['armor', 'Armor'], ['gravity_ring', 'Gravity ring'], ['armor_tip', 'Armor tip']]
+    : [['tip', 'Performance tip'], ['track', 'Spin track'], ['wheel', 'Fusion or 4D wheel'], ['ring', 'Energy ring']];
+  modal(`<h2>Swap in a stock part${tip(S.cfg?.system === 'burst' ? 'Burst part, published weight' : 'Metal Saga part, mechanism included')}</h2>
+  ${field('Part type', `<select id="sw-kind">${kinds.map(([k, l]) => opt(k, l, kinds[0][0])).join('')}</select>`, '', 'sw-kind')}
   ${field('Search', '<input id="sw-q" type="search">', '', 'sw-q')}
   ${field('Part', '<select id="sw-pick" size="9"></select>', '', 'sw-pick')}
   <div id="sw-info" class="note" hidden></div>
   <div class="actions"><button class="btn primary" id="sw-go">Swap in</button><button class="btn" value="cancel">Cancel</button></div><div id="sw-msg"></div>`);
-  const fill = async () => { const list = await stockParts($('#sw-kind').value); const q = $('#sw-q').value.toLowerCase(); $('#sw-pick').innerHTML = list.filter(p => !q || p.name.toLowerCase().includes(q)).map(p => opt(p.name, `${p.name}, ${p.weight ?? '?'} g${p.gimmick !== 'none' ? ', ' + p.gimmick.replace(/_/g, ' ') : ''}`, '')).join(''); };
+  const sys = S.cfg?.system === 'burst' ? 'burst' : 'metal'; const fill = async () => { const list = await stockParts($('#sw-kind').value); const q = $('#sw-q').value.toLowerCase(); $('#sw-pick').innerHTML = list.filter(p => (p.system || 'metal') === sys && (!q || p.name.toLowerCase().includes(q))).map(p => opt(p.name, `${p.name}, ${p.weight ?? '?'} g${p.generation ? ', ' + p.generation : ''}${p.gimmick !== 'none' ? ', ' + p.gimmick.replace(/_/g, ' ') : ''}`, '')).join(''); };
   $('#sw-kind').addEventListener('change', fill); $('#sw-q').addEventListener('input', fill);
   $('#sw-pick').addEventListener('change', async () => { const p = (await stockParts($('#sw-kind').value)).find(x => x.name === $('#sw-pick').value); const i = $('#sw-info'); i.hidden = !p || (!p.notes.length && !p.modes.length); i.innerHTML = p ? [...p.notes.map(esc), ...(p.modes.length ? ['Modes: ' + p.modes.map(esc).join(', ')] : [])].join('<br>') : ''; });
   $('#sw-go').addEventListener('click', async e => { e.preventDefault(); try { if (!$('#sw-pick').value) throw new Error('Pick a part.'); S.bey = await call('POST', `beys/${encodeURIComponent(S.id)}/swap`, { kind: $('#sw-kind').value, name: $('#sw-pick').value }); S.cfg = clone(S.bey.cfg); S.version[S.id] = (S.version[S.id] || 0) + 1; closeModal(); showBey(S.id, S.cfg); render(); status('Swapped'); } catch (err) { $('#sw-msg').innerHTML = `<div class="error-box">${esc(err.message)}</div>`; } });
@@ -1937,6 +1969,8 @@ document.addEventListener('click', async e => {
       modal(`<h2>Add a part</h2>${field('Part type', `<select id="ap-t">${Object.entries(S.lib.templates).map(([k, v]) => opt(k, v.label, 'tip')).join('')}</select>`, '', 'ap-t')}${field('Name', '<input id="ap-n" type="text" value="">', 'Blank: named after the type', 'ap-n')}<div class="actions"><button class="btn primary" id="ap-go">Add</button><button class="btn" value="cancel">Cancel</button></div>`);
       $('#ap-go').addEventListener('click', ev => { ev.preventDefault(); const t = $('#ap-t').value; let n = ($('#ap-n').value.trim() || t).replace(/[^A-Za-z0-9_-]+/g, '_'); while (c.parts[n]) n += '_2'; c.parts[n] = { template: t, material: S.lib.templates[t].material }; S.open.add(n); closeModal(); scheduleSave(); render(); });
     }
+    if (act === 'burst-on') { c.burst = { clicks: 3, click_deg: 12, torque: 100, layer: Object.keys(c.parts).filter(n => !/tip|driver|disc|track|frame/.test(n)) }; scheduleSave(); render(); }
+    if (act === 'burst-off') { delete c.burst; scheduleSave(); render(); }
     if (act === 'upload') { S.uploadTarget = S.id; $('#file-pick').click(); }
     if (act === 'swap') await swapDialog();
     if (act === 'rm-part' && confirm(`Remove ${a.dataset.part}?`)) { delete c.parts[a.dataset.part]; if (c.stack) c.stack = c.stack.filter(p => p !== a.dataset.part); scheduleSave(); render(); }
@@ -1967,7 +2001,7 @@ document.addEventListener('click', async e => {
     if (act === 'var-rm') { delete c.variables[a.dataset.var]; if (!Object.keys(c.variables).length) delete c.variables; scheduleSave(); render(); }
     if (act === 'profile-edit') await profileDialog(a.dataset.part);
     if (act === 'profile-revert') { const p = c.parts[a.dataset.part]; delete p.profile; delete p.profile_base; scheduleSave(); render(); }
-    if (act === 'dur-run') { const f = +$('#dur-force').value; const d = await call('GET', `beys/${encodeURIComponent(S.id)}/durability?force=${f}`); const sec = a.closest('section'); sec.outerHTML = durabilityHTML(d); }
+    if (act === 'dur-run') { const f = +$('#dur-force').value; const d = await call('GET', `beys/${encodeURIComponent(S.id)}/durability?force=${f}`); $('#dur-sec').outerHTML = durabilityHTML(d); }
     if (act === 'bal-apply') { const r = await call('POST', `beys/${encodeURIComponent(S.id)}/balance`, { index: +a.dataset.i }); status(`Counterweight added: imbalance ${fmt(r.before?.imbalance_gmm, 3)} → ${fmt(r.after?.imbalance_gmm, 4)} g·mm`); await selectBey(S.id); S.version[S.id] = (S.version[S.id] || 0) + 1; renderCheck(P('check')); }
     if (act === 'ver-snap') { const note = prompt('Name this version', ''); if (note !== null) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions`, { note }); renderVersions(); status('Version saved'); } }
     if (act === 'ver-diff') { renderVersions(a.dataset.v); }
@@ -2123,7 +2157,7 @@ async function checkRecovery() {
   r.items = (r?.items || []).filter(it => it.kind !== 'draft' || r.crashed);
   if (!r.items.length) return;
   const label = it => it.id.startsWith('journal:') ? `Unsaved changes to ${esc(it.bey || it.id.slice(8))}` : it.id.startsWith('draft:') ? `Draft: ${esc(it.id.slice(6))}` : `Interrupted ${esc(it.kind || 'job')}`;
-  modal(`<h2>${r.crashed ? 'beysim closed unexpectedly' : 'Recovered work'}</h2><p>These were saved automatically. Pick what to restore.</p>
+  modal(`<h2>${r.crashed ? 'beysim closed unexpectedly' : 'Recovered work'}</h2><h3>Autosaved items</h3>
   <ul class="list">${r.items.map(it => `<li><label class="check-row"><input type="checkbox" data-rec="${esc(it.id)}" checked> ${label(it)}</label><span class="muted">${esc(new Date((it.time || 0) * 1000).toLocaleString())}</span></li>`).join('')}</ul>
   <div class="actions"><button class="btn" id="rec-discard">Discard all</button><button class="btn primary" id="rec-go">Restore selected</button></div>`);
   $('#rec-discard').onclick = async () => { await call('POST', 'recovery/discard', {}); closeModal(); status('Discarded recovered work'); };
@@ -2154,7 +2188,7 @@ function welcomeDialog() {
   modal(`<h2>Welcome to beysim</h2>
   <p>Design a bey part by part, battle it in real physics, then export files ready for metal printing.</p>
   <div class="welcome-grid">
-    <button type="button" class="welcome-card" data-wel="catalog"><b>Start from a stock bey</b><span>277 Metal Saga beys, every part swappable</span></button>
+    <button type="button" class="welcome-card" data-wel="catalog"><b>Start from a stock bey</b><span>277 Metal Saga and 911 Burst beys, every part swappable</span></button>
     <button type="button" class="welcome-card" data-wel="new"><b>Design from scratch</b><span>Parametric tips, tracks, wheels and rings</span></button>
     <button type="button" class="welcome-card" data-wel="import"><b>Import your CAD</b><span>STEP, STL, 3MF, OBJ or a Printables link</span></button>
     <button type="button" class="welcome-card" data-wel="battle"><b>Run a battle</b><span>Watch a replay with a full timeline</span></button>

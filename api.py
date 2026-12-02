@@ -217,7 +217,30 @@ def check(bid=None, cfg=None, rules=None):
     c['report'] = E.report_md(c)
     c['durability'] = A.durability(b)
     c['report'] += '\n\n## Durability\n\n' + '\n'.join(f'- {p["verdict"].upper()} {p["msg"]}' for p in c['durability']['parts']) + f'\n\n{A.NOTE}'
+    R = c['ruleset']
+    lim = [('Mass', 'g', c['mass'], R.get('max_mass'), 'max'), ('Mass', 'g', c['mass'], R.get('min_mass'), 'min'),
+           ('Diameter', 'mm', c['diameter'], R.get('max_diameter'), 'max'), ('Height', 'mm', c['height'], R.get('max_height'), 'max')]
+    c['limits'] = [dict(label=n, unit=u, value=float(v), limit=float(l), kind=k, ok=bool(v <= l + .05 if k == 'max' else v >= l - .05)) for n, u, v, l, k in lim if l]
+    for p in c['parts']:
+        p['dfm_data'] = _dfm_data(p['dfm'], p['process'])
     return c
+
+
+def _dfm_data(items, process):
+    proc = L.PROCESSES.get(process, L.PROCESSES['lpbf'])
+    out = dict(watertight=True, wall_mm=None, min_wall_mm=proc.get('min_wall') or None, good_wall_mm=proc.get('good_wall') or None,
+               support_mm2=None, orient=None, voids=0)
+    for x in items:
+        m = x['msg']
+        if m.startswith('Mesh is not watertight'):
+            out['watertight'] = False
+        if w := re.match(r'Thinnest wall ([\d.]+) mm', m):
+            out['wall_mm'] = float(w[1])
+        if w := re.search(r'([\d.]+) mm² of overhang', m):
+            out['support_mm2'], out['orient'] = float(w[1]), x.get('orient')
+        if w := re.match(r'(\d+) sealed internal void', m):
+            out['voids'] = int(w[1])
+    return out
 
 
 def export(bid, out=None, orient=True):
@@ -278,8 +301,8 @@ def _sim_jobs(p, replay_first=0):
 
 def _run(jobs, progress=None, total=None, done0=0):
     if len(jobs) == 1 and progress is None:
-        return [E.simulate(jobs[0])]
-    futs = {pool().submit(E.simulate, j): i for i, j in enumerate(jobs)}
+        return [BU.simulate(jobs[0])]
+    futs = {pool().submit(BU.simulate, j): i for i, j in enumerate(jobs)}
     out = [None] * len(jobs)
     done = done0
     for f in as_completed(futs):
@@ -290,7 +313,7 @@ def _run(jobs, progress=None, total=None, done0=0):
     return out
 
 
-POINTS = {'ring-out': 1, 'spin-out': 1, 'toppled': 1, 'time (judged on spin)': 1}
+POINTS = {'ring-out': 1, 'spin-out': 1, 'toppled': 1, 'time (judged on spin)': 1, 'burst': 2}
 
 
 def summarize(results, names, points=None):
@@ -578,17 +601,22 @@ def wait(jid, timeout=None):
 
 
 import catalog as CAT
+import burst as BU
 
 KIND_PREFIX = {'tip': ('tip',), 'track': ('track', 'claw_', 'ball_'), 'wheel': ('wheel',), 'ring': ('ring',)}
 ORDER = ['tip', 'track', 'wheel_core', 'wheel', 'ring', 'face']
 
 
-def catalog_beys(q=''):
-    return CAT.list_beys(q)
+def catalog_beys(q='', system=None):
+    return ([dict(b, system='metal') for b in CAT.list_beys(q)] if system in (None, '', 'metal') else []) + (BU.list_beys(q) if system in (None, '', 'burst') else [])
+
+
+def catalog_cfg(id):
+    return BU.bey_cfg(id) if str(id).startswith('burst-') else CAT.bey_cfg(id)
 
 
 def create_from_catalog(id, name=None):
-    cfg = CAT.bey_cfg(id)
+    cfg = catalog_cfg(id)
     if name:
         cfg['name'] = name
     bid = _new_id(cfg['name'])
@@ -602,27 +630,31 @@ _PARTS = None
 def catalog_parts(kind=None, q=''):
     global _PARTS
     if _PARTS is None:
-        _PARTS = CAT.parts_catalog()
+        _PARTS = [dict(p, system='metal') for p in CAT.parts_catalog()] + BU.parts_catalog()
     q = (q or '').lower()
-    return [dict(kind=p['kind'], name=p['name'], weight=p['weight'], gimmick=p['gimmick'], notes=p['notes'], modes=list(p['modes']))
+    return [dict(kind=p['kind'], name=p['name'], weight=p['weight'], gimmick=p['gimmick'], notes=p['notes'], modes=list(p['modes']), system=p['system'],
+                 **{k: p[k] for k in ('generation', 'maker', 'type', 'spin', 'wbo', 'source') if p.get(k) is not None})
             for p in _PARTS if (not kind or p['kind'] == kind) and (not q or q in p['name'].lower())]
 
 
-def _catalog_part(kind, name):
+def _catalog_part(kind, name, system=None):
     catalog_parts()
     n = name.lower()
-    for p in _PARTS:
+    for p in sorted(_PARTS, key=lambda p: p['system'] != (system or p['system'])):
         if p['kind'] == kind and (p['name'].lower() == n or p['name'].lower().split(' (')[0] == n):
             return p
     raise KeyError(f'no stock {kind} "{name}"')
 
 
 def swap_cfg(cfg, kind, name):
-    if kind not in KIND_PREFIX:
-        raise ValueError(f'kind must be one of {", ".join(KIND_PREFIX)}')
-    p = _catalog_part(kind, name)
+    burst = cfg.get('system') == 'burst'
+    kinds = BU.KIND if burst else KIND_PREFIX
+    if kind not in kinds:
+        raise ValueError(f'kind must be one of {", ".join(kinds)}')
+    p = _catalog_part(kind, name, 'burst' if cfg.get('system') == 'burst' else 'metal')
     cfg = copy.deepcopy(cfg)
-    pre = KIND_PREFIX[kind]
+    pre = (kind,) if burst else KIND_PREFIX[kind]
+    order = BU.ORDER if burst else ORDER
     gone = [k for k in cfg['parts'] if k.startswith(pre)]
     for k in gone:
         del cfg['parts'][k]
@@ -633,14 +665,16 @@ def swap_cfg(cfg, kind, name):
         cfg.setdefault('modes', {}).update(copy.deepcopy(p['modes']))
     if cfg.get('stack') is not None:
         st = [x for x in cfg['stack'] if x in cfg['parts']]
-        for x in ORDER:
-            if x in cfg['parts'] and x not in st:
-                after = [i for i, y in enumerate(st) if ORDER.index(y) < ORDER.index(x)] if all(y in ORDER for y in st) else []
+        for x in order:
+            if x in cfg['parts'] and x not in st and 'attach' not in cfg['parts'][x]:
+                after = [i for i, y in enumerate(st) if order.index(y) < order.index(x)] if all(y in order for y in st) else []
                 st.insert(after[-1] + 1 if after else 0, x)
         cfg['stack'] = st
     for k, v in cfg['parts'].items():
         if v.get('attach') and v['attach'] not in cfg['parts']:
             v.pop('attach')
+    if isinstance(cfg.get('burst'), dict):
+        cfg['burst']['layer'] = [k for k in cfg['parts'] if k not in BU.BASE_UNIT]
     cfg.setdefault('notes', [])
     cfg['notes'] = [x for x in cfg['notes'] if isinstance(x, str)] + [f'Swapped in stock {kind} {p["name"]}.'] + p['notes']
     return cfg

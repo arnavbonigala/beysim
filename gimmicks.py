@@ -68,6 +68,9 @@ class Run:
         self.mode = []
         self.vel = np.zeros(6)
         self.f6 = np.zeros(6)
+        import burst
+        self.lock = burst.Lock(M, info)
+        self.roots = {I['bid']: i for i, I in enumerate(info)}
         for i, I in enumerate(info):
             b = I['b']
             tag = I['tag'] + '_'
@@ -113,6 +116,7 @@ class Run:
 
     def post(self, D, t, now, inc, impacts):
         M = self.M
+        self.lock.step(D, t, self.dtc, self.roots)
         rpm = [abs(D.qvel[I['v'] + 5]) * 60 / 2 / math.pi for I in self.info]
         for pair in now:
             if pair not in self.open:
@@ -168,7 +172,7 @@ class Run:
         for x in impacts:
             if 'spin_rpm' in x:
                 per[x['a']].append(x['spin_rpm'][0]); per[x['b']].append(x['spin_rpm'][1])
-        return dict(mode_events=self.events,
+        return dict(mode_events=self.events, burst=self.lock.result(),
                     spin_transfer=dict(contacts=sum('spin_rpm' in x for x in impacts), per_contact=[round(sum(d) / len(d), 1) if d else 0.0 for d in per],
                                        total=[round(float(sum(d)), 1) for d in per]),
                     contact_work=[{pn: dict(slide_m=round(float(w[0]), 4), impulse_Ns=round(float(w[1]), 4), work_J=round(float(w[2]), 5), contact_s=round(float(w[3]), 3),
