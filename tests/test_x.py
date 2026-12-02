@@ -8,6 +8,7 @@ import api
 import compete as C
 import engine as E
 import stadium as S
+import launcher as L
 import xseries as X
 
 
@@ -66,6 +67,14 @@ class Physics(unittest.TestCase):
         cfg = X.bey_cfg(by_name('DranBuster 1-60A'))
         r = X.simulate(dict(beys=[dict(cfg=cfg, folder='.', launch=dict(rpm=8000))], time=1, quality='fast', seed=0, stadium='classic'))
         self.assertEqual(r['xdash'], [])
+
+
+class Launchers(unittest.TestCase):
+    def test_winder_length_orders_launch_speed(self):
+        Iz = E.stats(E.load_bey(X.bey_cfg(by_name('DranBuster 1-60A'))))['Iz']
+        rpm = [L.launch_rpm(k, Iz) for k in ('entry_launcher_x', 'winder_launcher_x', 'winder_launcher_x_long', 'string_launcher_x')]
+        self.assertEqual(rpm, sorted(rpm))
+        self.assertEqual(L.LAUNCHERS['string_launcher_l_x']['spins'], ['left'])
 
 
 class App(unittest.TestCase):
