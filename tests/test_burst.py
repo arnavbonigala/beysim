@@ -74,6 +74,25 @@ class Physics(unittest.TestCase):
         self.assertEqual(out['eliminations'][0], dict(bey=0, how='burst', t=4.584))
 
 
+class Modes(unittest.TestCase):
+    def test_wiki_modes_and_hit_trigger(self):
+        cat = {p['name']: p for p in B.parts_catalog()}
+        self.assertEqual(cat['Hell Salamander']['modes']['layer defense'], {'layer_contacts': {'params': {'shape': 'round', 'count': 10}}})
+        self.assertEqual(cat['Gatling']['triggers'][0]['when'], 'impact_above')
+        b = next(x for x in B.raw()['beys'] if 'Gatling' in x['name'])
+        c = B.bey_cfg(B.bey_id(b))
+        self.assertIn('blade consecutive hit', c['modes'])
+        self.assertEqual(c['parts']['blade_contacts']['params']['shape'], 'round')
+        r = B.simulate(dict(beys=[dict(cfg=c, folder='.', launch=dict(rpm=8000)), dict(cfg=B.bey_cfg('burst-spriggan-spread-fusion'), folder='.', launch=dict(rpm=8000))],
+                            time=6, quality='fast', seed=1))
+        ev = [e for e in r['mode_events'] if e['bey'] == 0]
+        self.assertEqual([e['to'] for e in ev], ['blade consecutive hit'])
+        self.assertTrue(any(abs(i['t'] - ev[0]['t']) < .02 and i['peak'] >= 25 for i in r['impacts']))
+
+    def test_slingshock_names_alone_give_no_modes(self):
+        self.assertEqual(next(p for p in B.parts_catalog() if p['name'] == 'Accel-S (Hasbro)' or p['name'] == 'Accel-S')['modes'], {})
+
+
 class App(unittest.TestCase):
     def test_create_swap_and_legality(self):
         b = api.create_from_catalog('burst-valkyrie-wing-accel')

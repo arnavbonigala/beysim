@@ -725,6 +725,12 @@ def swap_cfg(cfg, kind, name):
         cfg['modes'] = {k: v for k, v in cfg['modes'].items() if not k.startswith(kind + ' ') and not any(pn in gone for pn in v)}
     if p['modes']:
         cfg.setdefault('modes', {}).update(copy.deepcopy(p['modes']))
+    if cfg.get('triggers'):
+        cfg['triggers'] = [t for t in cfg['triggers'] if t.get('mode') in (cfg.get('modes') or {})]
+    if p.get('triggers'):
+        cfg.setdefault('triggers', []).extend(copy.deepcopy(p['triggers']))
+    if not cfg.get('triggers'):
+        cfg.pop('triggers', None)
     if cfg.get('stack') is not None:
         st = [x for x in cfg['stack'] if x in cfg['parts']]
         for x in order:

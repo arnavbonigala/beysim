@@ -67,6 +67,20 @@ class Physics(unittest.TestCase):
         self.assertLess(x['peak_speed'], 2.5)
         self.assertLess(max(r['series']['r'][0]), 165)
 
+    def test_trans_bit_switches_once_per_dash(self):
+        c = X.bey_cfg(X.bey_id(next(b for b in X.raw()['beys'] if 'Trans' in b['parts'].get('Bit', ''))))
+        d = X.bey_cfg(by_name('DracielShield 7-60D'))
+        r = X.simulate(dict(beys=[dict(cfg=c, folder='.', launch=dict(rpm=8000, speed=1.0, aim=75)), dict(cfg=d, folder='.', launch=dict(rpm=8000))],
+                            time=1, quality='fast', seed=1, stadium='xtreme'))
+        ev = [e for e in r['mode_events'] if e['bey'] == 0]
+        self.assertGreater(len(ev), 0)
+        self.assertTrue(all(b['t'] - a['t'] >= .1 for a, b in zip(ev, ev[1:])))
+        self.assertEqual(ev[0]['to'], 'bit low')
+
+    def test_operate_modes_from_wiki(self):
+        p = next(p for p in X.parts_catalog() if p['name'] == 'Operate')
+        self.assertEqual({k: v['bit']['params']['shape'] for k, v in p['modes'].items()}, {'bit attack': 'flat', 'bit defense': 'ball'})
+
     def test_no_rail_no_dash(self):
         cfg = X.bey_cfg(by_name('DranBuster 1-60A'))
         r = X.simulate(dict(beys=[dict(cfg=cfg, folder='.', launch=dict(rpm=8000))], time=1, quality='fast', seed=0, stadium='classic'))

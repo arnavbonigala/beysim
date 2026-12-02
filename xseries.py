@@ -139,6 +139,27 @@ def part_parts(slot, p, name, spin_count):
     return {slot: s, **extra}, t, notes
 
 
+TRANS = dict(when='xdash', value=0)
+
+
+def part_modes(slot, p, parts):
+    import burst
+    name = (p or {}).get('name') or ''
+    if slot == 'bit' and name.startswith('Trans ') and parts.get('bit', {}).get('template') == 'tip':
+        h = parts['bit']['params']['height']
+        return burst._default_first({'bit high': {'bit': dict(params=dict(height=h + .5))}, 'bit low': {'bit': dict(params=dict(height=h - .5))}}, parts)
+    tip = slot if slot == 'bit' and parts.get(slot, {}).get('template') == 'tip' else None
+    con = f'{slot}_contacts' if f'{slot}_contacts' in parts else None
+    return burst._default_first(burst._read_modes_raw(slot, (p or {}).get('desc') or '', tip, con, parts), parts)
+
+
+def part_triggers(slot, p):
+    if slot == 'bit' and ((p or {}).get('name') or '').startswith('Trans '):
+        return [dict(TRANS, mode='bit low', **{'from': 'default'}, once=False), dict(TRANS, mode='bit high', **{'from': 'bit low'}, once=False),
+                dict(TRANS, mode='bit low', **{'from': 'bit high'}, once=False)]
+    return []
+
+
 def default_contacts(t):
     return {'attack': 3, 'defense': 6, 'stamina': 2, 'balance': 4}.get(t or '', 3)
 
@@ -161,7 +182,7 @@ def bey_cfg(name):
     if not b:
         raise KeyError(f'no Beyblade X catalog bey "{name}"')
     nc = default_contacts(b.get('type'))
-    parts, notes, missing = {}, [NOTE], []
+    parts, notes, missing, modes, triggers = {}, [NOTE], [], {}, []
     for key, val in b['parts'].items():
         slot = SLOT.get(key)
         if not slot or slot in parts:
@@ -170,6 +191,8 @@ def bey_cfg(name):
         if not p:
             missing.append(f'{key} {val}')
         ps, _, nn = part_parts(slot, p, val, nc)
+        modes.update(part_modes(slot, p, ps))
+        triggers += part_triggers(slot, p)
         parts.update(ps)
         parts[slot]['label'] = val
         notes += nn
@@ -191,11 +214,16 @@ def bey_cfg(name):
         notes.append('Unique Line blade with an integrated ratchet: the ratchet mass is part of the blade.')
     order = [p for p in ORDER if p in parts and 'attach' not in parts[p]]
     spin = b.get('spin') or 'right'
-    return dict(name=b['name'], system='x', generation=b['line'], spin='left' if spin == 'left' else 'right', rules='x',
+    cfg = dict(name=b['name'], system='x', generation=b['line'], spin='left' if spin == 'left' else 'right', rules='x',
                 launch=dict(style={'attack': 'attack', 'defense': 'defense'}.get(b.get('type'), 'stamina')), stack=order, parts=parts,
                 burst=dict(clicks=CLICKS, click_deg=CLICK_DEG, torque=TORQUE, layer=layer_parts(parts)), xdash=dict(gear_r=GEAR_R, grip=.6, eff=.4),
                 source={k: v for k, v in dict(site='Beyblade wiki', url=b.get('source'), title=b['name'], code=b.get('code'), series=b.get('series')).items() if v},
                 notes=notes)
+    if modes:
+        cfg['modes'] = modes
+    if triggers:
+        cfg['triggers'] = triggers
+    return cfg
 
 
 def parts_catalog():
@@ -208,7 +236,7 @@ def parts_catalog():
         ps[slot]['label'] = p['name']
         out.append(dict(kind=slot, system='x', generation=p['line'], maker=p['maker'], name=p['name'] + (' (Hasbro)' if p['maker'] == 'Hasbro' else ''),
                         weight=p.get('weight_g'), type=p.get('type'), spin=p.get('spin'), source=p.get('source'), parts=ps,
-                        gimmick=', '.join(f'{k} {v}' if not isinstance(v, bool) else k for k, v in tr.items()) or 'none', traits=tr, notes=nn, modes={}))
+                        gimmick=', '.join(f'{k} {v}' if not isinstance(v, bool) else k for k, v in tr.items()) or 'none', traits=tr, notes=nn, modes=part_modes(slot, p, ps), triggers=part_triggers(slot, p)))
     return out
 
 
@@ -237,7 +265,7 @@ class Dash:
         self.M, self.info = M, info
         rail = (stadium or {}).get('rail')
         self.rail = rail
-        self.on = {}
+        self.on, self.h = {}, 0.0
         if not rail:
             return
         for i, I in enumerate(info):
@@ -246,6 +274,7 @@ class Dash:
                               last=None, n=0, t=0.0, peak=0.0)
 
     def pre(self, D, h):
+        self.h = h
         if not self.on:
             return
         import numpy as np
@@ -282,6 +311,17 @@ class Dash:
                 st['peak'] = max(st['peak'], float(np.hypot(v[0], v[1])))
             D.xfrc_applied[b, :3] += f
             st['last'] = f
+
+    def started(self, gap=.1):
+        out = set()
+        for i, st in self.on.items():
+            if st['last'] is not None and st['dash']:
+                if st.get('off', gap) >= gap:
+                    out.add(i)
+                st['off'] = 0.0
+            else:
+                st['off'] = st.get('off', gap) + self.h
+        return out
 
     def result(self):
         return [dict(bey=i, rail_s=round(st['t'], 3), peak_speed=round(st['peak'], 3)) for i, st in self.on.items() if st['dash']]

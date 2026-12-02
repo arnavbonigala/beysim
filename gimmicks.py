@@ -3,7 +3,7 @@ import numpy as np
 import mujoco
 
 SPIN = {'free_spin': dict(damping=1e-8, friction=2e-5, armature=1e-9), 'bearing': dict(damping=1e-9, friction=2e-6, armature=1e-9)}
-WHEN = ('rpm_below', 'rpm_above', 'time', 'impact_above', 'spin_ratio_below')
+WHEN = ('rpm_below', 'rpm_above', 'time', 'impact_above', 'spin_ratio_below', 'xdash')
 
 
 def triggers(cfg):
@@ -134,6 +134,7 @@ class Run:
         force = [0.0] * len(self.info)
         for (a, b), f in now.items():
             force[a] = max(force[a], f); force[b] = max(force[b], f)
+        dash = self.dash.started()
         for i, I in enumerate(self.info):
             gm = I['gm']
             for tr in gm['trig']:
@@ -141,11 +142,13 @@ class Run:
                     continue
                 v, w = tr.get('value', 0), tr['when']
                 hit = (w == 'rpm_below' and rpm[i] < v) or (w == 'rpm_above' and rpm[i] > v and t > .05) or (w == 'time' and t >= v) \
-                    or (w == 'impact_above' and force[i] >= v) or (w == 'spin_ratio_below' and rpm[i] < v * I['rpm0'])
+                    or (w == 'impact_above' and force[i] >= v) or (w == 'spin_ratio_below' and rpm[i] < v * I['rpm0']) or (w == 'xdash' and i in dash)
                 if hit:
                     if tr.get('once', True):
                         gm['done'].add(tr['k'])
                     self.switch(D, i, tr['mode'], t, f'{w} {v:g}')
+                    if w == 'xdash':
+                        dash.discard(i)
 
     def close(self, pair, rpm, impacts, inc):
         w0 = self.open.pop(pair)

@@ -1,4 +1,4 @@
-import json, math, re
+import copy, json, math, re
 from functools import lru_cache
 from pathlib import Path
 
@@ -121,7 +121,7 @@ def driver_parts(p, name, m):
                                     joint=dict(type='free_spin'))
         notes.append(f'{name}: free-spinning ring around the tip.')
     if t.get('modes'):
-        notes.append(f'{name}: manual modes on the real part; modeled in its default mode.')
+        notes.append(f'{name}: manual modes on the real part. Modes the wiki describes physically are in the bey\'s Modes list; the default is the first.')
     return parts, t, notes
 
 
@@ -219,7 +219,7 @@ def bey_cfg(name):
         raise KeyError(f'no Burst catalog bey "{name}"')
     gen, maker = b['generation'], b['maker']
     nc = default_contacts(b.get('type'))
-    parts, found, notes, missing = {}, {}, [NOTE], []
+    parts, found, notes, missing, modes, triggers = {}, {}, [NOTE], [], {}, []
     for key, val in b['parts'].items():
         slot = SLOT.get(key)
         if not slot or slot in parts:
@@ -232,6 +232,8 @@ def bey_cfg(name):
         parts.update(ps)
         parts[slot]['label'] = val
         notes += nn
+        modes.update(part_modes(slot, p, ps))
+        triggers += part_triggers(slot, p)
     if 'driver' not in parts:
         parts['driver'] = part_spec('driver', None, '', gen, nc)
     if 'layer' not in parts and not {'ring', 'blade'} & set(parts):
@@ -249,9 +251,126 @@ def bey_cfg(name):
                burst=burst_lock(gen, found, layer),
                source={k: v for k, v in dict(site='Beyblade wiki', url=b.get('source'), title=b['name'], code=b.get('code'), series=b.get('series')).items() if v},
                notes=notes)
+    if modes:
+        cfg['modes'] = modes
+    if triggers:
+        cfg['triggers'] = triggers
     if spin == 'dual':
         cfg['notes'].append('Dual spin: launch it either way with the spin setting.')
     return cfg
+
+
+MODE_RE = re.compile(r'["\u201c]([A-Z][\w\'-]*(?: [A-Z][\w\'-]*)*?) Mode["\u201d]')
+TIP_WORDS = (('hole flat', 'flat'), ('wide flat', 'wide_flat'), ('wide ball', 'wide_ball'), ('semi-flat', 'semi_flat'), ('flat', 'flat'), ('ball', 'ball'),
+             ('sharp', 'sharp'), ('spike', 'sharp'), ('needle', 'sharp'), ('point', 'semi_flat'))
+
+
+def mode_clause(d, m, names=()):
+    stop = re.compile(r'\b(?:' + '|'.join(re.escape(n) for n in names if n != m) + r') Mode\b') if len(names) > 1 else None
+    parts = []
+    x = re.search(rf'(?:In|in) (?:the |its |default )*["\u201c]?{re.escape(m)} Mode["\u201d]?,? ([^.]*)', d)
+    if x:
+        parts.append(x.group(1))
+    i = d.find(f'{m} Mode')
+    parts.append(d[i + len(m) + 6:][:220])
+    out = []
+    for c in parts:
+        k = stop.search(c) if stop else None
+        out.append(c[:k.start()] if k else c)
+    return ' | '.join(out).lower()
+
+
+def read_modes(slot, d, tip_part, contact_part):
+    names = list(dict.fromkeys(m.group(1) for m in MODE_RE.finditer(d or '')))
+    if len(names) < 2:
+        return {}
+    out = {}
+    for m in names:
+        c, nm = mode_clause(d, m, names), m.lower()
+        ov = {}
+        if tip_part:
+            shape = next((v for k, v in TIP_WORDS if k in c), None)
+            if shape:
+                ov.setdefault(tip_part, {}).setdefault('params', {})['shape'] = shape
+            h = -1.0 if nm == 'low' or re.search(r'\blower\b', c) else 1.0 if nm == 'high' or re.search(r'\bhigher|taller\b', c) else 0.0
+            if h:
+                ov.setdefault(tip_part, {}).setdefault('params', {})['height_delta'] = h
+            if 'rubber' in c:
+                ov.setdefault(tip_part, {})['material'] = 'rubber'
+        if contact_part:
+            prm = {}
+            if re.search(r'upward|upper', c) or re.search(r'\bupper\b', nm):
+                prm['slope'] = 25.0
+            elif re.search(r'downward|down force', c) or nm.startswith('down'):
+                prm['slope'] = -25.0
+            if re.search(r'round|circular|smooth', c) or nm in ('defense', 'stamina', 'counter'):
+                prm['shape'] = 'round'
+            elif nm in ('attack', 'smash') or re.search(r'aggressive|sharp', c):
+                prm['shape'] = 'wedge'
+            n = re.search(r'\b(two|three|four|five|six|seven|eight|ten|twelve|\d+) (?:blades|contact points|wings)', c)
+            if n:
+                prm['count'] = int(n.group(1)) if n.group(1).isdigit() else dict(two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, ten=10, twelve=12)[n.group(1)]
+            if prm:
+                ov[contact_part] = dict(params=prm)
+        if ov:
+            out[f'{slot} {nm}'] = ov
+    if len(out) < 2 or len({json.dumps(v, sort_keys=True) for v in out.values()}) < 2:
+        return {}
+    return out
+
+
+WIKI_MODES = {
+    'Gatling': (dict(**{'slashing hit': {'_contacts': dict(params=dict(shape='round'))}, 'consecutive hit': {'_contacts': dict(params=dict(shape='wedge'))}}),
+                dict(when='impact_above', value=25.0, to='consecutive hit')),
+    'Lift': (dict(attack={'': dict(params=dict(wings=3, wing_len=2.5))}, defense={'': dict(params=dict(wings=0))}), None),
+    'Turn': (dict(defense={'': dict(params=dict(wings=0))}, attack={'': dict(params=dict(wings=3, wing_len=2.5))}), None),
+    'Tempest': (dict(bound={'_contacts': dict(params=dict(length=2.0))}, awakened={'_contacts': dict(params=dict(length=6.0))}), None),
+    'Union': (dict(power={'_contacts': dict(params=dict(length=6.5))}, speed={'_contacts': dict(params=dict(length=3.0))}), None),
+}
+
+
+def part_triggers(slot, p):
+    w = WIKI_MODES.get((p or {}).get('name'))
+    if not w or not w[1]:
+        return []
+    t = dict(w[1])
+    return [dict(when=t['when'], value=t['value'], mode=f"{slot} {t['to']}", once=True)]
+
+
+def part_modes(slot, p, parts):
+    w = WIKI_MODES.get((p or {}).get('name'))
+    if w:
+        modes = {f'{slot} {m}': {(slot + k if k else slot): copy.deepcopy(v) for k, v in ov.items() if (slot + k if k else slot) in parts} for m, ov in w[0].items()}
+        modes = {k: v for k, v in modes.items() if v}
+        return _default_first(modes, parts) if len(modes) > 1 else {}
+    return _default_first(_read_part_modes(slot, p, parts), parts)
+
+
+def _default_first(modes, parts):
+    if modes:
+        for part, ov in next(iter(modes.values())).items():
+            for k, v in ov.items():
+                if k == 'params':
+                    parts[part].setdefault('params', {}).update(v)
+                else:
+                    parts[part][k] = v
+    return modes
+
+
+def _read_part_modes(slot, p, parts):
+    tip = slot if slot in ('driver', 'bit') and parts.get(slot, {}).get('template') == 'tip' else None
+    con = f'{slot}_contacts' if f'{slot}_contacts' in parts else None
+    return _read_modes_raw(slot, (p or {}).get('desc') or '', tip, con, parts)
+
+
+def _read_modes_raw(slot, desc, tip, con, parts):
+    modes = read_modes(slot, desc, tip, con)
+    for mv in modes.values():
+        for part, ov in mv.items():
+            prm = ov.get('params', {})
+            if 'height_delta' in prm:
+                prm['height'] = round(parts[part]['params'].get('height', 13.0) + prm.pop('height_delta'), 2)
+    return modes
 
 
 def parts_catalog():
@@ -265,7 +384,7 @@ def parts_catalog():
         spec['label'] = p['name']
         out.append(dict(kind=slot, system='burst', generation=p['generation'], maker=p['maker'], name=p['name'] + (' (Hasbro)' if p['maker'] == 'Hasbro' else ''),
                         weight=p.get('weight_g'), type=p.get('type'), spin=p.get('spin'), wbo=p.get('wbo'), source=p.get('source'), parts=ps,
-                        gimmick=', '.join(k.replace('_', ' ') for k, v in tr.items() if v is True) or 'none', traits=tr, notes=nn, modes={}))
+                        gimmick=', '.join(k.replace('_', ' ') for k, v in tr.items() if v is True) or 'none', traits=tr, notes=nn, modes=part_modes(slot, p, ps), triggers=part_triggers(slot, p)))
     return out
 
 
