@@ -1892,11 +1892,11 @@ ${py} api create_bey '{"name": "Test", "preset": "stock-attack"}'</pre></section
 let CATALOG = null;
 async function catalogList() { if (!CATALOG) CATALOG = await call('GET', 'catalog/beys'); return CATALOG; }
 function catalogPicker() {
-  return `${field('System', '<select id="cat-sys"><option value="">All</option><option value="metal">Metal Saga</option><option value="burst">Burst</option><option value="x">Beyblade X</option></select>', '', 'cat-sys')}${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, Valkyrie, Cho-Z, GT">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="10"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
+  return `${field('System', '<select id="cat-sys"><option value="">All</option><option value="metal">Metal Saga</option><option value="burst">Burst</option><option value="x">Beyblade X</option></select>', '', 'cat-sys')}${field('Search', '<input id="cat-q" type="search" placeholder="Storm Pegasus, Valkyrie, DranSword">', '', 'cat-q')}${field('Stock bey', '<select id="cat-pick" size="10"><option>Loading</option></select>', 'Published part weights, approximated shapes, modeled gimmicks', 'cat-pick')}`;
 }
 async function bindCatalogPicker() {
   const all = await catalogList();
-  const fill = () => { const q = $('#cat-q').value.toLowerCase(), sy = $('#cat-sys').value; $('#cat-pick').innerHTML = all.filter(b => (!sy || b.system === sy) && (!q || JSON.stringify(b).toLowerCase().includes(q))).slice(0, 400).map(b => opt(b.id, `${b.name}${b.code ? ' (' + b.code + ')' : ''}, ${b.generation || b.series || ''}${b.maker === 'Hasbro' ? ' Hasbro' : ''}, ${b.type || ''}`, '')).join(''); };
+  const fill = () => { const q = $('#cat-q').value.toLowerCase(), sy = $('#cat-sys').value; $('#cat-pick').innerHTML = all.filter(b => (!sy || b.system === sy) && (!q || JSON.stringify(b).toLowerCase().includes(q))).slice(0, 400).map(b => opt(b.id, `${b.name}${b.code ? ' (' + b.code.replace(/\)(?=\S)/g, '), ') + ')' : ''}, ${b.generation || b.series || ''}${b.maker === 'Hasbro' ? ' Hasbro' : ''}, ${b.type || ''}`, '')).join(''); };
   $('#cat-q').addEventListener('input', fill); $('#cat-sys').addEventListener('change', fill); fill();
 }
 const PARTS_CACHE = {};
@@ -1950,7 +1950,7 @@ function closeModal() { $('#modal').close(); }
 function newBeyDialog() {
   modal(`<h2>New bey</h2>
   ${field('Name', '<input id="nb-name" type="text" value="My bey" required>', '', 'nb-name')}
-  ${field('Start from', `<select id="nb-from"><option value="blank">A simple tip and wheel</option>${Object.entries(S.lib.presets).map(([k, v]) => opt('preset:' + k, 'Preset: ' + v, '')).join('')}${S.beys.map(b => opt('copy:' + b.id, 'Copy of ' + b.name, '')).join('')}<option value="catalog">A stock bey from the Metal Saga catalog</option><option value="files">My CAD files</option><option value="link">A Printables or file link</option></select>`, '', 'nb-from')}
+  ${field('Start from', `<select id="nb-from"><option value="blank">A simple tip and wheel</option>${Object.entries(S.lib.presets).map(([k, v]) => opt('preset:' + k, 'Preset: ' + v, '')).join('')}${S.beys.map(b => opt('copy:' + b.id, 'Copy of ' + b.name, '')).join('')}<option value="catalog">A stock bey from the catalog</option><option value="files">My CAD files</option><option value="link">A Printables or file link</option></select>`, '', 'nb-from')}
   <div id="nb-extra"></div>
   <div class="actions"><button class="btn primary" id="nb-go">Create</button><button class="btn" value="cancel">Cancel</button></div><div id="nb-msg"></div>`);
   const extra = () => { const v = $('#nb-from').value; $('#nb-extra').innerHTML = v === 'files' ? field('Files', '<input id="nb-files" type="file" multiple accept=".stl,.3mf,.step,.stp,.obj,.glb,.gltf,.ply,.off,.zip">', 'STL, 3MF, STEP, OBJ, GLB or a ZIP. A whole assembly is split into parts.', 'nb-files') : v === 'link' ? field('Link', '<input id="nb-url" type="url" placeholder="https://www.printables.com/model/…">', '', 'nb-url') : v === 'catalog' ? catalogPicker() : ''; if (v === 'catalog') bindCatalogPicker(); };
