@@ -68,6 +68,23 @@ def count(text, default):
     return default
 
 
+def blade_traits(p, default, seen=()):
+    L = lead(p)
+    if not L or 'identical to' in L:
+        d = ((p or {}).get('desc') or '').lower()
+        m = re.search(r'identical to (?:those of |that of )?([a-z0-9\' .-]+?)(?:\s*\(|,|\.|\s+and\b)', d)
+        src = m and find('blade', m.group(1).strip())
+        if src and src is not p and src['name'] not in seen:
+            return dict(blade_traits(src, default, seen + ((p or {}).get('name'),)), like=src['name'])
+        return dict(contacts=default)
+    t = dict(contacts=count(L, default))
+    if re.search(r'upward|upper|slant', L):
+        t['upper'] = True
+    if re.search(r'round shape|circular', L):
+        t['round'] = True
+    return t
+
+
 def ratchet_code(name):
     m = re.match(r'\s*(\d+)-(\d+)', name or '')
     return (int(m.group(1)), int(m.group(2)) / 10) if m else (3, 6.0)
@@ -107,13 +124,13 @@ def part_parts(slot, p, name, spin_count):
         s = dict(template='ring', params=dict(r_in=4.5, r_out=14.0, height=h, wings=n, wing_len=3.0, wing_w=5.0), material='abs')
         t = dict(protrusions=n, height_mm=h)
     elif slot in ('blade', 'main_blade', 'metal_blade'):
-        n = count(L, spin_count)
+        t = blade_traits(p, spin_count)
         ro = BLADE_R - 3.0
         s = dict(template='revolve', params=dict(profile=' '.join(f'{x:g},{y:g}' for x, y in [(6, 0), (ro - 2, 0), (ro, 1.5), (ro, 5.5), (ro - 3, 8), (10, 8.5), (8, 10), (6, 10)])), material='zinc')
-        extra[f'{slot}_contacts'] = dict(template='blades', params=dict(count=n, r=ro - 1.5, length=4.0, width=8.0, height=5.0, shape='wedge' if (p or {}).get('type') == 'attack' else 'box'),
+        shape = 'round' if t.get('round') else 'wedge' if (p or {}).get('type') == 'attack' or t.get('upper') else 'box'
+        extra[f'{slot}_contacts'] = dict(template='blades', params=dict(count=t['contacts'], r=ro - 1.5, length=4.0, width=8.0, height=5.0, shape=shape, slope=25.0 if t.get('upper') else 0.0),
                                          material='zinc', mass=round(m * .25, 3), attach=slot, offset=[0, 0, 1.0])
         m = round(m * .75, 3)
-        t = dict(contacts=n)
     elif slot in ('assist_blade', 'over_blade'):
         s = dict(template='ring', params=dict(r_in=12.0, r_out=BLADE_R - 1.0, height=3.0, wings=count(L, 0), wing_len=2.0, wing_w=6.0), material='abs')
     else:

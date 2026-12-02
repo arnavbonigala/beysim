@@ -34,6 +34,10 @@ class Catalog(unittest.TestCase):
         self.assertEqual(tr, dict(protrusions=4, height_mm=6.0))
         self.assertEqual(parts['ratchet']['params']['wings'], 4)
 
+    def test_blade_traits(self):
+        self.assertEqual(X.blade_traits(X.find('blade', 'AeroPegasus'), 3), dict(contacts=3, upper=True))
+        self.assertEqual(X.blade_traits(X.find('blade', 'Bumblebee'), 3)['like'], 'KnightShield')
+
     def test_bit_traits(self):
         self.assertEqual(X.bit_traits(X.find('bit', 'Ball'), 'Ball')['tip'], 'ball')
         self.assertEqual(X.bit_traits(X.find('bit', 'Accel'), 'Accel')['tip'], 'flat')
