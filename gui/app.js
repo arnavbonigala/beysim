@@ -1154,9 +1154,30 @@ function renderProps() {
 
 const VARS_HTML = c => `  <section>
     <div class="sec-head" id="vars"><h3>Variables${tip('Use in any number field as =R+1. Functions: sqrt, sin, cos, tan (degrees), min, max, abs, round, pi.')}${hlp('design-variables', 'variables')}</h3><button class="btn" data-act="var-add">Add variable</button></div>
-    ${Object.entries(c.variables || {}).map(([n, v]) => `<div class="var-row"><input type="text" aria-label="Variable name" value="${esc(n)}" data-var-name="${esc(n)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Value of ${esc(n)}" value="${esc(v)}" data-var-val="${esc(n)}" spellcheck="false"><button class="btn icon" data-act="var-rm" data-var="${esc(n)}" aria-label="Delete variable ${esc(n)}">✕</button></div>`).join('') || '<p class="muted">None</p>'}
+    ${Object.entries(c.variables || {}).map(([n, v]) => { const [lo, hi] = varRange(c, n); return `<div class="var-row"><input type="text" aria-label="Variable name" value="${esc(n)}" data-var-name="${esc(n)}" spellcheck="false"><input type="text" inputmode="decimal" aria-label="Value of ${esc(n)}" value="${esc(v)}" data-var-val="${esc(n)}" spellcheck="false"><button class="btn icon" data-act="var-rm" data-var="${esc(n)}" aria-label="Delete variable ${esc(n)}">✕</button></div>
+    ${typeof v === 'number' ? `<div class="var-slide"><input type="text" inputmode="decimal" class="mini" aria-label="Slider minimum for ${esc(n)}" value="${fmt(lo, 3)}" data-var-lo="${esc(n)}"><input type="range" aria-label="${esc(n)} slider" min="${lo}" max="${hi}" step="${(hi - lo) / 200}" value="${v}" data-var-slide="${esc(n)}"><input type="text" inputmode="decimal" class="mini" aria-label="Slider maximum for ${esc(n)}" value="${fmt(hi, 3)}" data-var-hi="${esc(n)}"></div>` : ''}`; }).join('') || '<p class="muted">None</p>'}
+    ${Object.values(c.variables || {}).some(v => typeof v === 'number') ? `<div class="solve-box"><h4>Solve${tip('Finds the variable value between the slider bounds that gives the target, by bisection. Samples show every value tried.')}</h4>
+      <div class="solve-grid">${field('Variable', `<select id="sv-var">${Object.entries(c.variables).filter(([, v]) => typeof v === 'number').map(([n]) => `<option>${esc(n)}</option>`).join('')}</select>`, '', 'sv-var')}
+      ${field('Measure', `<select id="sv-m">${SOLVE_M.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>`, '', 'sv-m')}
+      ${field('Target', '<input id="sv-t" type="text" inputmode="decimal">', '', 'sv-t')}</div>
+      <button class="btn" data-act="solve">Solve</button><div id="sv-out" role="status" aria-live="polite"></div></div>` : ''}
   </section>
 `;
+const SOLVE_M = [['diameter', 'Diameter (mm)'], ['mass', 'Mass (g)'], ['height', 'Height (mm)'], ['com_height', 'CoM height (mm)'], ['Iz', 'Iz (g·mm²)'], ['Iperp', 'I⊥ (g·mm²)'], ['ratio', 'Iz / I⊥'], ['wobble_rpm', 'Wobble-out (rpm)']];
+const varRange = (c, n) => { const r = c.var_ranges?.[n], v = +c.variables[n]; return r || (v ? [Math.min(v * .5, v * 1.5), Math.max(v * .5, v * 1.5)] : [-10, 10]); };
+async function runSolve() {
+  const c = S.cfg, var_ = $('#sv-var').value, measure = $('#sv-m').value, target = parseNum($('#sv-t').value), out = $('#sv-out');
+  if (typeof target !== 'number') { $('#sv-t').setAttribute('aria-invalid', 'true'); return; }
+  $('#sv-t').removeAttribute('aria-invalid');
+  const [lo, hi] = varRange(c, var_); out.innerHTML = '<p class="muted">Solving…</p>';
+  try {
+    const r = await call('POST', `beys/${encodeURIComponent(S.id)}/solve`, { var: var_, measure, target, lo, hi, cfg: c });
+    const u = r.unit ? ' ' + r.unit : '';
+    out.innerHTML = `<table><tbody><tr><th>${esc(r.var)}</th><td class="n">${fmt(r.value, 4)}</td></tr><tr><th>${esc(measure)} reached</th><td class="n">${r.achieved == null ? '–' : fmt(r.achieved, 3) + u}</td></tr><tr><th>Target</th><td class="n">${fmt(r.target, 3)}${u}</td></tr><tr><th>Target inside range</th><td class="n">${r.bracketed ? 'yes' : 'no'}</td></tr></tbody></table>
+      <button class="btn primary" data-act="solve-apply" data-var="${esc(r.var)}" data-v="${r.value}">Set ${esc(r.var)} = ${fmt(r.value, 4)}</button>
+      <details><summary>Samples (${r.samples.length})</summary><table><thead><tr><th class="n">${esc(r.var)}</th><th class="n">${esc(measure)}${esc(u)}</th></tr></thead><tbody>${r.samples.map(x => `<tr><td class="n">${fmt(x.value, 4)}</td><td class="n">${x.error ? esc(x.error) : fmt(x.measure, 3)}</td></tr>`).join('')}</tbody></table></details>`;
+  } catch (e) { out.innerHTML = `<p class="err" role="alert">${esc(e.message)}</p>`; }
+}
 
 async function renderVersions(diff) {
   const el = $('#ver-body'); if (!el || !S.id) return;
@@ -1360,6 +1381,8 @@ function onDesignInput(e) {
   }
   if (t.dataset.moveName !== undefined && e.type === 'change') { renameKey(c.moves, t.dataset.moveName, t.value.trim()); scheduleSave(); return render(); }
   if (t.dataset.modeName !== undefined && e.type === 'change') { renameKey(c.modes, t.dataset.modeName, t.value.trim()); scheduleSave(); return render(); }
+  if (t.dataset.varSlide !== undefined) { const n = t.dataset.varSlide, v = +(+t.value).toPrecision(6); c.variables[n] = v; const box = $(`[data-var-val="${CSS.escape(n)}"]`); if (box) box.value = v; return scheduleSave(); }
+  if ((t.dataset.varLo !== undefined || t.dataset.varHi !== undefined) && e.type === 'change') { const n = t.dataset.varLo ?? t.dataset.varHi, v = parseNum(t.value); if (typeof v !== 'number') { t.setAttribute('aria-invalid', 'true'); return; } const r = [...varRange(c, n)]; r[t.dataset.varLo !== undefined ? 0 : 1] = v; if (r[0] >= r[1]) { t.setAttribute('aria-invalid', 'true'); return; } c.var_ranges = { ...(c.var_ranges || {}), [n]: r }; scheduleSave(); return render(); }
   if (t.dataset.varVal !== undefined) { const v = parseNum(t.value); if (v == null) { t.setAttribute('aria-invalid', 'true'); return; } t.removeAttribute('aria-invalid'); c.variables[t.dataset.varVal] = v; return scheduleSave(); }
   if (t.dataset.varName !== undefined && e.type === 'change') { const n = t.value.trim(); if (!/^[A-Za-z_]\w*$/.test(n)) { t.setAttribute('aria-invalid', 'true'); return; } renameKey(c.variables, t.dataset.varName, n); scheduleSave(); return render(); }
   if (t.dataset.modeJson !== undefined) { try { c.modes[t.dataset.modeJson] = JSON.parse(t.value); t.style.borderColor = ''; scheduleSave(); } catch { t.style.borderColor = 'var(--err)'; } }
@@ -2037,6 +2060,8 @@ document.addEventListener('click', async e => {
     if (act === 'mp-show') { await toggleOverlay('com'); renderMassProps(); }
     if (act === 'mp-csv') { const d = await loadProps(); const rows = [['part', 'mass_g', 'volume_mm3', 'density_g_cm3', 'com_x', 'com_y', 'com_z', 'I1', 'I2', 'I3'], ...d.parts.map(p => [p.name, p.mass, p.volume, p.density, ...p.com, ...p.principal]), ['total', d.total.mass, '', '', ...d.total.com, ...d.total.principal]]; download(`${S.id}-mass.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv'); }
     if (act === 'var-add') { c.variables = c.variables || {}; let n = 'R', i = 1; while (c.variables[n]) n = 'R' + (++i); c.variables[n] = 20; scheduleSave(); render(); }
+    if (act === 'solve') return runSolve();
+    if (act === 'solve-apply') { c.variables[a.dataset.var] = +a.dataset.v; scheduleSave(); return render(); }
     if (act === 'var-rm') { delete c.variables[a.dataset.var]; if (!Object.keys(c.variables).length) delete c.variables; scheduleSave(); render(); }
     if (act === 'profile-edit') await profileDialog(a.dataset.part);
     if (act === 'profile-revert') { const p = c.parts[a.dataset.part]; delete p.profile; delete p.profile_base; scheduleSave(); render(); }

@@ -183,6 +183,9 @@ class H(BaseHTTPRequestHandler):
                 return bey_glb(bid), 'model/gltf-binary'
             if rest == ['check'] and m == 'GET':
                 return api.check(bid, rules=q.get('rules'))
+            if rest == ['solve'] and m == 'POST':
+                b = self.json_body()
+                return api.solve_variable(bid, b['var'], b['measure'], b['target'], b.get('lo'), b.get('hi'), cfg=b.get('cfg'))
             if rest == ['check'] and m == 'POST':
                 b = self.json_body()
                 return api.check(bid, cfg=b.get('cfg'), rules=b.get('rules'))

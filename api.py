@@ -211,6 +211,65 @@ def part_mesh(bid, part, faces=60000):
     raise KeyError(f'no part "{part}"')
 
 
+SOLVE_MEASURES = {'mass': 'g', 'diameter': 'mm', 'height': 'mm', 'com_height': 'mm', 'Iz': 'g·mm²', 'Iperp': 'g·mm²', 'ratio': '', 'wobble_rpm': 'rpm'}
+
+
+def solve_variable(bid, var, measure, target, lo=None, hi=None, cfg=None, iters=40, tol=None):
+    if measure not in SOLVE_MEASURES:
+        raise ValueError(f'measure must be one of {", ".join(SOLVE_MEASURES)}')
+    f = folder(bid)
+    base = copy.deepcopy(cfg or E.read_cfg(f))
+    v0 = (base.get('variables') or {}).get(var)
+    if v0 is None:
+        raise KeyError(f'no variable "{var}"')
+    try:
+        v0 = float(v0)
+    except (TypeError, ValueError):
+        raise ValueError(f'"{var}" is an expression; Solve needs a number')
+    lo = float(lo) if lo is not None else (v0 * .5 if v0 else -10.0)
+    hi = float(hi) if hi is not None else (v0 * 1.5 if v0 else 10.0)
+    if lo > hi:
+        lo, hi = hi, lo
+    target = float(target)
+    samples = []
+
+    def at(x):
+        c = copy.deepcopy(base)
+        c['variables'][var] = round(x, 6)
+        try:
+            y = float(E.check(E.load_bey(c, f), None, dfm_on=False)[measure])
+        except Exception as e:
+            samples.append(dict(value=round(x, 6), error=f'{type(e).__name__}: {e}'))
+            return None
+        samples.append(dict(value=round(x, 6), measure=round(y, 4)))
+        return y - target
+
+    grid = [lo + (hi - lo) * k / 8 for k in range(9)]
+    vals = [(x, at(x)) for x in grid]
+    ok = [(x, y) for x, y in vals if y is not None]
+    br = next(((a, ya, b, yb) for (a, ya), (b, yb) in zip(ok, ok[1:]) if ya == 0 or ya * yb < 0), None)
+    if not br:
+        x, y = min(ok, key=lambda t: abs(t[1])) if ok else (v0, None)
+        return dict(var=var, measure=measure, unit=SOLVE_MEASURES[measure], target=target, value=x, achieved=None if y is None else round(y + target, 4),
+                    bracketed=False, lo=lo, hi=hi, samples=sorted(samples, key=lambda d: d['value']))
+    a, ya, b, yb = br
+    tol = float(tol) if tol is not None else abs(hi - lo) * 1e-6
+    for _ in range(iters):
+        if ya == 0 or abs(b - a) <= tol:
+            break
+        m = (a + b) / 2
+        ym = at(m)
+        if ym is None:
+            break
+        if ya * ym <= 0:
+            b, yb = m, ym
+        else:
+            a, ya = m, ym
+    x, y = (a, ya) if abs(ya) <= abs(yb) else (b, yb)
+    return dict(var=var, measure=measure, unit=SOLVE_MEASURES[measure], target=target, value=round(x, 6), achieved=round(y + target, 4), bracketed=True,
+                lo=lo, hi=hi, samples=sorted(samples, key=lambda d: d['value']))
+
+
 def check(bid=None, cfg=None, rules=None):
     b = E.load_bey(cfg, folder(bid)) if cfg else E.load_bey(folder(bid))
     c = E.check(b, rules)

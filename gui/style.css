@@ -230,6 +230,12 @@ dialog h2 { font-size: 17px; margin-bottom: 10px; }
 dialog.wide { width: min(920px, calc(100vw - 32px)); }
 .check-row { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
 .var-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 4px; margin: 4px 0; }
+.var-slide { display: grid; grid-template-columns: 64px 1fr 64px; gap: 6px; align-items: center; margin: 0 0 8px; }
+.var-slide input[type=range] { width: 100%; accent-color: var(--accent); }
+.solve-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.solve-box h4 { margin: 0 0 6px; font-size: 13px; }
+.solve-box details { margin-top: 6px; }
+#sv-out table { margin: 8px 0; }
 .sketch-cv { width: 100%; height: min(52vh, 420px); display: block; background: var(--sunk); border: 1px solid var(--rule); border-radius: var(--radius); touch-action: none; cursor: crosshair; }
 .kbd-table td:first-child { white-space: nowrap; }
 kbd { font: 600 11px/1 var(--font); background: var(--raised); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; padding: 2px 5px; }
