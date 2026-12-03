@@ -122,6 +122,12 @@ class App(unittest.TestCase):
         self.assertGreater(len(std), len(classic))
         self.assertTrue(all(e['system'] == 'burst' for e in classic))
         self.assertEqual(C.get_ruleset('wbo-burst')['points']['burst'], 2)
+        tk = C.pool_entries('all', C.get_ruleset('burst-takara-only'))[0]
+        hb = C.pool_entries('all', C.get_ruleset('burst-hasbro-only'))[0]
+        self.assertTrue(tk and hb)
+        self.assertEqual({e['release'] for e in tk}, {'takara'})
+        self.assertEqual({e['release'] for e in hb}, {'hasbro'})
+        self.assertLessEqual(len(tk) + len(hb), len(std))
 
 
 if __name__ == '__main__':
