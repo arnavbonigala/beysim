@@ -125,7 +125,7 @@
    "id": "design-import",
    "title": "CAD import",
    "parent": "design",
-   "body": "Bring parts in from Fusion 360, Onshape, SolidWorks, FreeCAD or any CAD tool as STL, 3MF, STEP, OBJ, GLB or a ZIP of them. Drag files onto the window or use **File › Open or Import** ({{Mod+O}}).\n\n- Export each part in assembly position with the spin axis on Z. Set the file up axis to Y for SolidWorks' default orientation.\n- A whole assembly splits into parts automatically. Parts laid out flat for printing are centered and stacked in file order; check the stack afterwards.\n- Units are detected from the size of the model.\n- Importing into an open bey adds the files as new parts.\n\n**File › Import from Link** ({{Mod+Shift+O}}) takes a Printables model link or a direct file link. Files from Thingiverse, Cults3D or MakerWorld import by dragging in the download. A `.bey` share file opens as a new bey, see [Sharing](#make-share).",
+   "body": "Bring parts in from Fusion 360, Onshape, SolidWorks, FreeCAD or any CAD tool as STL, 3MF, STEP, OBJ, GLB or a ZIP of them. Drag files onto the window or use **File › Open or Import** ({{Mod+O}}).\n\n- Export each part in assembly position with the spin axis on Z. Set the file up axis to Y for SolidWorks' default orientation.\n- A whole assembly splits into parts automatically. Parts laid out flat for printing are centered and stacked in file order; check the stack afterwards.\n- Units are detected from the size of the model.\n- Importing into an open bey adds the files as new parts.\n- Colors and textures in GLB, OBJ, 3MF, PLY and STEP files are kept. Pick **Original look** in the display style menu to see them.\n- To re-import on every save, use **Live link** in the History tab. See [History and versions](#history).\n\n**File › Import from Link** ({{Mod+Shift+O}}) takes a Printables model link or a direct file link. Files from Thingiverse, Cults3D or MakerWorld import by dragging in the download. A `.bey` share file opens as a new bey, see [Sharing](#make-share).",
    "show": [
     {
      "label": "Import files",
@@ -167,7 +167,7 @@
    "id": "design-view-tools",
    "title": "Measure, section, explode and dimensions",
    "parent": "design",
-   "body": "The 3D view has tools along its left edge and toggles in its top bar.\n\n- **Measure** ({{M}}): click two points to read the distance between them.\n- **Section** ({{X}} cycles X, Y, Z and off): cut the model with a plane to see inside, including sealed voids.\n- **Explode** ({{E}}): spread the parts along the spin axis.\n- **Dimensions** ({{D}}): overall diameter and height callouts.\n- **Move** ({{G}}): drag the selected part. Moves are stored as a shift, so the part keeps its place in the automatic stack.\n- **Views**: {{I}} iso, {{T}} top, {{F}} front, {{S}} side, {{P}} orthographic, {{Z}} fit, and {{W}} cycles shaded, wireframe and X-ray.\n- **Mass axes** ({{C}}) and **collision shapes** ({{K}}) overlays.\n\nThe mouse navigation style follows **Preferences › Navigation**, with presets for beysim, Blender, Fusion 360 and SolidWorks.",
+   "body": "The 3D view has tools along its left edge and toggles in its top bar.\n\n- **Measure** ({{M}}): click two points to read the distance between them.\n- **Section** ({{X}} cycles X, Y, Z and off): cut the model with a plane to see inside, including sealed voids.\n- **Explode** ({{E}}): spread the parts along the spin axis.\n- **Dimensions** ({{D}}): overall diameter and height callouts.\n- **Move** ({{G}}): drag the selected part. Moves are stored as a shift, so the part keeps its place in the automatic stack.\n- **Views**: {{I}} iso, {{T}} top, {{F}} front, {{S}} side, {{P}} orthographic, {{Z}} fit, and {{W}} cycles shaded, wireframe, X-ray and, for imported parts with their own colors or textures, Original look.\n- **Mass axes** ({{C}}) and **collision shapes** ({{K}}) overlays.\n\nThe mouse navigation style follows **Preferences › Navigation**, with presets for beysim, Blender, Fusion 360 and SolidWorks.",
    "show": [
     {
      "label": "Measure",
@@ -398,14 +398,14 @@
    "id": "analyze-calibrate",
    "title": "Calibrate",
    "parent": "analyze",
-   "body": "Simulate › Calibrate… opens one Calibration panel with three kinds of measurement. All of them fit the same saved calibration (`calibration.json`), which every later simulation uses.\n\n| Measurement | Fits |\n| --- | --- |\n| Stopwatch spin times: bey, launch rpm, seconds | flat and point tip friction scales, by trying each candidate and keeping the lowest RMS log error |\n| Phone recording of the spin tone | launch rpm and spin decay, then the settings checked under Fit |\n| Video of a battle | bey tracks, then the settings checked under Fit |\n\nThe stopwatch fit uses the stadium picked in the panel. **Reset calibration** brings back the defaults.",
+   "body": "Simulate › Calibrate… opens one Calibration panel with four kinds of measurement. All of them fit the same saved calibration (`calibration.json`), which every later simulation uses.\n\n| Measurement | Fits |\n| --- | --- |\n| Stopwatch spin times: bey, launch rpm, seconds | flat and point tip friction scales, by trying each candidate and keeping the lowest RMS log error |\n| Phone recording of the spin tone | launch rpm and spin decay, then the settings checked under Fit |\n| Video of a battle | bey tracks, then the settings checked under Fit |\n| Real matches: two beys, stadium, wins by finish, draws | tip friction scale, stadium grip and bounciness, by grid search |\n\nThe stopwatch fit uses the stadium picked in the panel. **Reset calibration** brings back the defaults.\n\n**Real matches.** Log each series as wins per side by finish (ring-out, burst, spin, xtreme) plus draws, and optionally each side's launch rpm. Matches between the same two beys in the same stadium are pooled.\n\n- **Compare with sim** simulates every matchup and lists the real win rate of A with its 95% Wilson interval, the simulated win rate, the difference in points and both finish mixes. A draw counts as half a win.\n- **Fit to matches** simulates each candidate setting on a log-spaced grid around the current value and keeps the one with the lowest loss. The loss per round is the negative log likelihood of the real wins and finishes under the simulated rates, with half a count added to each simulated outcome. Ties keep the current value.\n- **Apply** writes the tip friction scales into the saved calibration and grip or bounciness into a saved stadium named after the match stadium plus `-matches`. Grip and bounciness need matches from one stadium.\n\n`beysim matches add A B ring-out=2 / spin=1`, `beysim matches compare` and `beysim matches fit --apply` do the same from a terminal.",
    "show": [
     {
      "label": "Open calibration",
      "run": "panel-calibrate"
     }
    ],
-   "keywords": "stopwatch friction real"
+   "keywords": "stopwatch friction real matches real results log tune win rate"
   },
   {
    "id": "analyze-compare",
@@ -522,14 +522,14 @@
    "id": "history",
    "title": "History and versions",
    "parent": null,
-   "body": "Every save keeps the previous config as a version, up to 200 per bey. The History tab in Properties lists them newest first with mass and diameter.\n\n- **Snapshot** saves the current config under a name, like \"before tip change\".\n- **Restore** brings back any version. The current config is kept as a version first, so restore is always safe.\n- **Diff** compares two versions: every added, removed or changed setting plus the change in mass, diameter, height, wobble speed and Iz.\n\nUndo and redo ({{Mod+Z}}, {{Mod+Shift+Z}}) cover the current session. Versions cover everything.",
+   "body": "Every save keeps the previous config as a version, up to 200 per bey. The History tab in Properties lists them newest first with mass and diameter.\n\n- **Snapshot** saves the current config under a name, like \"before tip change\".\n- **Restore** brings back any version. The current config is kept as a version first, so restore is always safe.\n- **Diff** compares two versions: every added, removed or changed setting plus the change in mass, diameter, height, wobble speed and Iz.\n- **Battle** on a row runs 8 fast battles between the current design and that version. **Battle previous** picks the newest version that differs from the current design. The table lists wins, win rate, finishes and average final rpm for each side.\n\n**Live link** watches the folder your CAD tool exports to. Each file saved there replaces the part with the same file name (a new name adds a part), keeps the old version, runs the rule and fit checks and battles the previous version. Every re-import keeps its own mesh file, so older versions keep their geometry. **Import all now** re-imports every file in the folder. Files saved while beysim was closed are picked up at the next start.\n\nUndo and redo ({{Mod+Z}}, {{Mod+Shift+Z}}) cover the current session. Versions cover everything.",
    "show": [
     {
      "label": "Show Properties",
      "run": "panel-props"
     }
    ],
-   "keywords": "undo snapshot restore diff"
+   "keywords": "undo snapshot restore diff battle revision live link watch folder fusion onshape solidworks export"
   },
   {
    "id": "workflow",
@@ -623,7 +623,7 @@
    "id": "agents-cli",
    "title": "Command line",
    "parent": "agents",
-   "body": "Every feature works from a terminal, and `--json` makes any command print JSON.\n\n```\npython3 beysim.py list\npython3 beysim.py check azrael\npython3 beysim.py battle azrael stock-attack -n 8 --rpm 6500,7900\npython3 beysim.py optimize my-bey --knob variables.R=17:22 --goal stamina\npython3 beysim.py prefs set sim.quality fast\npython3 beysim.py recover\npython3 beysim.py logs -n 50\npython3 beysim.py api properties '{\"bid\": \"azrael\"}'\n```\n\n`beysim api FUNCTION JSON` calls any api function directly, including `run_script`, `console_exec` and the recovery functions.",
+   "body": "Every feature works from a terminal, and `--json` makes any command print JSON.\n\n```\npython3 beysim.py list\npython3 beysim.py check azrael\npython3 beysim.py battle azrael stock-attack -n 8 --rpm 6500,7900\npython3 beysim.py optimize my-bey --knob variables.R=17:22 --goal stamina\npython3 beysim.py versions my-bey battle -n 8\npython3 beysim.py link my-bey ~/CAD/exports -n 4\npython3 beysim.py prefs set sim.quality fast\npython3 beysim.py recover\npython3 beysim.py logs -n 50\npython3 beysim.py api properties '{\"bid\": \"azrael\"}'\n```\n\n`beysim api FUNCTION JSON` calls any api function directly, including `run_script`, `console_exec` and the recovery functions.",
    "keywords": "terminal shell json"
   },
   {

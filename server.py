@@ -5,7 +5,10 @@ from urllib.parse import urlparse, parse_qs, unquote
 import trimesh
 import api
 import components as CO
+import designs
 import engine as E
+import livelink
+import matches
 import session
 
 GUI = Path(__file__).parent / 'gui'
@@ -17,7 +20,8 @@ def bey_glb(bid):
     b = E.load_bey(api.folder(bid))
     scene = trimesh.Scene()
     for p in b['parts']:
-        scene.add_geometry(E.light(p['mesh'], 60000), node_name=p['name'], geom_name=p['name'])
+        m = p['mesh']
+        scene.add_geometry(m if len(m.faces) <= 400000 and designs.has_look(m) else E.light(m, 60000), node_name=p['name'], geom_name=p['name'])
     return scene.export(file_type='glb')
 
 
@@ -244,6 +248,15 @@ class H(BaseHTTPRequestHandler):
                 return api.version(bid, rest[1])
             if len(rest) == 3 and rest[0] == 'versions' and rest[2] == 'restore' and m == 'POST':
                 return api.restore_version(bid, rest[1])
+            if rest == ['link'] and m == 'GET':
+                return livelink.status(bid)
+            if rest == ['link'] and m == 'POST':
+                b = self.json_body()
+                return livelink.link(bid, b['dir'], b.get('map'), b.get('n', 4))
+            if rest == ['link'] and m == 'DELETE':
+                return livelink.unlink(bid)
+            if rest == ['link', 'sync'] and m == 'POST':
+                return livelink.sync(bid)
             if rest == ['diff'] and m == 'GET':
                 return api.diff_versions(bid, q.get('a'), q.get('b', 'current'))
         if p == ['cad', 'solve'] and m == 'POST':
@@ -297,6 +310,12 @@ class H(BaseHTTPRequestHandler):
             return api.catalog_parts(q.get('kind'), q.get('q', ''))
         if p == ['calibration']:
             return api.get_calibration()
+        if p == ['matches'] and m == 'GET':
+            return matches.list_matches()
+        if p == ['matches'] and m == 'POST':
+            return matches.log_match(self.json_body())
+        if len(p) == 2 and p[0] == 'matches' and m == 'DELETE':
+            return matches.delete_match(p[1])
         if p == ['calibration', 'reset'] and m == 'POST':
             return api.reset_calibration()
         if p == ['media', 'apply'] and m == 'POST':
@@ -426,6 +445,7 @@ def mac_menus():
 def run(port=8765, browser=True):
     api._seed_workspace()
     session.start()
+    livelink.start()
     srv = make(port)
     url = f'http://127.0.0.1:{srv.server_address[1]}/'
     print(f'beysim is running at {url}\nworkspace: {api.HOME}\npress Ctrl+C to stop', flush=True)

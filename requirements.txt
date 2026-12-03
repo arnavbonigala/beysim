@@ -10,3 +10,4 @@ fast-simplification
 cascadio
 av
 tetgen
+pillow

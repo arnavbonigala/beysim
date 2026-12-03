@@ -28,7 +28,9 @@ Use the venv's Python if beysim was set up with the launcher (`venv/bin/python` 
 | `export_bey` | Print files |
 | `durability_check` | Impact strength per outer part at a hit force: contact pressure, blade-root bending, safety factor, ok/warn/fail with a fix |
 | `balance_bey`, `apply_balance` | Counterweights to add or holes to drill that cancel imbalance and axis tilt; apply adds the counterweights as real parts |
-| `list_versions`, `restore_version`, `diff_versions` | Version history kept on every save, named snapshots, restore, and config plus stat diffs |
+| `list_versions`, `restore_version`, `diff_versions`, `run_revisions` | Version history kept on every save, named snapshots, restore, config plus stat diffs, and battles between two versions |
+| `link_folder`, `link_status`, `unlink_folder` | Live link to a CAD export folder: each saved file re-imports its part as a version, runs rule and fit checks and battles the previous version |
+| `log_match`, `list_matches`, `delete_match`, `run_match_compare`, `run_match_fit` | Real match log, sim against real comparison, and a fit of tip friction, grip and bounciness to the real results |
 | `compare_beys` | Side-by-side stats for 2 or more beys with a winner per metric |
 | `list_launchers` | Metal Saga launchers, grips, pulls and techniques for launch profiles |
 | `design_report` | Writes a self-contained HTML design report to `$BEYSIM_HOME/reports/` and returns `{path}` |
@@ -106,6 +108,12 @@ Returns `force`, `force_source` (`reference`, `given`, or the battle it came fro
 - `snapshot(bid, note='')`: saves the current config under a note, such as "before blade change", and returns its entry. If the newest version already matches, it renames that one.
 - `restore_version(bid, vid)`: snapshots the current config, then restores. Returns the bey (as `get_bey`) plus `restored`.
 - `diff_versions(bid, a=None, b='current')`: `a` defaults to the newest version. Returns `a`, `b`, `changes` (each `{path, kind: added|removed|changed, old, new}` with dotted config paths like `parts.wheel.params.r_out`), `stats` (`mass`, `diameter`, `height`, `wobble_rpm`, `Iz`, each `{a, b, delta}`) and `errors` for a side that fails to load.
+- `previous_version(bid)`: the newest version whose config differs from the current one.
+- Job `revisions` (`run_revisions`): params `bey`, `a` (default `previous_version`), `b` (`current`), `n` (8), `time` (60), `quality` (`fast`), `stadium`. Runs a battle with `b` as bey 0 and `a` as bey 1, named `<bey> (<note or time>)`, and returns the battle result plus `versions: {new, old}`.
+
+**Live link** (`livelink.py`). `link(bid, dir, map=None, n=4)` stores the link in `$BEYSIM_HOME/links.json`; `poll()` checks every linked folder (the GUI server and MCP server poll each second). A mesh file whose modification time changed and is at least 1 s old is imported. Each piece goes to the part named in `map[file name]`, else the part with the piece's name, else the part with the file's stem, else a new part. The mesh is stored as `<part>-<sha1[:8]><ext>` so older versions keep their geometry, and `prune` deletes such files once no version references them. Each change appends an event to `status(bid)['events']`: `files`, `parts` (`{part, file}`), `added`, `version`, `previous`, `check` (`ok`, `mass`, `diameter`, `height`, `failed` rule messages), `fit` (`flagged`, `pairs` not ok) and `job` (a `revisions` job against `previous` when `n` > 0), or `error`. `sync(bid)` imports every file now.
+
+**Real matches** (`matches.py`, stored in `$BEYSIM_HOME/matches.json`). `log_match({a, b, stadium, wins: {a: {finish: k}, b: {...}}, draws, rpm_a, rpm_b, date, note})` with finishes `ring-out`, `burst`, `spin`, `xtreme`. Matches with the same two beys and stadium are pooled in either order. Job `match_compare` (params `ids`, `n` (8), `time` (60), `quality`, `seed`) returns per matchup `rounds`, `real_win_rate` (draws count half), `interval` (95% Wilson), `sim_win_rate`, `difference`, `inside`, `real_finishes`, `sim_finishes` (sim spin-out, toppled and time finishes count as `spin`), plus `loss`: the negative log likelihood per round of the real wins and finishes under the simulated rates with half a count added to each outcome. Job `match_fit` (params as compare plus `fit` from `tip_scale`, `grip`, `restitution` and `budget` (12)) evaluates a log-spaced grid of about `budget` points spanning a factor of e^1.2 either side of the current value and returns `fitted`, `table`, `loss_before`, `loss_after`, `rows_before`, `rows_after`, `apply`, `stadium` and `save_as`; pass `apply`, `stadium` and `save_as` (as `name`) to `media_apply`. Grip and restitution need matches from one stadium.
 
 **`compare(ids)`** takes a list or a comma-separated string of 2 or more ids. Returns `beys` (each `id`, `name`, `mass`, `diameter`, `height`, `com_height`, `Iz`, `Iperp`, `ratio`, `wobble_rpm`, `imbalance_gmm`, `axis_tilt`, `tip` as `{part, material, type: flat|point, size_mm}` and `materials` per part), `metrics` (each `key`, `label`, `unit`, `better` (`higher`, `lower` or null), `winner` id or null on a tie, `values` per id and `note`) and `wins` (metric wins per id).
 
@@ -115,7 +123,12 @@ python3 beysim.py balance my-bey
 python3 beysim.py balance my-bey --apply 1
 python3 beysim.py versions my-bey snapshot before blade change
 python3 beysim.py versions my-bey diff
+python3 beysim.py versions my-bey battle -n 8
 python3 beysim.py versions my-bey restore 20261201-171738-404
+python3 beysim.py link my-bey ~/CAD/exports -n 4 --map wheel_v2.step=wheel
+python3 beysim.py matches add my-bey stock-attack ring-out=2 burst=1 / spin=1 --stadium bb10
+python3 beysim.py matches compare -n 16
+python3 beysim.py matches fit --fit tip_scale,grip --apply
 python3 beysim.py compare my-bey stock-attack stock-stamina
 ```
 
@@ -317,7 +330,7 @@ All logic lives in `compete.py`; `api.py` exposes it. Bey refs everywhere are a 
 | `build_deck` | `deck_build(p)`, job kind `deck` | `POST /api/jobs` `{kind: "deck", params}` | `deck --ruleset wbo [--meta FILE]` |
 | `simulate_match` | `match(p)`, job kind `match` | `POST /api/jobs` `{kind: "match", params}` | `match A1,A2,A3 B1,B2,B3` |
 
-**Rulesets.** Built-ins: `wbo` (Metal Fight Standard), `wbo-limited`, `wbo-4d`, `wbo-2pt-ko` (the WBBA 2 point knock out optional rule), `no-4d`, `takara-only`, `hasbro-only` and `open` (custom designs allowed, no bans, no duplicate rule). Custom rulesets are stored in `$BEYSIM_HOME/rulesets/<id>.json`. Fields: `id` (lowercase letters, digits, `-`, `_`), `label`, `points` (`over`, `spin`, `separation`, 0 to 5), `match` (`to` 1 to 15, `sets` to win 1 to 5), `battle` (`3on3`, `1on1`, `p3c1`, `counter`), `deck_size` (1 to 5; `1on1` needs 1), `duplicates` (`parts`: no part twice except Faces; `wheels_bottoms`: the WBO Alternative Deck Construction; `none`), `banned_parts` (`[{kind: wheel|ring|track|tip|face, name, reason?, source?, as_of?, verified?}]`), `banned_beys`, `banned_combos` (`[{parts: [2 or more part refs], reason?}]`), `allowed_series`, `allowed_systems` (`Metal System`, `Hybrid Wheel System`, `4D System`), `releases` (`takara`, `hasbro`), `allow_custom`, `class` (`team`, `metal`, `open` or limits, checked on custom designs), `stadium`, `launcher` (`{spin_match, allowed, note}`), `time` (battle limit in seconds), `notes`, `source`, `as_of`, `verified`. Unknown fields and bad values raise `ValueError` naming each problem. Ban names match the catalog through its aliases (Hell is Hades, Basalt is Twisted, Big Bang is Cosmic), and Hasbro retools stay separate parts.
+**Rulesets.** Built-ins: `wbo` (Metal Fight Standard), `wbo-limited`, `wbo-4d`, `wbo-2pt-ko` (the WBBA 2 point knock out optional rule), `no-4d`, `takara-only`, `hasbro-only`, `wbo-burst`, `wbo-burst-gt`, `wbo-burst-limited`, `wbo-burst-classic`, `burst-takara-only`, `burst-hasbro-only`, `wbo-x` and `open` (custom designs allowed, no bans, no duplicate rule). Custom rulesets are stored in `$BEYSIM_HOME/rulesets/<id>.json`. Fields: `id` (lowercase letters, digits, `-`, `_`), `label`, `points` (`over`, `spin`, `separation`, 0 to 5), `match` (`to` 1 to 15, `sets` to win 1 to 5), `battle` (`3on3`, `1on1`, `p3c1`, `counter`), `deck_size` (1 to 5; `1on1` needs 1), `duplicates` (`parts`: no part twice except Faces; `wheels_bottoms`: the WBO Alternative Deck Construction; `none`), `banned_parts` (`[{kind: wheel|ring|track|tip|face, name, reason?, source?, as_of?, verified?}]`), `banned_beys`, `banned_combos` (`[{parts: [2 or more part refs], reason?}]`), `allowed_series`, `allowed_systems` (`Metal System`, `Hybrid Wheel System`, `4D System`), `releases` (`takara`, `hasbro`), `allow_custom`, `class` (`team`, `metal`, `open` or limits, checked on custom designs), `stadium`, `launcher` (`{spin_match, allowed, note}`), `time` (battle limit in seconds), `notes`, `source`, `as_of`, `verified`. Unknown fields and bad values raise `ValueError` naming each problem. Ban names match the catalog through its aliases (Hell is Hades, Basalt is Twisted, Big Bang is Cosmic), and Hasbro retools stay separate parts.
 
 Sources: the WBO Metal Fight Rulebook (docs.google.com/document/d/18nVKBjw8dXsS_bZHwWW_4Q8wAF049DhqPt-DeHb_yr8) for formats, match types, points, deck rules and every ban list, read 2026-12-01; the Beyblade Wiki WBO ban list pages for ban dates. The Limited bans on the three Perseus (Destroyer) rings come only from the wiki and carry `verified: false`. Engine finishes map to WBO finishes: ring-out is an Over finish, spin-out and toppling are Spin finishes, and a battle that reaches the time limit counts as a Spin finish for the bey with more spin left. Draws are replayed.
 
@@ -359,6 +372,11 @@ The app's server exposes the same data. Send the `X-Token` header the page is se
 | `GET /api/beys/<id>/versions/<vid>` | `version` with `cfg` |
 | `POST /api/beys/<id>/versions/<vid>/restore` | `restore_version` result |
 | `GET /api/beys/<id>/diff?a=<vid>&b=<vid or current>` | `diff_versions` result |
+| `GET /api/beys/<id>/link` | Live link `status` |
+| `POST /api/beys/<id>/link` `{dir, map, n}` | `link` |
+| `DELETE /api/beys/<id>/link` | `unlink` |
+| `POST /api/beys/<id>/link/sync` | `sync`: import every file now, returns the event |
+| `GET /api/matches`, `POST /api/matches`, `DELETE /api/matches/<id>` | Real match log |
 | `GET /api/compare?ids=a,b,c` | `compare` result |
 | `GET /api/launchers` | `launchers` catalog |
 | `POST /api/beys/<id>/report` `{jobs, images, rules}` | Design report HTML (attachment) |
@@ -394,7 +412,7 @@ H = "=R / 4"
 style = "attack"          # attack, stamina, defense, random
 
 [parts.tip]
-template = "tip"          # or file = "tip.stl"
+template = "tip"          # or file = "tip.stl"; imports with colors or textures are stored as .glb and served with them in model.glb
 params = { shape = "sharp" }
 material = "pom"          # see library(); or { density = 1.2, friction = 0.4, E = 2.5 }
 mass = 0.7                # grams, optional: fits density to match

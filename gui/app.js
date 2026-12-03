@@ -148,7 +148,7 @@ function clearWorld() {
   V.dirty = true;
   V.tc.detach();
   V.world.clear(); V.replay = null; V.chart = null; V.beyGroup = null; V.partObjs = null; V.playing = false; V.recorder?.stop(); V.recorder = null;
-  V.bovl = null; V.mobj = null; clearLabels();
+  V.bovl = null; V.mobj = null; V.hasLook = false; clearLabels();
   $('#bt-panel').hidden = true; $('#tl-empty').hidden = false; $('#hud').innerHTML = '';
   renderViewBar(); renderSelBar(); syncTools?.();
 }
@@ -200,7 +200,7 @@ function paint(group, cfg, beyColor, highlight) {
   V.dirty = true;
   const meshes = []; group.traverse(o => { if (o.isMesh && !o.userData.cap) meshes.push(o); });
   meshes.forEach(o => {
-    if (!o.userData.creased) { o.geometry = creased(o.geometry); o.userData.creased = true; }
+    if (!o.userData.creased) { o.userData.orig = o.material?.map || o.material?.vertexColors ? o.material : null; if (o.userData.orig) V.hasLook = true; o.geometry = creased(o.geometry); o.userData.creased = true; }
     let node = o; while (node.parent && node.parent !== group && !(cfg.parts || {})[node.name]) node = node.parent;
     const spec = (cfg.parts || {})[node.name] || {};
     const mat = typeof spec.material === 'string' ? spec.material : 'custom';
@@ -210,7 +210,10 @@ function paint(group, cfg, beyColor, highlight) {
     const xray = V.display === 'xray' && !V.replay;
     const metal = !plastic && mat !== 'ceramic' && mat !== 'rubber', clear = mat === 'pc' && !xray && V.display !== 'wire';
     if (clear) color.lerp(new THREE.Color(0xffffff), .45);
-    o.material = new THREE.MeshPhysicalMaterial({
+    if (V.display === 'original' && o.userData.orig && !V.replay) {
+      o.material = o.userData.orig.clone();
+      Object.assign(o.material, { side: V.section ? THREE.FrontSide : THREE.DoubleSide, clippingPlanes: V.section ? V.clip : null, emissive: new THREE.Color(highlight && node.name === highlight ? 0x6a5cff : 0), emissiveIntensity: highlight && node.name === highlight ? .45 : 0 });
+    } else o.material = new THREE.MeshPhysicalMaterial({
       color, metalness: metal ? 1 : 0, roughness: plastic ? (clear ? .08 : .36) : MATROUGH[mat] ?? .3,
       clearcoat: plastic && !clear ? .55 : mat === 'ceramic' ? .4 : 0, clearcoatRoughness: .18, envMapIntensity: metal ? 1.35 : 1,
       transmission: clear ? .9 : 0, thickness: clear ? 1.6 : 0, ior: 1.585, attenuationColor: clear ? color : new THREE.Color(1, 1, 1), attenuationDistance: clear ? 14 : Infinity,
@@ -237,6 +240,7 @@ async function showBey(id, cfg) {
     if (S.id !== id || S.tab === 'battle' && S.battle?.replayOn) return;
     clearWorld(); updateClip();
     paint(g, cfg, S.lib.colors[0], S.highlight);
+    if (V.display === 'original' && !V.hasLook) V.display = 'shaded';
     V.beyGroup = new THREE.Group(); V.beyGroup.add(g); V.world.add(V.beyGroup);
     const grid = new THREE.GridHelper(120, 24, 0x6b7280, 0x40454c); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .32; grid.material.depthWrite = false; V.world.add(grid); V.grid = grid;
     V.world.add(groundCatcher(90)); fitShadow(45);
@@ -493,7 +497,7 @@ function renderViewBar() {
   const [lo, hi] = V.secAxis === 'z' ? [0, H] : [-R, R];
   el.innerHTML = `<div class="seg" role="group" aria-label="View direction">${[['iso', 'Iso', 'I'], ['top', 'Top', 'T'], ['front', 'Front', 'F'], ['side', 'Side', 'S']].map(([k, l, key]) => `<button class="chip" data-view="${k}" title="${l} view (${key})">${l}</button>`).join('')}</div>
   <button class="chip" data-vb="ortho" aria-pressed="${!!V.orthoOn}" title="Orthographic: no perspective, true proportions (P)">Ortho</button>
-  <label class="sr" for="vb-display">Display style</label><select id="vb-display" class="mini" title="Display style (W)">${opt('shaded', 'Shaded', V.display)}${opt('wire', 'Wireframe', V.display)}${opt('xray', 'X-ray', V.display)}</select>
+  <label class="sr" for="vb-display">Display style</label><select id="vb-display" class="mini" title="Display style (W)">${opt('shaded', 'Shaded', V.display)}${opt('wire', 'Wireframe', V.display)}${opt('xray', 'X-ray', V.display)}${V.hasLook ? opt('original', 'Original look', V.display) : ''}</select>
   <label class="sr" for="vb-section">Section cut</label><select id="vb-section" class="mini" title="Section cut (X)">${opt('', 'No section', V.secAxis)}${opt('x', 'Cut on X', V.secAxis)}${opt('y', 'Cut on Y', V.secAxis)}${opt('z', 'Cut at height', V.secAxis)}</select>
   ${V.secAxis ? `<label class="sr" for="vb-secoff">Section position in mm</label><input id="vb-secoff" type="range" class="mini-range" min="${lo.toFixed(1)}" max="${hi.toFixed(1)}" step="0.1" value="${V.secOff}"><span class="mono-num vb-l" id="vb-secval">${fmt(V.secOff, 1)} mm</span>` : ''}
   <span class="sep" aria-hidden="true"></span>
@@ -817,6 +821,7 @@ async function selectBey(id) {
   if (S.id !== id) { S.undo = []; S.redo = []; V.sel = null; S.highlight = null; V.hidden.clear(); V.mpts = []; V.moving = false; }
   S.id = id; S.saveError = null; renderRail();
   if (V.replay && S.tab !== 'battle') clearWorld();
+  S.link = await call('GET', `beys/${encodeURIComponent(id)}/link`).then(x => ({ ...x, id })).catch(() => null); LK.seq[id] = S.link?.events.at(-1)?.seq ?? 0;
   try { S.bey = await call('GET', `beys/${encodeURIComponent(id)}`); S.cfg = clone(S.bey.cfg); S.snap = JSON.stringify(S.cfg); }
   catch (e) { S.bey = null; S.cfg = null; status(e.message); }
   if (S.tab !== 'battle' || !V.replay) { if (S.cfg) showBey(id, S.cfg); }
@@ -1110,8 +1115,8 @@ function renderProps() {
   } else if (tab === 'vars') {
     el.innerHTML = `<div id="save-error"></div>` + VARS_HTML(c);
   } else if (tab === 'history') {
-    el.innerHTML = `<div class="prop-title"><h2>History</h2><button class="btn" data-act="ver-snap">Save version</button></div><div id="ver-body"><p class="muted">Loading…</p></div>`;
-    renderVersions();
+    el.innerHTML = `<div class="prop-title"><h2>History${hlp('history', 'history')}</h2><button class="btn" data-act="ver-battle">Battle previous</button><button class="btn" data-act="ver-snap">Save version</button></div><div id="ver-bat" aria-live="polite"></div><div id="ver-link"></div><div id="ver-body"><p class="muted">Loading…</p></div>`;
+    renderVersions(); renderLink();
   } else if (tab === 'mass') {
     el.innerHTML = `<div class="prop-title"><h2>Mass properties</h2></div><div id="mp-body"><p class="muted">Loading…</p></div>`;
     renderMassProps();
@@ -1201,10 +1206,70 @@ async function renderVersions(diff) {
     el.innerHTML = `${d ? `<div class="note"><b>Since ${esc(vs.find(v => v.id === diff)?.time || diff)}</b>
       <div style="margin-top:4px">${Object.entries(d.stats || {}).map(([k, v]) => `${esc(k)} ${fmt(v.a, 2)} → ${fmt(v.b, 2)} (${v.delta > 0 ? '+' : ''}${fmt(v.delta, 2)})`).join(' · ')}</div>
       <ul class="list" style="margin-top:6px">${(d.changes || []).slice(0, 60).map(c => `<li><span class="badge ${c.kind === 'added' ? 'ok' : c.kind === 'removed' ? 'fail' : 'warn'}">${esc(c.kind)}</span><code>${esc(c.path)}</code><span class="muted">${esc(JSON.stringify(c.old ?? ''))} → ${esc(JSON.stringify(c.new ?? ''))}</span></li>`).join('') || '<li class="muted">No changes</li>'}</ul></div>` : ''}
-    <table><thead><tr><th>When${tip('Click a row to diff it against the current design. Up to 200 kept.')}</th><th>Name</th><th class="n">Mass g</th><th class="n">Ø mm</th><th><span class="sr">Restore</span></th></tr></thead><tbody>
-    ${vs.map(v => `<tr class="click ${v.id === diff ? 'sel' : ''}" tabindex="0" data-act="ver-diff" data-v="${esc(v.id)}"><td>${esc(v.time)}</td><td>${esc(v.note || '')}</td><td class="n">${fmt(v.summary?.mass, 1)}</td><td class="n">${fmt(v.summary?.diameter, 1)}</td><td><button class="chip" data-act="ver-restore" data-v="${esc(v.id)}">Restore</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No versions</td></tr>'}</tbody></table>`;
+    <table><thead><tr><th>When${tip('Click a row to diff it against the current design. Up to 200 kept.')}</th><th>Name</th><th class="n">Mass g</th><th class="n">Ø mm</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
+    ${vs.map(v => `<tr class="click ${v.id === diff ? 'sel' : ''}" tabindex="0" data-act="ver-diff" data-v="${esc(v.id)}"><td>${esc(v.time)}</td><td>${esc(v.note || '')}</td><td class="n">${fmt(v.summary?.mass, 1)}</td><td class="n">${fmt(v.summary?.diameter, 1)}</td><td class="nowrap"><button class="chip" data-act="ver-battle" data-v="${esc(v.id)}" aria-label="Battle the current design against ${esc(v.time)}">Battle</button><button class="chip" data-act="ver-restore" data-v="${esc(v.id)}">Restore</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No versions</td></tr>'}</tbody></table>`;
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
 }
+
+function revisionHTML(r) {
+  const sm = r.summary, [nw, od] = sm.beys.map(x => ({ ...x, name: x.name.match(/\(([^()]*)\)$/)?.[1] || x.name })), fin = x => Object.entries(x.finishes).map(([k, v]) => `${v} ${esc(k)}`).join(', ') || 'none';
+  return `<div class="note"><b>${esc(nw.name)} vs ${esc(od.name)}</b>, ${sm.battles} battles
+    <div class="table-scroll"><table style="margin-top:6px"><thead><tr><th>Design</th><th class="n">Wins</th><th class="n">Win rate</th><th>Finishes</th><th class="n">Final rpm${tip('Average spin at the end of each battle')}</th></tr></thead><tbody>
+    ${[nw, od].map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.wins}</td><td class="n">${fmt(100 * x.win_rate, 0)}%</td><td>${fin(x)}</td><td class="n">${fmt(x.avg_final_rpm, 0)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted">Draws ${sm.draws}, average length ${fmt(sm.avg_time, 1)} s, peak hit ${fmt(sm.peak_impact, 0)} N</p></div>`;
+}
+
+async function battleVersion(v) {
+  const el = $('#ver-bat'); if (!el) return;
+  try { const r = await runJob('revisions', { bey: S.id, a: v || null, n: 8, time: 60, quality: 'fast' }, el); if ($('#ver-bat')) el.innerHTML = revisionHTML(r); }
+  catch (e) { if ($('#ver-bat')) el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }
+}
+
+const LK = { seq: {}, jobs: {} };
+function linkEventHTML(ev) {
+  const files = esc(ev.files.join(', '));
+  if (ev.error) return `<li style="display:block"><span class="badge fail">Error</span>${ev.time} ${files}: ${esc(ev.error)}</li>`;
+  if (!ev.parts.length) return `<li style="display:block"><span class="badge">Same</span>${ev.time} ${files}: ${esc(ev.note || 'no change')}</li>`;
+  const c = ev.check || {}, f = ev.fit || {}, j = ev.job && LK.jobs[ev.job];
+  const bat = !ev.job ? '' : !j || j.state === 'running' ? '<div class="muted">Battling the previous version…</div>' : j.state === 'error' ? `<div class="error-box">${esc(j.error)}</div>` : revisionHTML(j.result);
+  return `<li style="display:block"><div><span class="badge ${c.ok ? 'ok' : 'fail'}">${c.ok ? 'Rules pass' : 'Rules fail'}</span><span class="badge ${f.flagged ? 'warn' : 'ok'}">${f.flagged ? f.flagged + ' fit issue' + (f.flagged > 1 ? 's' : '') : 'Fit OK'}</span>${ev.time} ${esc(ev.parts.map(p => p.part).join(', '))}${ev.added.length ? ` (new: ${esc(ev.added.join(', '))})` : ''}</div>
+    <div class="muted">${fmt(c.mass, 2)} g, Ø ${fmt(c.diameter, 1)} mm, ${fmt(c.height, 1)} mm high</div>
+    ${(c.failed || []).map(m => `<div class="muted">${esc(m)}</div>`).join('')}${(f.pairs || []).map(p => `<div class="muted">${esc(p.a)} and ${esc(p.b)}: ${esc(p.status)}${p.overlap_volume ? ', ' + fmt(p.overlap_volume, 2) + ' mm³' : ''}</div>`).join('')}${ev.check_error ? `<div class="error-box">${esc(ev.check_error)}</div>` : ''}${bat}</li>`;
+}
+
+async function renderLink() {
+  const el = $('#ver-link'); if (!el || !S.id) return;
+  const r = S.link?.id === S.id ? S.link : await call('GET', `beys/${encodeURIComponent(S.id)}/link`).then(x => (S.link = { ...x, id: S.id })).catch(() => null);
+  if (!r || !$('#ver-link')) return;
+  el.innerHTML = r.link
+    ? `<h3>Live link${tip('Every file saved into this folder replaces the part with the same name, makes a version, runs the rule and fit checks and battles the previous version.')}</h3>
+      <p><code>${esc(r.link.dir)}</code></p><p class="muted">${r.link.n ? r.link.n + ' battles per change' : 'No battles'}</p>
+      <div class="row"><button class="btn" data-act="link-sync">Import all now</button><button class="btn" data-act="link-off">Unlink</button></div>
+      <ul class="list" style="margin-top:6px">${r.events.slice().reverse().map(linkEventHTML).join('') || '<li class="muted">Waiting for a file to change</li>'}</ul>`
+    : `<h3>Live link${tip('Watch the folder your CAD tool exports to. Every save re-imports that part.')}</h3>
+      ${field('Export folder', '<input id="lk-dir" type="text" placeholder="/Users/me/CAD/exports" spellcheck="false">', 'In Finder, select the folder and press Option-Command-C to copy its path.', 'lk-dir')}
+      ${field('Battles per change', '<input id="lk-n" type="number" min="0" max="64" value="4">', 'Against the previous version. 0 skips battles.', 'lk-n')}
+      <button class="btn" data-act="link-on">Link folder</button>`;
+}
+
+async function pollLink() {
+  if (!S.id || !S.link?.link || S.link.id !== S.id) return;
+  const id = S.id, r = await call('GET', `beys/${encodeURIComponent(id)}/link`).catch(() => null);
+  if (!r || S.id !== id) return;
+  S.link = { ...r, id };
+  const last = LK.seq[id] ?? null, fresh = r.events.filter(e => last !== null && e.seq > last);
+  LK.seq[id] = r.events.at(-1)?.seq ?? 0;
+  let changed = false;
+  for (const ev of fresh) for (const p of ev.parts || []) {
+    const spec = S.cfg.parts[p.part] || (S.cfg.parts[p.part] = { material: 'pla' });
+    for (const k of ['template', 'params', 'profile', 'profile_base', 'features']) delete spec[k];
+    spec.file = p.file; changed = true;
+  }
+  for (const ev of r.events) if (ev.job && LK.jobs[ev.job]?.state !== 'done' && LK.jobs[ev.job]?.state !== 'error') LK.jobs[ev.job] = await call('GET', 'jobs/' + ev.job).catch(() => ({ state: 'running' }));
+  if (changed) { scheduleSave(); render(); status(`Live link: re-imported ${fresh.flatMap(e => e.parts.map(p => p.part)).join(', ')}`); }
+  if (S.propTab === 'history') renderLink();
+}
+setInterval(() => { pollLink().catch(() => {}); }, 2000);
 
 const SD = { spec: null, name: '' };
 function renderStadiumEditor(el) {
@@ -1559,7 +1624,7 @@ function readBattle() {
   return { beys: B.slots.map(s => { const o = Object.fromEntries(Object.entries(s).filter(([k, v]) => v !== '' && v != null && !['launcher', 'pull', 'technique'].includes(k))); if (s.launcher) { o.profile = { launcher: s.launcher, pull: s.pull || 'normal', technique: s.technique || 'flat' }; delete o.rpm; } return o; }), n: B.n, time: B.time, judge: B.judge, quality: B.quality, stadium: B.stadium, replays: Math.min(B.n, 12) };
 }
 
-const JOBN = { fea: 'FEA', media_rpm: 'Spin read', media_track: 'Tracking', media_fit: 'Fit', deck: 'Deck build', robustness: 'Robustness', optimize: 'Optimize', battle: 'Battle', stamina: 'Stamina', tournament: 'Tournament', sweep: 'Sweep', combos: 'Combos', calibrate: 'Calibration', wear: 'Wear', meta: 'Meta', match: 'Match' };
+const JOBN = { fea: 'FEA', revisions: 'Version battle', media_rpm: 'Spin read', media_track: 'Tracking', media_fit: 'Fit', deck: 'Deck build', robustness: 'Robustness', optimize: 'Optimize', battle: 'Battle', stamina: 'Stamina', tournament: 'Tournament', sweep: 'Sweep', combos: 'Combos', calibrate: 'Calibration', wear: 'Wear', meta: 'Meta', match: 'Match' };
 async function runJob(kind, params, progEl) {
   const j = await call('POST', 'jobs', { kind, params }), t0 = performance.now();
   progEl.innerHTML = `<div class="progress" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="muted" id="prog-txt">Starting…</p>`;
@@ -2053,6 +2118,10 @@ document.addEventListener('click', async e => {
     if (act === 'bal-apply') { const r = await call('POST', `beys/${encodeURIComponent(S.id)}/balance`, { index: +a.dataset.i }); status(`Counterweight added: imbalance ${fmt(r.before?.imbalance_gmm, 3)} → ${fmt(r.after?.imbalance_gmm, 4)} g·mm`); await selectBey(S.id); S.version[S.id] = (S.version[S.id] || 0) + 1; renderCheck(P('check')); }
     if (act === 'ver-snap') { const note = prompt('Name this version', ''); if (note !== null) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions`, { note }); renderVersions(); status('Version saved'); } }
     if (act === 'ver-diff') { renderVersions(a.dataset.v); }
+    if (act === 'ver-battle') { e.stopPropagation(); a.disabled = true; try { await battleVersion(a.dataset.v); } finally { a.disabled = false; } }
+    if (act === 'link-on') { const dir = $('#lk-dir').value.trim(); if (!dir) throw new Error('Enter the export folder path.'); S.link = { ...(await call('POST', `beys/${encodeURIComponent(S.id)}/link`, { dir, n: +$('#lk-n').value || 0 })), id: S.id }; LK.seq[S.id] = S.link.events.at(-1)?.seq ?? 0; renderLink(); status('Linked'); }
+    if (act === 'link-off') { S.link = { ...(await call('DELETE', `beys/${encodeURIComponent(S.id)}/link`)), id: S.id }; renderLink(); status('Unlinked'); }
+    if (act === 'link-sync') { a.disabled = true; try { await call('POST', `beys/${encodeURIComponent(S.id)}/link/sync`); await pollLink(); } finally { a.disabled = false; } }
     if (act === 'ver-restore') { e.stopPropagation(); if (confirm('Restore this version? The current design is saved as a version first.')) { await call('POST', `beys/${encodeURIComponent(S.id)}/versions/${encodeURIComponent(a.dataset.v)}/restore`); S.version[S.id] = (S.version[S.id] || 0) + 1; await selectBey(S.id); S.propTab = 'history'; renderProps(); status('Version restored'); } }
     if (act === 'feat-start') { const n = curPart(); S.cfg.parts[n].features = [{ type: 'fillet', name: 'Round top edge', radius: 0.5, edges: 'top' }]; scheduleSave(true); P('features').dataset.fkey = ''; setTimeout(() => renderMod('features'), 600); }
     if (act === 'feat-new') { let k = 1; while (S.cfg.parts['body' + k]) k++; const n = 'body' + k; await insertComponent(n, $('#comp-start')?.value || 'starter:disc'); setTimeout(() => selectPart(n), 900); }
@@ -2167,7 +2236,7 @@ document.addEventListener('keydown', e => {
   if (!V.beyGroup) return;
   const act = {
     i: () => setView('iso'), t: () => setView('top'), f: () => setView('front'), s: () => setView('side'), p: () => setOrtho(!V.orthoOn),
-    w: () => setDisplay({ shaded: 'wire', wire: 'xray', xray: 'shaded' }[V.display]), x: () => setSection({ '': 'x', x: 'y', y: 'z', z: '' }[V.secAxis]),
+    w: () => setDisplay({ shaded: 'wire', wire: 'xray', xray: V.hasLook ? 'original' : 'shaded', original: 'shaded' }[V.display]), x: () => setSection({ '': 'x', x: 'y', y: 'z', z: '' }[V.secAxis]),
     d: () => toggleOverlay('dims'), e: () => { V.explode = V.explode > 0 ? 0 : .6; applyExplode(); renderViewBar(); }, c: () => toggleOverlay('com'), k: () => toggleOverlay('collision'),
     m: () => setTool(V.measure ? 'select' : 'measure'), z: () => fitView(), g: () => V.sel && setTool(V.moving ? 'select' : 'move'),
     h: () => e.shiftKey ? onSelBar('showall') : V.sel && onSelBar('hide'), Escape: () => { if (V.measure || V.moving) setTool('select'); else selectPart(null); },

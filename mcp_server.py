@@ -1,5 +1,7 @@
 import json, sys, traceback
 import api
+import livelink
+import matches
 
 S = lambda **p: dict(type='object', properties=p, required=[k for k, v in p.items() if v.pop('req', False)])
 STR = lambda d, req=False: dict(type='string', description=d, req=req)
@@ -64,6 +66,24 @@ TOOLS = {
                      lambda a: api.save_stadium(a['name'], a['spec'])),
     'stadium_profile': ('Exactly what the physics sees: cross-section [[r_mm, z_mm]], a top-down height grid in mm, feature list and gravity vector. Takes a name or a spec.',
                         S(stadium=dict(description=STADIUM_DOC, req=True), grid=NUM('grid cells per side (default 64)')), lambda a: api.stadium_profile(a['stadium'], a.get('grid', 64))),
+    'run_revisions': ('Battle two versions of one bey against each other. a defaults to the newest version that differs from the current design, b to "current".',
+                      S(bey=STR('bey id', True), a=STR('version id'), b=STR('version id or "current"'), n=NUM('battles (default 8)'), time=NUM('seconds per battle'),
+                        stadium=dict(description='stadium'), wait=NUM('seconds to wait')), None),
+    'link_folder': ('Watch a CAD export folder for a bey. Each saved file replaces the part with the same name (or the part given in map), saves a version, runs rule and fit checks and battles the previous version n times. Events appear in link_status.',
+                    S(bey=STR('bey id', True), dir=STR('folder path', True), map=OBJ('file name to part name'), n=NUM('battles per change, 0 to skip (default 4)')),
+                    lambda a: (livelink.start(), livelink.link(a['bey'], a['dir'], a.get('map'), a.get('n', 4)))[1]),
+    'link_status': ('Live link folder and recent events (re-imported parts, version, check, fit, battle job id) for a bey.', S(bey=STR('bey id', True)), lambda a: livelink.status(a['bey'])),
+    'unlink_folder': ('Stop watching the CAD export folder of a bey.', S(bey=STR('bey id', True)), lambda a: livelink.unlink(a['bey'])),
+    'log_match': ('Log real matches between two beys: wins per side by finish (ring-out, burst, spin, xtreme), draws, stadium and optional launch rpm.',
+                  S(a=STR('bey id', True), b=STR('bey id', True), stadium=STR('stadium name (default classic)'), wins=OBJ('{"a": {"ring-out": 2}, "b": {"burst": 1}}', True),
+                    draws=NUM('draws'), rpm_a=NUM('launch rpm of a'), rpm_b=NUM('launch rpm of b'), date=STR('YYYY-MM-DD'), note=STR('note')),
+                  lambda a: matches.log_match(a)),
+    'list_matches': ('Real matches logged so far.', S(), lambda a: matches.list_matches()),
+    'delete_match': ('Delete a logged real match.', S(id=STR('match id', True)), lambda a: matches.delete_match(a['id'])),
+    'run_match_compare': ('Simulate every logged matchup and compare: real win rate with 95% interval, sim win rate, difference and finish counts.',
+                          S(ids=ARR('match ids (default all)'), n=NUM('battles per matchup (default 8)'), time=NUM('seconds per battle'), wait=NUM('seconds to wait')), None),
+    'run_match_fit': ('Tune tip friction (tip_scale), stadium grip and bounciness (restitution) so the logged real results are most likely. Save the result with apply_media_fit, passing its apply, stadium and save_as as name.',
+                      S(ids=ARR('match ids (default all)'), fit=ARR('settings to tune'), n=NUM('battles per matchup per try'), budget=NUM('tries'), wait=NUM('seconds to wait')), None),
     'get_job': ('Get a running or finished job.', S(job_id=STR('job id', True), detail=dict(type='boolean'), wait=NUM('seconds to wait')), None),
 }
 
@@ -209,7 +229,7 @@ TOOLS.update({
     'run_media_fit': ('Fit physics to a real clip: simulates the same matchup and launch and tunes tip friction scale, air drag, stadium grip and contact damping (restitution) '
                       'to match the measured rpm decay, spin time, radius-over-time distribution and collision count. Returns fitted values, before and after loss and series, and apply.',
                       S(**MEDIA_FIT_P), None),
-    'apply_media_fit': ('Apply a run_media_fit result: tip scales go into the saved calibration, grip and damping into a saved stadium, drag into each bey.',
+    'apply_media_fit': ('Apply a run_media_fit or run_match_fit result: tip scales go into the saved calibration, grip and damping into a saved stadium, drag into each bey.',
                         S(apply=OBJ('the apply object of a run_media_fit result', True), stadium=dict(description='stadium the clip used'), name=STR('saved stadium name (default calibrated)')),
                         lambda a: api.media_apply(a['apply'], a.get('stadium'), a.get('name', 'calibrated'))),
 })

@@ -41,7 +41,9 @@ From a terminal: `python3 beysim.py gui`.
 - Printability per part for the process you choose: thinnest wall, best print orientation and support area, and sealed voids that would trap powder.
 - Durability per part: contact pressure at the hitting edge and bending at blade roots for a 60 N hit or the hardest hit from your battles, a safety factor against the material's yield, and a plain verdict with a fix, such as a thicker root or a stronger material.
 - Balance correction: exactly where to add a tungsten counterweight or drill a hole, in one plane for the center of mass or two planes to cancel axis tilt too. One click adds the counterweights as real parts.
-- Version history on every save, named snapshots, one-step restore, and a diff of any two versions with the change in mass, diameter, height, wobble speed and Iz.
+- Version history on every save, named snapshots, one-step restore, a diff of any two versions with the change in mass, diameter, height, wobble speed and Iz, and one click to battle the current design against any earlier version.
+- A live link to your CAD tool's export folder: every save in Fusion, Onshape or SolidWorks re-imports that part as a new version, runs the rule and fit checks, and battles the previous version.
+- Imported colors and textures kept from GLB, OBJ, 3MF, PLY and STEP files, shown with the Original look display style.
 - Side-by-side comparison of any beys, with the winner on each metric.
 
 **Test it**
@@ -120,9 +122,8 @@ Mass and inertia come from the exact geometry and weights. Contact uses rigid-bo
 
 Two things are approximate:
 - **Stock part shapes** are built from each part's type and dimensions, not scans. Weights are the published ones.
-- **Flat tip friction** depends on how much of the flat really touches the floor. Calibrate it: time a few real beys with a stopwatch, enter the times in Lab, then Calibrate, and beysim fits its friction model to your stadium and launcher.
+- **Flat tip friction** depends on how much of the flat really touches the floor. Calibrate it: time a few real beys with a stopwatch, enter the times in the Calibrate panel, and beysim fits its friction model to your stadium and launcher.
 
-Burst mechanics are not modeled yet.
 
 ## Calibrate from sound and video
 
@@ -132,12 +133,17 @@ Film a real launch and beysim tunes its physics to match it.
 - **Paths from video.** Film the stadium from straight above. beysim finds the stadium edge (or you drag the circle onto it), tracks one or two beys, and draws their paths over the video. You get positions in millimetres, speed, distance from center, collision times, ring-outs and when each bey stopped moving.
 - **Fit.** beysim simulates the same beys with the same launch and tunes tip friction, air drag, stadium grip and bounciness until the simulated spin decay, spin time, radius over time and hit count match the clip. Apply saves the tip friction to your calibration, grip and bounciness to a stadium named `calibrated`, and drag to each bey.
 
+- **Real matches.** Log real results as wins by finish (ring-out, burst, spin, xtreme) for two beys in a stadium. Compare simulates every logged matchup and shows the real win rate with its 95% interval next to the simulated one, so you see exactly where the sim disagrees. Fit tunes tip friction, stadium grip and bounciness to make the real results most likely.
+
 Open it from the Calibrate panel, or use the command line:
 
 ```
 python3 beysim.py rpm-from-audio launch.m4a --contacts 3
 python3 beysim.py track-video clash.mp4 --radius-mm 200
 python3 beysim.py fit-media stock-attack --audio launch.m4a --video clash.mp4 --apply
+python3 beysim.py matches add stock-attack stock-stamina ring-out=3 / spin=2 --stadium classic
+python3 beysim.py matches compare
+python3 beysim.py matches fit --fit tip_scale,grip --apply
 ```
 
 Reading media files needs PyAV (`pip install av`), which the launcher installs. If a bey rests in one spot for most of the clip, track with `--background start` and start filming before the launch.
@@ -214,7 +220,7 @@ python3 beysim.py interference my-bey --tolerance 0.2
 
 The Compete workspace turns the catalog into a tournament lab built on real World Beyblade Organization rules.
 
-- **Rulesets**: WBO Metal Fight Standard, Limited and 4D, taken from the current WBO Metal Fight Rulebook. Every ban carries its reason, source and date, and the few that only the WBO wiki confirms are marked unverified. House formats cover No 4D, Takara Tomy only, Hasbro only, 2 point knock outs and an Open format for your own designs. Write your own in the custom ruleset editor: points per finish, match length, sets, battle type, deck size, duplicate rule, banned parts, beys and combinations, allowed series, systems and releases, stadium and launcher notes.
+- **Rulesets**: WBO Metal Fight Standard, Limited and 4D, taken from the current WBO Metal Fight Rulebook. Every ban carries its reason, source and date, and the few that only the WBO wiki confirms are marked unverified. Burst has WBO Standard, GT, Limited and Classic with part legality per format, and X has the WBO Beyblade X format with Xtreme finishes. House formats cover No 4D, Takara Tomy only and Hasbro only for Metal and Burst, 2 point knock outs and an Open format for your own designs. Write your own in the custom ruleset editor: points per finish, match length, sets, battle type, deck size, duplicate rule, banned parts, beys and combinations, allowed series, systems and releases, stadium and launcher notes.
 - **Legality**: each deck slot shows a live badge. beysim names every banned part, banned combination and repeated part, and knows that Hasbro retools like Cosmic (Hasbro) are different parts from their 4D originals, the way the WBO rules them.
 - **Meta**: a round robin over any pool (the whole legal catalog, the top N, tags such as `attack` or `Metal Fury`, or your own list) within a battle budget. You get a win-rate heatmap, finish breakdowns, Bradley-Terry Elo ratings with 95% intervals, an S to D tier list and the best counters for every bey. Results are cached per bey and engine version, so a rerun only simulates new matchups.
 - **Deck builder**: ranks legal 3-bey decks by the chance to win a full match against the field, computed exactly over every score state for the ruleset's battle type: 3on3 deck order, Pick 3 Choose 1, or the WBO Counter Battle with rematch or counter after each loss. Pick the best expected result or the safest one against counter-picks.
@@ -275,6 +281,8 @@ python3 beysim.py export azrael
 python3 beysim.py durability azrael
 python3 beysim.py balance azrael --apply
 python3 beysim.py versions azrael diff
+python3 beysim.py versions azrael battle -n 8
+python3 beysim.py link azrael ~/CAD/exports
 python3 beysim.py compare azrael stock-attack stock-stamina
 python3 beysim.py report azrael -o azrael.html
 python3 beysim.py pack azrael -o azrael.bey

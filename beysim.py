@@ -58,6 +58,27 @@ def t_check(c):
     return c['report']
 
 
+def t_matches(r):
+    s = [f'{r["inside"]} of {r["matchups"]} matchups inside the 95% interval, loss {r["loss"]}']
+    for x in r['rows']:
+        s.append(f'  {x["a_name"]} vs {x["b_name"]} ({x["stadium"]}): real {x["real_win_rate"]:.0%} {x["interval"]}, sim {x["sim_win_rate"]:.0%}, '
+                 f'{x["rounds"]} rounds, sim finishes {x["sim_finishes"]}, real {x["real_finishes"]}')
+    return '\n'.join(s)
+
+
+def t_link(ev):
+    if ev.get('error'):
+        return f'{ev["time"]} {", ".join(ev["files"])}: {ev["error"]}'
+    if not ev['parts']:
+        return f'{ev["time"]} {", ".join(ev["files"])}: {ev.get("note", "no change")}'
+    c, fit = ev.get('check') or {}, ev.get('fit') or {}
+    s = [f'{ev["time"]} re-imported {", ".join(p["part"] for p in ev["parts"])} as version {ev["version"]}',
+         f'  {c.get("mass")} g, {c.get("diameter")} mm, {c.get("height")} mm, rules {"pass" if c.get("ok") else "fail"}']
+    s += [f'  rule: {m}' for m in c.get('failed', [])]
+    s += [f'  fit: {p["a"]} / {p["b"]} {p["status"]}' + (f' {p["overlap_volume"]} mm³' if p['overlap_volume'] else '') for p in fit.get('pairs', [])]
+    return '\n'.join(s + ([f'  {ev["check_error"]}'] if ev.get('check_error') else []))
+
+
 def t_battle(r):
     s = r['summary']
     lines = []
@@ -292,8 +313,19 @@ def main(argv=None):
     we.add_argument('--apply', action='store_true', help='also save a worn copy as a new bey'); we.add_argument('--name', help='name for the worn copy')
     ba = sp.add_parser('balance', help='counterweights or holes that fix imbalance'); ba.add_argument('bey')
     ba.add_argument('--apply', type=int, nargs='?', const=-1, help='add the counterweights of suggestion N (best one if N is left out)')
-    ve = sp.add_parser('versions', help='list, snapshot, diff or restore saved versions'); ve.add_argument('bey')
-    ve.add_argument('action', nargs='?', default='list', choices=['list', 'snapshot', 'diff', 'restore']); ve.add_argument('args', nargs='*', help='snapshot: note; diff: [a] [b]; restore: version id')
+    ve = sp.add_parser('versions', help='list, snapshot, diff, battle or restore saved versions'); ve.add_argument('bey')
+    ve.add_argument('action', nargs='?', default='list', choices=['list', 'snapshot', 'diff', 'battle', 'restore']); ve.add_argument('args', nargs='*', help='snapshot: note; diff and battle: [a] [b] (a defaults to the previous version, b to current); restore: version id')
+    ve.add_argument('-n', type=int, default=8, help='battle: battles to run')
+    mt = sp.add_parser('matches', help='log real matches, compare them with the sim and tune the sim to them')
+    mt.add_argument('action', nargs='?', default='list', choices=['list', 'add', 'rm', 'compare', 'fit'])
+    mt.add_argument('args', nargs='*', help='add: A B [FINISH=WINS for A ...] [/ FINISH=WINS for B ...]; rm: match id')
+    mt.add_argument('--stadium', default='classic'); mt.add_argument('--draws', type=int, default=0); mt.add_argument('--note', default='')
+    mt.add_argument('--rpm-a', type=float); mt.add_argument('--rpm-b', type=float); mt.add_argument('-n', type=int, default=8, help='battles per matchup')
+    mt.add_argument('--fit', default='tip_scale', help='fit: comma list of tip_scale, grip, restitution'); mt.add_argument('--budget', type=int, default=12)
+    mt.add_argument('--apply', action='store_true', help='fit: save the best values')
+    lk = sp.add_parser('link', help='watch a CAD export folder: every saved file re-imports its part, runs fit checks and battles the previous version')
+    lk.add_argument('bey'); lk.add_argument('folder'); lk.add_argument('-n', type=int, default=4, help='battles per change, 0 to skip')
+    lk.add_argument('--map', action='append', default=[], metavar='FILE=PART', help='send a file to a part with a different name')
     cp = sp.add_parser('compare', help='side-by-side stats with a winner per metric'); cp.add_argument('beys', nargs='+')
     rp = sp.add_parser('report', help='self-contained HTML design report'); rp.add_argument('bey'); rp.add_argument('-o', '--out')
     rp.add_argument('--job', action='append', default=[], help='finished job result: a JSON file saved from --json battle/stamina/robustness/optimize output (repeatable)')
@@ -469,8 +501,54 @@ def main(argv=None):
             out(a, api.restore_version(a.bey, a.args[0]), lambda r: f'restored {r["restored"]}')
         elif a.action == 'diff':
             out(a, api.diff_versions(a.bey, *a.args[:2]), t_diff)
+        elif a.action == 'battle':
+            out(a, api.revisions(dict(bey=a.bey, a=(a.args[:1] or [None])[0], b=(a.args[1:2] or ['current'])[0], n=a.n), progress(a)), t_battle)
         else:
             out(a, api.versions(a.bey), lambda r: '\n'.join(f'{x["id"]}  {x["time"]}  {x["summary"]["mass"]} g  {x["summary"]["diameter"]} mm  {x["note"]}' for x in r) or 'no versions yet')
+    elif a.cmd == 'matches':
+        import matches as MT
+        if a.action == 'add':
+            if len(a.args) < 2:
+                raise SystemExit('usage: beysim matches add A B ring-out=2 burst=1 / spin=1')
+            side, wins = 'a', dict(a={}, b={})
+            for t in a.args[2:]:
+                if t == '/':
+                    side = 'b'
+                    continue
+                k, _, v = t.partition('=')
+                wins[side][k] = int(v or 1)
+            out(a, MT.log_match(dict(a=a.args[0], b=a.args[1], stadium=a.stadium, wins=wins, draws=a.draws, note=a.note, rpm_a=a.rpm_a, rpm_b=a.rpm_b)), lambda r: f'logged {r["id"]}')
+        elif a.action == 'rm':
+            out(a, MT.delete_match(a.args[0]), lambda r: f'deleted {r["deleted"]}')
+        elif a.action == 'compare':
+            out(a, MT.compare(dict(n=a.n, ids=a.args or None), progress(a)), t_matches)
+        elif a.action == 'fit':
+            r = MT.fit(dict(n=a.n, ids=a.args or None, fit=a.fit.split(','), budget=a.budget), progress(a))
+            if a.apply:
+                r['applied'] = api.media_apply(r['apply'], r['stadium'], r['save_as'])
+            out(a, r, lambda r: '\n'.join([f'loss {r["loss_before"]} -> {r["loss_after"]}, best {r["fitted"]}'] + [f'  {x}' for x in r['table']] + (['saved'] if r.get('applied') else ['add --apply to save'])))
+        else:
+            out(a, MT.list_matches(), lambda r: '\n'.join(f'{m["id"]}  {m["date"]}  {m["a"]} {sum(m["wins"]["a"].values())} : {sum(m["wins"]["b"].values())} {m["b"]}  draws {m["draws"]}  {m["stadium"]}  {m["note"]}' for m in r) or 'no matches logged')
+    elif a.cmd == 'link':
+        import livelink, time as _t
+        livelink.link(a.bey, a.folder, dict(x.split('=', 1) for x in a.map), a.n)
+        print(f'watching {a.folder} for {a.bey}; press Ctrl+C to stop', flush=True)
+        seen = 0
+        try:
+            while True:
+                livelink.poll()
+                for ev in livelink.status(a.bey)['events']:
+                    if ev['seq'] > seen:
+                        seen = ev['seq']
+                        print(t_link(ev), flush=True)
+                        if ev.get('job'):
+                            j = api.wait(ev['job'])
+                            print(t_battle(j['result']) if j['state'] == 'done' else j.get('error'), flush=True)
+                _t.sleep(1)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            livelink.unlink(a.bey)
     elif a.cmd == 'report':
         jobs = [json.loads(Path(j).read_text(encoding='utf-8')) if Path(j).is_file() else j for j in a.job]
         out(a, dict(path=api.report_file(a.bey, dict(jobs=jobs), a.out)), lambda r: f'wrote {r["path"]}')

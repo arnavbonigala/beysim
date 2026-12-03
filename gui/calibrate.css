@@ -1,5 +1,5 @@
-.calm { position: relative; overflow-x: clip; display: grid; gap: 14px; padding: 10px 12px 16px; max-width: 980px; }
-.calm-sec { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.calm { position: relative; overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 12px 16px; max-width: 980px; }
+.calm-sec { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 .calm-sec:last-child { border-bottom: 0; }
 .calm-sec h3 { margin: 0; }
 .calm-sec p { margin: 0; }

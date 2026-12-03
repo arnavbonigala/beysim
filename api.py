@@ -206,8 +206,9 @@ def add_file(bid, filename, data):
         sub, info = designs.import_files([tmp / name], tmp / 'out', material='steel')
         for pn, pv in sub['parts'].items():
             n = designs.safe_name(pn, set(cfg['parts']) | {Path(x).stem for x in os.listdir(f)})
-            shutil.move(tmp / 'out' / pv['file'], f / f'{n}.stl')
-            pv['file'] = f'{n}.stl'
+            ext = Path(pv['file']).suffix
+            shutil.move(tmp / 'out' / pv['file'], f / f'{n}{ext}')
+            pv['file'] = f'{n}{ext}'
             pv.pop('center', None)
             cfg['parts'][n] = pv
         E.save_cfg(f, cfg)
@@ -391,7 +392,7 @@ def _bey_entry(x):
         entry['folder'] = str(folder(x['id']) if x.get('id') else HOME)
     else:
         entry['folder'] = str(folder(x['id']))
-    entry['name'] = x.get('name') or E.read_cfg(entry['folder']).get('name') if not x.get('cfg') else x['cfg'].get('name', x.get('id'))
+    entry['name'] = x.get('name') or (x['cfg'].get('name', x.get('id')) if x.get('cfg') else E.read_cfg(entry['folder']).get('name'))
     return entry
 
 
@@ -665,7 +666,48 @@ def reset_calibration():
     return E.calibration()
 
 
-RUNNERS = dict(battle=battle, stamina=stamina, tournament=tournament, sweep=sweep, combos=combos, calibrate=calibrate)
+def previous_version(bid):
+    f = folder(bid)
+    cur = E.to_toml(E.read_cfg(f))
+    for v in versions(bid):
+        if E.to_toml(tomllib.loads(_vread(_vpath(f, v['id']))[1])) != cur:
+            return v['id']
+    raise ValueError('No earlier version differs from the current design.')
+
+
+def revisions(p, progress=None):
+    bid = p['bey']
+    f = folder(bid)
+    a = p.get('a') or previous_version(bid)
+    b = p.get('b') or 'current'
+    if a == b:
+        raise ValueError('Pick two different versions.')
+    name = E.read_cfg(f).get('name', bid)
+    beys = []
+    for v in (b, a):
+        if v == 'current':
+            beys.append(dict(id=bid, name=f'{name} (current)'))
+        else:
+            e = _ventry(_vpath(f, v))
+            beys.append(dict(id=bid, cfg=tomllib.loads(_vread(_vpath(f, v))[1]), name=f'{name} ({e["note"] or e["time"]})'))
+    q = dict(beys=beys, n=int(p.get('n', 8)), time=float(p.get('time', 60)), quality=p.get('quality', 'fast'), stadium=p.get('stadium'), replays=int(p.get('replays', 0)))
+    r = battle(q, progress)
+    r.update(kind='revisions', versions=dict(new=b, old=a), params=dict(p, a=a, b=b))
+    return r
+
+
+def match_compare(p, progress=None):
+    import matches
+    return matches.compare(p, progress)
+
+
+def match_fit(p, progress=None):
+    import matches
+    return matches.fit(p, progress)
+
+
+RUNNERS = dict(battle=battle, stamina=stamina, tournament=tournament, sweep=sweep, combos=combos, calibrate=calibrate, revisions=revisions,
+               match_compare=match_compare, match_fit=match_fit)
 
 
 def start_job(kind, params):

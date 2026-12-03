@@ -1,4 +1,4 @@
-const M = { watch: null, rows: null, rpm: null, track: null, fit: null, video: null, circle: null, auto: true, seeds: [], mode: 'circle', charts: [], beys: ['', ''] };
+const M = { matches: null, mcmp: null, mfit: null, mapplied: null, mparams: ['tip_scale'], ma: '', mb: '', mst: '', watch: null, rows: null, rpm: null, track: null, fit: null, video: null, circle: null, auto: true, seeds: [], mode: 'circle', charts: [], beys: ['', ''] };
 
 export function renderCalibrate(el, ctx) {
   const { esc, fmt, charts, tip, hlp } = ctx;
@@ -77,7 +77,23 @@ export function renderCalibrate(el, ctx) {
     <div data-prog="fit" aria-live="polite"></div>
     <div data-out="fit">${M.fit ? fitStats(M.fit, esc) : ''}</div>
     ${M.fit ? '<canvas class="xch calm-chart" data-chart="fit"></canvas>' : ''}
+  </section>
+  <section class="calm-sec" aria-labelledby="calm-h-match">
+    <h3 id="calm-h-match">Real matches${tip('Results of real battles between two beys. Compare shows where the sim disagrees; Fit tunes the sim to them.')}</h3>
+    ${matchForm(ctx, beyOpts, stadiums)}
+    ${M.matches === null ? '<p class="muted">Loading…</p>' : matchList(M.matches, ctx)}
+    <div class="calm-fields">
+      <div class="field"><label for="calm-mn">Battles per matchup</label><input id="calm-mn" type="number" min="2" max="64" step="1" value="${esc(M.mn ?? 8)}"></div>
+      <div class="field"><label for="calm-mbudget">Tries${tip('Candidate settings simulated by Fit, spread over a grid')}</label><input id="calm-mbudget" type="number" min="3" max="64" step="1" value="${esc(M.mbudget ?? 9)}"></div>
+    </div>
+    <fieldset class="calm-params"><legend>Tune</legend>
+      ${[['tip_scale', 'Tip friction'], ['grip', 'Stadium grip'], ['restitution', 'Bounciness']].map(([k, l]) => `<label class="check-row"><input type="checkbox" data-mparam="${k}" ${M.mparams.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
+    </fieldset>
+    <div class="actions"><button class="btn" data-act="m-compare"${M.matches?.length ? '' : ' disabled'}>Compare with sim</button><button class="btn primary" data-act="m-fit"${M.matches?.length ? '' : ' disabled'}>Fit to matches</button></div>
+    <div data-prog="match" aria-live="polite"></div>
+    <div data-out="match">${M.mcmp ? compareStats(M.mcmp, esc, fmt) : ''}${M.mfit ? matchFitStats(M.mfit, esc, fmt) : ''}</div>
   </section></div>`;
+  if (M.matches === null) ctx.call('GET', 'matches').then(r => { M.matches = r; if (el.isConnected) renderCalibrate(el, ctx); }).catch(e => ctx.status(e.message));
 
   const root = el.firstElementChild, $ = s => root.querySelector(s);
   const pal = charts.palette ? charts.palette() : [];
@@ -186,6 +202,11 @@ export function renderCalibrate(el, ctx) {
     M.maxTime = +$('#calm-time').value || 20; M.budget = +$('#calm-budget').value || 16;
     M.params = [...el.querySelectorAll('[data-param]:checked')].map(i => i.dataset.param);
     el.querySelectorAll('[data-row]').forEach(i => { M.rows[+i.dataset.row][i.dataset.k] = i.value; });
+    M.ma = $('#calm-ma').value; M.mb = $('#calm-mb').value; M.mst = $('#calm-mst').value;
+    M.mn = +$('#calm-mn').value || 8; M.mbudget = +$('#calm-mbudget').value || 9;
+    M.mparams = [...el.querySelectorAll('[data-mparam]:checked')].map(i => i.dataset.mparam);
+    M.mw = { a: {}, b: {} }; el.querySelectorAll('[data-win]').forEach(i => { M.mw[i.dataset.side][i.dataset.win] = i.value; });
+    M.mx = { md: $('#calm-md').value, mra: $('#calm-mra').value, mrb: $('#calm-mrb').value, mnote: $('#calm-mnote').value };
   };
   const upload = async f => (await ctx.call('POST', `uploads?media=1&name=${encodeURIComponent(f.name)}`, f)).path;
   const take = (kind, f) => {
@@ -220,6 +241,7 @@ export function renderCalibrate(el, ctx) {
     if (act === 'seed-clear') { M.seeds = []; renderCalibrate(el, ctx); return; }
     if (act === 'row-add') { M.rows.push({ ...M.rows.at(-1), seconds: '' }); renderCalibrate(el, ctx); return; }
     if (act === 'row-rm') { M.rows.splice(+b.dataset.i, 1); if (!M.rows.length) M.rows = null; renderCalibrate(el, ctx); return; }
+    if (act === 'm-rm') { await ctx.call('DELETE', 'matches/' + b.dataset.id); M.matches = M.matches.filter(m => m.id !== b.dataset.id); M.mcmp = M.mfit = null; renderCalibrate(el, ctx); return; }
     if (act === 'play') { const v = root.querySelector('.calm-video video'); v.paused ? v.play() : v.pause(); return; }
     b.disabled = true;
     try {
@@ -257,6 +279,27 @@ export function renderCalibrate(el, ctx) {
         if (M.trackJob) p.track_job = M.trackJob;
         M.fit = await ctx.runJob('media_fit', p, $('[data-prog=fit]'));
         ctx.status(`Fit done, error ${M.fit.loss_before} to ${M.fit.loss_after}`);
+      } else if (act === 'm-log') {
+        const wins = { a: {}, b: {} };
+        root.querySelectorAll('[data-win]').forEach(i => { if (+i.value) wins[i.dataset.side][i.dataset.win] = +i.value; });
+        const m = { a: M.ma, b: M.mb, stadium: M.mst || 'classic', wins, draws: +$('#calm-md').value || 0, note: $('#calm-mnote').value };
+        if ($('#calm-mra').value) m.rpm_a = +$('#calm-mra').value;
+        if ($('#calm-mrb').value) m.rpm_b = +$('#calm-mrb').value;
+        if (!m.a || !m.b) { ctx.status('Pick both beys'); return; }
+        M.matches = [...(M.matches || []), await ctx.call('POST', 'matches', m)]; M.mcmp = M.mfit = null; M.mw = null; M.mx = null;
+        ctx.status('Match logged');
+      } else if (act === 'm-compare') {
+        M.mfit = null;
+        M.mcmp = await ctx.runJob('match_compare', { n: M.mn }, $('[data-prog=match]'));
+        ctx.status(`${M.mcmp.inside} of ${M.mcmp.matchups} matchups inside the 95% interval`);
+      } else if (act === 'm-fit') {
+        if (!M.mparams.length) { ctx.status('No setting checked'); return; }
+        M.mcmp = null; M.mapplied = null;
+        M.mfit = await ctx.runJob('match_fit', { n: M.mn, fit: M.mparams, budget: M.mbudget }, $('[data-prog=match]'));
+        ctx.status(`Fit done, loss ${M.mfit.loss_before} to ${M.mfit.loss_after}`);
+      } else if (act === 'm-apply') {
+        M.mapplied = await ctx.call('POST', 'media/apply', { apply: M.mfit.apply, stadium: M.mfit.stadium, name: M.mfit.save_as });
+        ctx.status(M.mapplied.stadium ? `Saved, stadium "${M.mapplied.stadium.name}"` : 'Saved');
       } else if (act === 'apply') {
         const r = await ctx.call('POST', 'media/apply', { apply: M.fit.apply, stadium: M.fit.stadium });
         M.applied = r;
@@ -268,6 +311,58 @@ export function renderCalibrate(el, ctx) {
     } finally { b.disabled = false; }
   });
   draw();
+}
+
+const FIN = [['ring-out', 'Ring-out'], ['burst', 'Burst'], ['spin', 'Spin'], ['xtreme', 'Xtreme']];
+
+function matchForm(ctx, beyOpts, stadiums) {
+  const { esc, tip } = ctx, side = (k, l) => `<fieldset class="calm-params" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px"><legend>${l} wins</legend>${FIN.map(([f, n]) => `<label style="display:grid;gap:2px">${n}<input type="number" min="0" max="999" step="1" data-win="${f}" data-side="${k}" aria-label="${l} wins by ${n.toLowerCase()}" value="${esc(M.mw?.[k]?.[f] ?? 0)}"></label>`).join('')}</fieldset>`;
+  return `<div class="calm-fields">
+      <div class="field"><label for="calm-ma">Bey A</label><select id="calm-ma">${beyOpts(M.ma)}</select></div>
+      <div class="field"><label for="calm-mb">Bey B</label><select id="calm-mb">${beyOpts(M.mb)}</select></div>
+      <div class="field"><label for="calm-mst">Stadium</label><select id="calm-mst">${stadiums.map(([k, v]) => `<option value="${esc(k)}"${k === (M.mst || 'classic') ? ' selected' : ''}>${esc(v.label || k)}</option>`).join('')}</select></div>
+    </div>
+    ${side('a', 'A')}${side('b', 'B')}
+    <div class="calm-fields">
+      <div class="field"><label for="calm-md">Draws</label><input id="calm-md" type="number" min="0" max="999" step="1" value="${esc(M.mx?.md ?? 0)}"></div>
+      <div class="field"><label for="calm-mra">A launch rpm${tip('Optional. Blank uses the launch set on the bey.')}</label><input id="calm-mra" type="number" min="500" max="20000" step="100" placeholder="optional" value="${esc(M.mx?.mra ?? '')}"></div>
+      <div class="field"><label for="calm-mrb">B launch rpm</label><input id="calm-mrb" type="number" min="500" max="20000" step="100" placeholder="optional" value="${esc(M.mx?.mrb ?? '')}"></div>
+      <div class="field"><label for="calm-mnote">Note</label><input id="calm-mnote" type="text" maxlength="200" placeholder="optional" value="${esc(M.mx?.mnote ?? '')}"></div>
+    </div>
+    <div class="actions"><button class="btn" data-act="m-log">Log match</button></div>`;
+}
+
+function matchList(ms, ctx) {
+  const { esc } = ctx, nm = id => esc((ctx.beys || []).find(b => b.id === id)?.name || id), sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  if (!ms.length) return '<p class="muted">No matches logged yet.</p>';
+  return `<table><caption class="sr">Logged matches</caption><thead><tr><th>Date</th><th>Matchup</th><th><span class="sr">Delete</span></th></tr></thead><tbody>
+    ${ms.slice().reverse().map(m => `<tr><td>${esc(m.date)}</td><td>${nm(m.a)} ${sum(m.wins.a)} : ${sum(m.wins.b)} ${nm(m.b)}${m.draws ? `, ${m.draws} draw${m.draws > 1 ? 's' : ''}` : ''}<div class="muted small">${esc(m.stadium)}${m.note ? ', ' + esc(m.note) : ''}</div></td>
+      <td><button class="btn icon" data-act="m-rm" data-id="${esc(m.id)}" aria-label="Delete match ${esc(m.date)} ${nm(m.a)} against ${nm(m.b)}">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function compareRows(rows, esc, fmt) {
+  const mix = o => FIN.map(([f, n]) => o[f] ? `${o[f]} ${n.toLowerCase()}` : '').filter(Boolean).concat(o.draw ? [`${o.draw} draw`] : []).join(', ') || 'none';
+  return `<div class="table-scroll"><table><caption class="sr">Real against simulated</caption><thead><tr><th>Matchup</th><th class="n">Rounds</th><th class="n">Real A win rate</th><th class="n">95% interval</th><th class="n">Sim A win rate</th><th class="n">Sim − real</th><th>Real finishes</th><th>Sim finishes</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.a_name)} vs ${esc(r.b_name)}<div class="muted small">${esc(r.stadium)}</div></td><td class="n">${r.rounds}</td><td class="n">${fmt(100 * r.real_win_rate, 0)}%</td><td class="n">${fmt(100 * r.interval[0], 0)} to ${fmt(100 * r.interval[1], 0)}%</td>
+      <td class="n">${fmt(100 * r.sim_win_rate, 0)}%</td><td class="n"><span class="badge ${r.inside ? 'ok' : 'warn'}">${r.difference > 0 ? '+' : ''}${fmt(100 * r.difference, 0)} pts</span></td><td>${mix(r.real_finishes)}</td><td>${mix(r.sim_finishes)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function compareStats(C, esc, fmt) {
+  return `<div class="stat-grid calm-stats">
+    <div class="stat"><b>${C.inside} of ${C.matchups}</b><span>matchups inside the interval</span></div>
+    <div class="stat"><b>${C.loss}</b><span>loss per round</span></div></div>${compareRows(C.rows, esc, fmt)}`;
+}
+
+function matchFitStats(F, esc, fmt) {
+  const keys = Object.keys(F.fitted), L = { tip_scale: 'Tip friction ×', grip: 'Stadium grip', damping: 'Bounciness (damping ratio)' };
+  return `<div class="stat-grid calm-stats">
+    <div class="stat"><b>${F.loss_before}</b><span>loss before</span></div>
+    <div class="stat"><b>${F.loss_after}</b><span>loss after</span></div>
+    <div class="stat"><b>${F.evaluations}</b><span>tries</span></div></div>
+    <table><caption class="sr">Every try, best highlighted</caption><thead><tr>${keys.map(k => `<th class="n">${esc(L[k] || k)}</th>`).join('')}<th class="n">Loss per round</th></tr></thead><tbody>
+    ${F.table.map(t => `<tr${keys.every(k => t[k] === F.fitted[k]) ? ' class="sel"' : ''}>${keys.map(k => `<td class="n">${t[k]}</td>`).join('')}<td class="n">${t.loss}</td></tr>`).join('')}</tbody></table>
+    <h4>After the fit</h4>${compareRows(F.rows_after, esc, fmt)}
+    <button class="btn primary" data-act="m-apply" title="Saves these values for later simulations">Apply</button> <span class="muted small">${M.mapplied ? 'Applied' : ''}</span>`;
 }
 
 function rpmStats(r, fmt) {

@@ -532,7 +532,7 @@ def apply_fit(apply, stadium=None, name='calibrated'):
         done['calibration'] = cal
     if apply.get('stadium'):
         base = dict(preset=stadium) if isinstance(stadium, str) or not stadium else dict(stadium)
-        done['stadium'] = api.save_stadium(name, dict(base, **apply['stadium'], label=f'Calibrated from video ({base.get("preset", "classic")})'))
+        done['stadium'] = api.save_stadium(name, dict(base, **apply['stadium'], label=apply.get('label') or f'Calibrated from video ({base.get("preset", "classic")})'))
     for bid, over in (apply.get('beys') or {}).items():
         cfg = E.read_cfg(api.folder(bid))
         api.save_bey(bid, dict(cfg, **over))

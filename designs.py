@@ -155,6 +155,16 @@ def safe_name(s, used):
     return s
 
 
+def has_look(m):
+    v = m.visual
+    if v.kind == 'texture':
+        return getattr(v.material, 'image', None) is not None or getattr(v.material, 'baseColorTexture', None) is not None
+    if v.kind in ('vertex', 'face'):
+        c = v.vertex_colors if v.kind == 'vertex' else v.face_colors
+        return bool(len(c)) and not (c[:, :3] == 102).all()
+    return False
+
+
 def import_files(paths, dest, name=None, meta=None, material='pla'):
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -167,8 +177,9 @@ def import_files(paths, dest, name=None, meta=None, material='pla'):
     used, parts = set(), {}
     for nm, m in found:
         n = safe_name(nm, used)
-        m.export(dest / f'{n}.stl')
-        parts[n] = dict(file=f'{n}.stl', material=material)
+        ext = '.glb' if has_look(m) else '.stl'
+        m.export(dest / f'{n}{ext}')
+        parts[n] = dict(file=f'{n}{ext}', material=material)
     zmins = [m.bounds[0][2] for _, m in found]
     centers = [m.bounds[:, :2].mean(axis=0) for _, m in found]
     on_bed = len(found) > 1 and np.ptp(zmins) < .5 * (1 if R > 5 else .1) and np.ptp(np.array(centers), axis=0).max() > .2 * R
