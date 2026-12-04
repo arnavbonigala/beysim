@@ -195,6 +195,7 @@ tr.sel td { background: color-mix(in srgb, var(--sel) 18%, transparent); }
 .table-scroll { overflow-x: auto; }
 .table-scroll table { min-width: 480px; }
 .table-scroll table.fit { min-width: 0; }
+.table-scroll table.fit td { white-space: normal; }
 .matrix { display: inline-grid; grid-template-columns: repeat(3, auto); gap: 1px 12px; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--sunk); padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--rule); }
 .matrix span { text-align: right; }
 
