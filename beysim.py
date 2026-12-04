@@ -246,7 +246,7 @@ def main(argv=None):
         p.add_argument('--rpm', help='launch rpm, one value or one per bey (e.g. 6500,7900)')
         p.add_argument('--style', help='attack, stamina, defense or random; one or one per bey')
         p.add_argument('--tilt', type=float, help='launch tilt in degrees')
-        p.add_argument('--moves', action='append', help='moves for a bey: "0:phantom_step@2,anvil@5" or "azrael:ch5@3"')
+        p.add_argument('--moves', action='append', help='moves for a bey: "0:phantom_step@2,anvil@5" or "striker:ch3@3"')
         p.add_argument('--stadium', default='classic', help='built-in or saved stadium name, see: beysim stadium list')
         p.add_argument('--stadium-opt', action='append', help='override a stadium setting, e.g. radius=180 depth=25 pockets=3 grip=1.3')
         p.add_argument('--quality', default='normal', choices=['fast', 'normal', 'fine'])

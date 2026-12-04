@@ -1962,10 +1962,10 @@ function renderAgents(el) {
   <dl class="kv"><dt>Tools</dt><dd>list_beys, get_bey, library, check_bey, create_bey, save_bey, delete_bey, search_designs, design_files, import_design, export_bey, run_battle, run_stamina, run_tournament, run_sweep, run_combos, get_job</dd></dl></section>
   <section><h3>Command line${tip('Every command prints JSON with --json')}</h3>
   <pre class="code">${py} --json list
-${py} --json check azrael
-${py} --json battle azrael stock-attack -n 8 --rpm 6500,7900
-${py} --json stamina azrael stock-stamina --quality fast
-${py} --json sweep azrael striker --path beys.0.rpm --values 5000,7000,9000
+${py} --json check striker
+${py} --json battle striker stock-attack -n 8 --rpm 6500,7900
+${py} --json stamina striker stock-stamina --quality fast
+${py} --json sweep striker stock-balance --path beys.0.rpm --values 5000,7000,9000
 ${py} api create_bey '{"name": "Test", "preset": "stock-attack"}'</pre></section>
   <section><h3>HTTP API and files</h3><dl class="kv"><dt>Endpoint</dt><dd><code>/api/…</code> on this address</dd><dt>Auth</dt><dd>X-Token header from this session</dd><dt>Bey folder</dt><dd>${esc(S.home || '~/beysim')}/beys/&lt;id&gt;/bey.toml + STL files</dd><dt>Part fields</dt><dd>file or template + params, material, mass, offset, rotate, center, attach, role, joint, action, channel, trigger, impulse</dd></dl></section>`;
 }
@@ -2308,7 +2308,7 @@ function reportErrors() {
 }
 
 function welcomeDialog() {
-  const pick = ['azrael', 'stock-attack', 'stock-stamina'].filter(id => S.beys.some(b => b.id === id));
+  const pick = ['striker', 'stock-attack', 'stock-stamina'].filter(id => S.beys.some(b => b.id === id));
   modal(`<h2>Welcome to beysim</h2>
   <p>Design a bey part by part, battle it in real physics, then export files ready for metal printing.</p>
   <div class="welcome-grid">
@@ -2466,7 +2466,7 @@ window.beysimRun = id => runCommand(id).catch(e => status(e.message));
     S.tab = lsGet('beysim.workspace') || 'design'; if (!WS[S.tab]) S.tab = 'design';
     initDock();
     await refreshBeys();
-    if (S.beys.length) await selectBey(S.beys.find(b => b.id === 'azrael')?.id || S.beys[0].id); else render(true);
+    if (S.beys.length) await selectBey(S.beys.find(b => b.id === 'striker')?.id || S.beys[0].id); else render(true);
     render(true);
     try { await applyPrefs(await call('GET', 'prefs')); } catch (e) { console.warn('prefs', e); }
     reportErrors(); startDraftAutosave();

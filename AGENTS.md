@@ -350,7 +350,7 @@ Every command takes `--json`. `python3 beysim.py api <function> '<json args>'` c
 
 ```
 python3 beysim.py api create_bey '{"name": "Probe", "preset": "stock-stamina"}'
-python3 beysim.py api battle '{"p": {"beys": ["probe", "azrael"], "n": 4, "time": 30, "quality": "fast"}}'
+python3 beysim.py api battle '{"p": {"beys": ["probe", "striker"], "n": 4, "time": 30, "quality": "fast"}}'
 python3 beysim.py api properties '{"bid": "probe"}'
 python3 beysim.py api part_profile '{"bid": "probe", "part": "wheel"}'
 ```
