@@ -368,11 +368,19 @@ def export_zip(bid, orient=True):
     return buf.getvalue()
 
 
+def _watch_parent(ppid):
+    def watch():
+        while os.getppid() == ppid:
+            time.sleep(1)
+        os._exit(0)
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def pool():
     global _pool
     with _lock:
         if _pool is None:
-            _pool = ProcessPoolExecutor(max_workers=_session.workers(), mp_context=mp.get_context('spawn'))
+            _pool = ProcessPoolExecutor(max_workers=_session.workers(), mp_context=mp.get_context('spawn'), initializer=_watch_parent, initargs=(os.getpid(),))
         return _pool
 
 
