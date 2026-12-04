@@ -177,9 +177,9 @@ def t_diff(r):
 
 
 def t_compare(r):
-    lines = ['metric'.ljust(24) + ''.join(b['id'][:18].ljust(20) for b in r['beys']) + 'winner']
+    lines = ['metric'.ljust(24) + ''.join(b['id'][:18].ljust(20) for b in r['beys'])]
     for m in r['metrics']:
-        lines.append(m['label'][:23].ljust(24) + ''.join(str(m['values'][b['id']]).ljust(20) for b in r['beys']) + (m['winner'] or ''))
+        lines.append(m['label'][:23].ljust(24) + ''.join(str(m['values'][b['id']]).ljust(20) for b in r['beys']))
     lines.append('tip'.ljust(24) + ''.join((f'{b["tip"]["type"]} {b["tip"]["size_mm"]} mm' if b['tip'] else '-').ljust(20) for b in r['beys']))
     return '\n'.join(lines)
 
@@ -326,7 +326,7 @@ def main(argv=None):
     lk = sp.add_parser('link', help='watch a CAD export folder: every saved file re-imports its part, runs fit checks and battles the previous version')
     lk.add_argument('bey'); lk.add_argument('folder'); lk.add_argument('-n', type=int, default=4, help='battles per change, 0 to skip')
     lk.add_argument('--map', action='append', default=[], metavar='FILE=PART', help='send a file to a part with a different name')
-    cp = sp.add_parser('compare', help='side-by-side stats with a winner per metric'); cp.add_argument('beys', nargs='+')
+    cp = sp.add_parser('compare', help='side-by-side mass, size, inertia, balance and tip stats'); cp.add_argument('beys', nargs='+')
     rp = sp.add_parser('report', help='self-contained HTML design report'); rp.add_argument('bey'); rp.add_argument('-o', '--out')
     rp.add_argument('--job', action='append', default=[], help='finished job result: a JSON file saved from --json battle/stamina/robustness/optimize output (repeatable)')
     pk = sp.add_parser('pack', help='write a .bey share package'); pk.add_argument('bey'); pk.add_argument('-o', '--out'); pk.add_argument('--thumbnail', help='PNG file to embed')

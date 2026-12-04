@@ -1340,7 +1340,7 @@ async function runCompare() {
   try {
     const r = await call('GET', `compare?ids=${S.cmp.map(encodeURIComponent).join(',')}`);
     el.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Metric</th>${r.beys.map((b, i) => `<th class="n"><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${S.lib.colors[i % 6]};margin-right:4px"></span>${esc(b.name)}</th>`).join('')}</tr></thead><tbody>
-      ${r.metrics.map(m => `<tr><td>${esc(m.label)}${m.unit ? ` <span class="muted">${esc(m.unit)}</span>` : ''}</td>${r.beys.map(b => { const v = m.values[b.id]; return `<td class="n">${typeof v === 'number' ? fmt(v, Math.abs(v) < 10 ? 3 : 1) : esc(v ?? '–')}</td>`; }).join('')}</tr>`).join('')}
+      ${r.metrics.map(m => `<tr><td>${esc(m.label)}${m.unit ? ` <span class="muted">${esc(m.unit)}</span>` : ''}${tip(m.note)}</td>${r.beys.map(b => { const v = m.values[b.id]; return `<td class="n">${typeof v === 'number' ? fmt(v, Math.abs(v) < 10 ? 3 : 1) : esc(v ?? '–')}</td>`; }).join('')}</tr>`).join('')}
       <tr><td>Tip</td>${r.beys.map(b => `<td class="n">${esc(b.tip?.type || '')} ${b.tip?.size_mm != null ? fmt(b.tip.size_mm, 1) + ' mm' : ''}</td>`).join('')}</tr>
       <tr><td>Tip material</td>${r.beys.map(b => `<td class="n">${esc(b.tip?.material || '–')}</td>`).join('')}</tr></tbody></table></div>`;
   } catch (e) { el.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; }

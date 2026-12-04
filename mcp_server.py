@@ -137,7 +137,7 @@ TOOLS.update({
                         lambda a: (lambda r: dict(id=r['id'], restored=r['restored'], summary=r.get('summary')))(api.restore_version(a['bey'], a['version']))),
     'diff_versions': ('Config changes (added, removed, changed paths) and stat deltas (mass, diameter, height, wobble rpm, Iz) between two versions. a defaults to the newest version, b to "current".',
                       S(bey=STR('bey id', True), a=STR('version id'), b=STR('version id or "current"')), lambda a: api.diff_versions(a['bey'], a.get('a'), a.get('b', 'current'))),
-    'compare_beys': ('Side-by-side stats for 2 or more beys (mass, diameter, height, center of mass height, Iz, I⊥, ratio, wobble rpm, imbalance, tip, materials) with the winner per metric.',
+    'compare_beys': ('Side-by-side stats for 2 or more beys (mass, diameter, height, center of mass height, Iz, I⊥, ratio, wobble rpm, imbalance, tip, materials) with a definition per metric.',
                      S(beys=ARR('bey ids', dict(type='string'), req=True)),
                      lambda a: (lambda r: dict(r, metrics=[{k: v for k, v in m.items() if k != 'values'} for m in r['metrics']]))(api.compare(a['beys']))),
     'design_report': ('Write a self-contained HTML design report (cover, drawing, parts, mass properties, rules, balance, durability, printability, versions, plus sections from finished battle, stamina, robustness or optimize jobs). Returns the file path.',

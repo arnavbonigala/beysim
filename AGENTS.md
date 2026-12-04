@@ -31,7 +31,7 @@ Use the venv's Python if beysim was set up with the launcher (`venv/bin/python` 
 | `list_versions`, `restore_version`, `diff_versions`, `run_revisions` | Version history kept on every save, named snapshots, restore, config plus stat diffs, and battles between two versions |
 | `link_folder`, `link_status`, `unlink_folder` | Live link to a CAD export folder: each saved file re-imports its part as a version, runs rule and fit checks and battles the previous version |
 | `log_match`, `list_matches`, `delete_match`, `run_match_compare`, `run_match_fit` | Real match log, sim against real comparison, and a fit of tip friction, grip and bounciness to the real results |
-| `compare_beys` | Side-by-side stats for 2 or more beys with a winner per metric |
+| `compare_beys` | Side-by-side stats for 2 or more beys with a definition per metric |
 | `list_launchers` | Metal Saga launchers, grips, pulls and techniques for launch profiles |
 | `design_report` | Writes a self-contained HTML design report to `$BEYSIM_HOME/reports/` and returns `{path}` |
 | `pack_bey`, `unpack_bey` | Write a `.bey` share package to `$BEYSIM_HOME/packages/` (returns `{path}`), or open one as a new bey (returns `{id, name, summary, manifest}`) |
@@ -115,7 +115,7 @@ Returns `force`, `force_source` (`reference`, `given`, or the battle it came fro
 
 **Real matches** (`matches.py`, stored in `$BEYSIM_HOME/matches.json`). `log_match({a, b, stadium, wins: {a: {finish: k}, b: {...}}, draws, rpm_a, rpm_b, date, note})` with finishes `ring-out`, `burst`, `spin`, `xtreme`. Matches with the same two beys and stadium are pooled in either order. Job `match_compare` (params `ids`, `n` (8), `time` (60), `quality`, `seed`) returns per matchup `rounds`, `real_win_rate` (draws count half), `interval` (95% Wilson), `sim_win_rate`, `difference`, `inside`, `real_finishes`, `sim_finishes` (sim spin-out, toppled and time finishes count as `spin`), plus `loss`: the negative log likelihood per round of the real wins and finishes under the simulated rates with half a count added to each outcome. Job `match_fit` (params as compare plus `fit` from `tip_scale`, `grip`, `restitution` and `budget` (12)) evaluates a log-spaced grid of about `budget` points spanning a factor of e^1.2 either side of the current value and returns `fitted`, `table`, `loss_before`, `loss_after`, `rows_before`, `rows_after`, `apply`, `stadium` and `save_as`; pass `apply`, `stadium` and `save_as` (as `name`) to `media_apply`. Grip and restitution need matches from one stadium.
 
-**`compare(ids)`** takes a list or a comma-separated string of 2 or more ids. Returns `beys` (each `id`, `name`, `mass`, `diameter`, `height`, `com_height`, `Iz`, `Iperp`, `ratio`, `wobble_rpm`, `imbalance_gmm`, `axis_tilt`, `tip` as `{part, material, type: flat|point, size_mm}` and `materials` per part), `metrics` (each `key`, `label`, `unit`, `better` (`higher`, `lower` or null), `winner` id or null on a tie, `values` per id and `note`) and `wins` (metric wins per id).
+**`compare(ids)`** takes a list or a comma-separated string of 2 or more ids. Returns `beys` (each `id`, `name`, `mass`, `diameter`, `height`, `com_height`, `Iz`, `Iperp`, `ratio`, `wobble_rpm`, `imbalance_gmm`, `axis_tilt`, `tip` as `{part, material, type: flat|point, size_mm}` and `materials` per part), and `metrics` (each `key`, `label`, `unit`, `values` per id and `note`, the metric's definition).
 
 ```
 python3 beysim.py durability my-bey --force 80

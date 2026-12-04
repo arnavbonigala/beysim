@@ -10,7 +10,7 @@ DENT = 1.6
 RANK = {'ok': 0, 'unknown': 1, 'warn': 2, 'fail': 3}
 NOTE = ('Estimate. Contact pressure uses Hertz line contact between the outermost edge and a steel opponent, with half the edge height '
         'touching. Bending treats the outermost feature as a cantilever loaded at its tip. Stress concentrations, fatigue and print '
-        'layer weakness are not included, so confirm critical parts with FEA or a drop test.')
+        'layer weakness are not included.')
 
 
 def _mname(mat):
@@ -67,12 +67,6 @@ def _root(mesh, pts, rmax):
     return dict(lever=lever, width=w, height=h, modulus=z)
 
 
-def _stronger(need, metal):
-    c = sorted((k for k, m in L.MATERIALS.items() if m['yield_mpa'] >= need and not m['brittle'] and k != 'dlc_steel'),
-               key=lambda k: (L.MATERIALS[k]['metal'] != metal, L.MATERIALS[k]['yield_mpa']))
-    return _mname(L.MATERIALS[c[0]]) if c else None
-
-
 def part_strength(p, R):
     m = p['mesh']
     rmax = float(np.hypot(*m.vertices[:, :2].T).max())
@@ -111,17 +105,7 @@ def rate(row, F):
         what = f'The {who} see about {sb:.0f} MPa at a {F:.0f} N hit; {mat} yields at {Y:.0f} MPa'
     else:
         what = f"The {n} hitting edge sees about {pc:.0f} MPa of contact pressure at a {F:.0f} N hit; {mat} starts to dent at about {DENT * Y:.0f} MPa"
-    if verdict == 'ok':
-        msg = f'{what}, a safety factor of {sf:.1f}. It should hold up.'
-    else:
-        if verdict == 'warn':
-            cons = f'so the margin is thin (safety factor {sf:.1f}) and ' + ('chips can start over many battles' if br else 'it will wear and dent over many battles')
-        else:
-            cons = 'so expect chips and cracks' if br else 'so expect the blades to bend' if bend else 'so expect dents and burrs on the edge'
-        better = _stronger(Y * hi / sf, row['metal'])
-        fix = (f'Thicken the blade root (now about {row["root_width"]:.1f} mm wide and {row["root_height"]:.1f} mm tall)' if bend
-               else 'Round off or widen the hitting edge')
-        msg = f'{what}, {cons}. {fix}' + (f' or use {better}.' if better and better != mat else '.')
+    msg = f'{what}, safety factor {sf:.1f}.'
     out = {k: v for k, v in row.items() if not k.startswith('_') and k != 'mname'}
     return dict(out, contact_mpa=round(pc, 1), dent_mpa=round(DENT * Y, 1), bending_mpa=None if sb is None else round(sb, 1), sf_contact=round(sfc, 2),
                 sf_bending=None if sb is None else round(sfb, 2), safety_factor=round(sf, 2), governs='bending' if bend else 'contact',
@@ -139,10 +123,11 @@ def durability(b, force=None, source='reference', peaks=None):
     parts = [rate(r, F) for r in rows]
     out = dict(force=F, force_source=source, verdict=_worst(parts), parts=parts, note=NOTE)
     if not parts:
-        out['msg'] = 'No part reaches the outer edge, so nothing was rated.'
+        out['msg'] = 'No part reaches the outer edge.'
     else:
         bad = [p for p in parts if p['verdict'] in ('fail', 'warn')]
-        out['msg'] = ' '.join(p['msg'] for p in bad) or f'Every outer part holds a {F:.0f} N hit.'
+        low = min(parts, key=lambda p: p['safety_factor'])
+        out['msg'] = ' '.join(p['msg'] for p in bad) or f'Lowest safety factor {low["safety_factor"]:.1f} ({low["name"]}) at a {F:.0f} N hit.'
     if peaks:
         out['battles'] = []
         for k, pk in peaks:
@@ -269,21 +254,21 @@ def balance(b):
                 sug.append(dict(pl, index=len(sug)))
     best = min(sug, key=lambda x: (x['residual']['imbalance_gmm'] + x['residual']['axis_tilt']), default=None)
     out['msg'] = (f'Center of mass is {off * 1000:.0f} µm off the axis ({off * s["M"]:.3f} g·mm) and the principal axis tilts {s["tilt"]:.2f}°. '
-                  + (f'Best fix: {best["msg"]}' if best else 'No correction fits on this bey.'))
+                  + (f'Lowest residual: {best["msg"]}' if best else 'No counterweight or hole fits on this bey.'))
     return dict(out, suggestions=sug)
 
 
 METRICS = [
-    ('mass', 'Mass', 'g', 'higher', 'More mass hits harder and resists knock-outs.'),
-    ('diameter', 'Diameter', 'mm', 'higher', 'A wider bey reaches the opponent first and stores more spin.'),
-    ('height', 'Height', 'mm', None, 'Depends on the matchup: low beys duck hits, tall ones reach over.'),
-    ('com_height', 'Center of mass height', 'mm', 'lower', 'A lower center of mass resists toppling.'),
-    ('Iz', 'Spin inertia Iz', 'g·mm²', 'higher', 'More spin inertia stores more spin, so it lasts longer and hits with more momentum.'),
-    ('Iperp', 'Tilt inertia I⊥', 'g·mm²', None, 'Only meaningful against Iz, see the ratio.'),
-    ('ratio', 'Iz / I⊥', '', 'higher', 'A higher ratio is more gyroscopically stable.'),
-    ('wobble_rpm', 'Wobble-out speed', 'rpm', 'lower', 'Stays upright down to a slower spin, so it outlasts.'),
-    ('imbalance_gmm', 'Imbalance', 'g·mm', 'lower', 'Less imbalance means less vibration and drift.'),
-    ('axis_tilt', 'Principal axis tilt', '°', 'lower', 'Less tilt means less wobble at speed.'),
+    ('mass', 'Mass', 'g', 'Total mass of every part.'),
+    ('diameter', 'Diameter', 'mm', 'Widest extent with every moving part at full travel.'),
+    ('height', 'Height', 'mm', 'Tip contact to the top of the bey.'),
+    ('com_height', 'Center of mass height', 'mm', 'Center of mass above the tip contact.'),
+    ('Iz', 'Spin inertia Iz', 'g·mm²', 'Moment of inertia about the spin axis.'),
+    ('Iperp', 'Tilt inertia I⊥', 'g·mm²', 'Moment of inertia about a horizontal axis through the center of mass.'),
+    ('ratio', 'Iz / I⊥', '', 'Spin inertia divided by tilt inertia.'),
+    ('wobble_rpm', 'Wobble-out speed', 'rpm', 'Spin speed below which the bey cannot hold itself upright.'),
+    ('imbalance_gmm', 'Imbalance', 'g·mm', 'Total mass times the center of mass offset from the spin axis.'),
+    ('axis_tilt', 'Principal axis tilt', '°', 'Angle between the principal axis and the spin axis.'),
 ]
 
 
@@ -300,12 +285,5 @@ def compare(entries):
                        size_mm=round(tc['flat'] if flat else tc['curvature'], 2))
         rows.append(dict(id=bid, name=b['name'], **{k: c[k] for k, *_ in METRICS}, tip=tip,
                          materials={p['name']: p['mat']['name'] for p in b['parts']}))
-    metrics = []
-    for k, label, unit, better, note in METRICS:
-        vals = [r[k] for r in rows]
-        win = None
-        if better and len(set(vals)) > 1:
-            win = rows[(np.argmax if better == 'higher' else np.argmin)(vals)]['id']
-        metrics.append(dict(key=k, label=label, unit=unit, better=better, winner=win, values={r['id']: r[k] for r in rows}, note=note))
-    wins = {r['id']: sum(m['winner'] == r['id'] for m in metrics) for r in rows}
-    return dict(beys=rows, metrics=metrics, wins=wins)
+    metrics = [dict(key=k, label=label, unit=unit, values={r['id']: r[k] for r in rows}, note=note) for k, label, unit, note in METRICS]
+    return dict(beys=rows, metrics=metrics)

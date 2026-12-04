@@ -336,8 +336,8 @@ class Interfaces(unittest.TestCase):
     def test_cli_json(self):
         r = self.run_cli('--json', 'list')
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(any(b['id'] == 'azrael' for b in json.loads(r.stdout)))
-        r = self.run_cli('--json', 'check', 'azrael')
+        self.assertTrue(any(b['id'] == 'striker' for b in json.loads(r.stdout)))
+        r = self.run_cli('--json', 'check', 'striker')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(json.loads(r.stdout)['ok'])
         r = self.run_cli('--json', 'catalog', 'storm pegasus')
@@ -349,7 +349,7 @@ class Interfaces(unittest.TestCase):
         msgs = [dict(jsonrpc='2.0', id=1, method='initialize', params=dict(protocolVersion='2025-06-18', capabilities={}, clientInfo=dict(name='t', version='1'))),
                 dict(jsonrpc='2.0', method='notifications/initialized'),
                 dict(jsonrpc='2.0', id=2, method='tools/list'),
-                dict(jsonrpc='2.0', id=3, method='tools/call', params=dict(name='check_bey', arguments=dict(bey='azrael'))),
+                dict(jsonrpc='2.0', id=3, method='tools/call', params=dict(name='check_bey', arguments=dict(bey='striker'))),
                 dict(jsonrpc='2.0', id=4, method='tools/call', params=dict(name='run_stamina', arguments=dict(beys=['stock-stamina'], n=1, time=3, quality='fast'))),
                 dict(jsonrpc='2.0', id=5, method='tools/call', params=dict(name='nope', arguments={})),
                 dict(jsonrpc='2.0', id=6, method='bogus')]
@@ -388,7 +388,7 @@ class Interfaces(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn(server.TOKEN.encode(), body)
         self.assertEqual(get('/api/beys')[0], 200)
-        code, glb = get('/api/beys/azrael/model.glb')
+        code, glb = get('/api/beys/striker/model.glb')
         self.assertEqual(code, 200)
         self.assertEqual(glb[:4], b'glTF')
         self.assertEqual(get('/api/beys/..%2F..%2Fetc')[0], 404)
@@ -710,22 +710,20 @@ class Engineering(unittest.TestCase):
             api.VMAX = old
         self.assertFalse((api.folder(api.create_bey('Copy', copy_from=bid)['id']) / '.versions').exists())
 
-    def test_compare_orders_metrics(self):
+    def test_compare_lists_values_per_metric(self):
         heavy = api.create_bey('Heavy', copy_from='stock-attack')['id']
         cfg = api.get_bey(heavy)['cfg']
         cfg['parts']['wheel']['mass'] = 45
         api.save_bey(heavy, cfg)
         r = api.compare(['stock-attack', heavy, 'stock-stamina'])
         m = {x['key']: x for x in r['metrics']}
-        self.assertEqual(m['mass']['winner'], heavy)
-        self.assertEqual(m['wobble_rpm']['winner'], min(r['beys'], key=lambda b: b['wobble_rpm'])['id'])
-        self.assertEqual(m['com_height']['winner'], min(r['beys'], key=lambda b: b['com_height'])['id'])
-        self.assertIsNone(m['height']['winner'])
+        self.assertGreater(m['mass']['values'][heavy], m['mass']['values']['stock-attack'])
+        self.assertTrue(all('winner' not in x and x['note'] for x in r['metrics']))
+        self.assertNotIn('wins', r)
         self.assertEqual([b['id'] for b in r['beys']], ['stock-attack', heavy, 'stock-stamina'])
         self.assertEqual(r['beys'][0]['tip']['type'], 'flat')
         self.assertEqual(r['beys'][2]['tip']['type'], 'point')
         self.assertEqual(r['beys'][0]['materials']['wheel'], 'zinc')
-        self.assertEqual(sum(r['wins'].values()), sum(1 for x in r['metrics'] if x['winner']))
         with self.assertRaises(ValueError):
             api.compare('stock-attack')
 
