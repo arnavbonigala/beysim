@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix='beysim_cad_'))
 os.environ.setdefault('BEYSIM_HOME', str(TMP / 'home'))
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import trimesh
 import engine as E

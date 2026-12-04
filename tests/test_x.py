@@ -2,7 +2,7 @@ import os, sys, tempfile, unittest
 from pathlib import Path
 
 os.environ['BEYSIM_HOME'] = tempfile.mkdtemp(prefix='beysim-x-')
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 import api
 import compete as C

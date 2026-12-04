@@ -2,7 +2,7 @@ import json, math, re
 from functools import lru_cache
 from pathlib import Path
 
-RAW = Path(__file__).parent / 'catalog' / 'raw'
+RAW = Path(__file__).resolve().parents[1] / 'catalog' / 'raw'
 NOTE = 'Shape is approximated from the part type; mass is the published weight.'
 
 

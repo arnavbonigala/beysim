@@ -2,7 +2,7 @@ import io, os, sys, tempfile, time, unittest
 from pathlib import Path
 
 os.environ['BEYSIM_HOME'] = tempfile.mkdtemp(prefix='beysim-link-')
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 import numpy as np
 import trimesh

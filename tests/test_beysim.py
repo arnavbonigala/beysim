@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix='beysim_test_'))
 os.environ['BEYSIM_HOME'] = str(TMP / 'home')
 os.environ.setdefault('BEYSIM_CACHE', str(Path.home() / '.beysim' / 'cache'))
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np
 import trimesh

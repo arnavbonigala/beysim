@@ -11,7 +11,7 @@ import livelink
 import matches
 import session
 
-GUI = Path(__file__).parent / 'gui'
+GUI = Path(__file__).resolve().parents[1] / 'gui'
 TOKEN = secrets.token_urlsafe(16)
 UPLOADS = api.HOME / '_uploads'
 

@@ -11,7 +11,7 @@ import stadium as S
 import launcher as LA
 import session as _session
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get('BEYSIM_HOME', Path.home() / 'beysim'))
 BEYS = HOME / 'beys'
 _pool = None

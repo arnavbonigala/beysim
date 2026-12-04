@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault('BEYSIM_HOME', str(Path(tempfile.mkdtemp(prefix='beysim_compete_')) / 'home'))
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np
 import api

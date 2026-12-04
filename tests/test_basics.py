@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if 'api' not in sys.modules:
     os.environ['BEYSIM_HOME'] = str(Path(tempfile.mkdtemp(prefix='beysim_basics_')) / 'home')
     os.environ.setdefault('BEYSIM_CACHE', str(Path.home() / '.beysim' / 'cache'))
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import api
 import session
