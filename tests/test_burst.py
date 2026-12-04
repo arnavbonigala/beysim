@@ -83,9 +83,15 @@ class Modes(unittest.TestCase):
         c = B.bey_cfg(B.bey_id(b))
         self.assertIn('blade consecutive hit', c['modes'])
         self.assertEqual(c['parts']['blade_contacts']['params']['shape'], 'round')
-        r = B.simulate(dict(beys=[dict(cfg=c, folder='.', launch=dict(rpm=8000)), dict(cfg=B.bey_cfg('burst-spriggan-spread-fusion'), folder='.', launch=dict(rpm=8000))],
-                            time=6, quality='fast', seed=1))
-        ev = [e for e in r['mode_events'] if e['bey'] == 0]
+        for seed in range(1, 7):
+            r = B.simulate(dict(beys=[dict(cfg=c, folder='.', launch=dict(rpm=8000)), dict(cfg=B.bey_cfg('burst-spriggan-spread-fusion'), folder='.', launch=dict(rpm=8000))],
+                                time=6, quality='fast', seed=seed))
+            ev = [e for e in r['mode_events'] if e['bey'] == 0]
+            hard = [i for i in r['impacts'] if i['peak'] >= 25]
+            self.assertEqual(bool(ev), bool(hard))
+            if hard:
+                break
+        self.assertTrue(hard, 'no hit of 25 N or more in six seeded battles')
         self.assertEqual([e['to'] for e in ev], ['blade consecutive hit'])
         self.assertTrue(any(abs(i['t'] - ev[0]['t']) < .02 and i['peak'] >= 25 for i in r['impacts']))
 
