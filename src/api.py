@@ -1,4 +1,4 @@
-import copy, io, itertools, json, math, os, re, shutil, statistics, threading, time, uuid, zipfile
+import copy, hashlib, io, itertools, json, math, os, re, shutil, statistics, threading, time, uuid, zipfile
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -366,6 +366,22 @@ def export_zip(bid, orient=True):
             z.write(p, p.name)
     shutil.rmtree(tmp, ignore_errors=True)
     return buf.getvalue()
+
+
+def _safe_hulls(read):
+    def hulls(mesh):
+        for k in range(4):
+            try:
+                return read(mesh)
+            except (EOFError, ValueError, OSError, zipfile.BadZipFile):
+                time.sleep(.2 * (k + 1))
+        key = 's2' + hashlib.sha1(np.ascontiguousarray(mesh.vertices.round(5)).tobytes() + np.ascontiguousarray(mesh.faces).tobytes()).hexdigest()[:20]
+        (E.CACHE / f'{key}.npz').unlink(missing_ok=True)
+        return read(mesh)
+    return hulls
+
+
+E.hulls = _safe_hulls(E.hulls)
 
 
 def _watch_parent(ppid):

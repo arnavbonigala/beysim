@@ -259,5 +259,17 @@ class Cli(unittest.TestCase):
         self.assertEqual(run('logs', '-n', '3').returncode, 0)
 
 
+class HullCache(unittest.TestCase):
+    def test_truncated_cache_file_is_rebuilt(self):
+        import hashlib, numpy as np, trimesh
+        m = trimesh.creation.annulus(5, 19, 6, sections=40)
+        key = 's2' + hashlib.sha1(np.ascontiguousarray(m.vertices.round(5)).tobytes() + np.ascontiguousarray(m.faces).tobytes()).hexdigest()[:20]
+        api.E.CACHE.mkdir(parents=True, exist_ok=True)
+        (api.E.CACHE / f'{key}.npz').write_bytes(b'PK\x03\x04')
+        hs = api.E.hulls(m)
+        self.assertGreater(len(hs), 1)
+        self.assertEqual(len(api.E.hulls(m)), len(hs))
+
+
 if __name__ == '__main__':
     unittest.main()
