@@ -44,7 +44,7 @@ export async function renderManufacture(el, ctx) {
   const legend = () => {
     const r = range();
     if (!r) return '';
-    const [name, unit] = FIELDS[st.field], d = st.field === 'displacement' ? 4 : 1;
+    const [name, unit] = FIELDS[st.field], span = Math.abs(r[1] - r[0]) || Math.abs(r[1]) || 1, d = Math.min(6, Math.max(st.field === 'displacement' ? 4 : 1, 2 - Math.floor(Math.log10(span))));
     return `<figure class="mf-legend" aria-label="${esc(name)} color scale from ${fmt(r[0], d)} to ${fmt(r[1], d)} ${unit}">
       <div class="mf-bar" style="background:${gradient()}"></div>
       <figcaption class="mf-ticks num"><span>${fmt(r[0], d)}</span><span>${fmt((r[0] + r[1]) / 2, d)}</span><span>${fmt(r[1], d)}${st.field === 'safety' ? '+' : ''}</span></figcaption>
@@ -76,7 +76,7 @@ export async function renderManufacture(el, ctx) {
         <dt>Volume</dt><dd class="num">${fmt(pl.volume_printed_mm3, 0)} mm³ printed, ${fmt(pl.volume_finished_mm3, 0)} mm³ finished</dd></dl>` : pl ? `<dl class="mf-dl"><dt>Process</dt><dd>${esc(pl.process_label || pl.process || '–')}</dd><dt>Print plan</dt><dd>none</dd></dl>` : ''}
       <div class="mf-row"><button type="button" class="btn primary" data-act="export" ${st.busy ? 'disabled' : ''} title="Print files, supports and FEA traveler">Export zip</button><span id="mf-exp" class="muted" role="status"></span></div>
     </section>
-    <section class="mf-card" aria-labelledby="mf-h-fea"><h3 id="mf-h-fea">Stress analysis (FEA)${hlp('new-fea', 'FEA')}</h3>
+    <section class="mf-card" aria-labelledby="mf-h-fea"><h3 id="mf-h-fea">Stress analysis (FEA)${hlp('make-fea', 'FEA')}</h3>
       <div class="mf-grid">
         <label>Spin (rpm)<input id="mf-rpm" type="number" min="0" step="500" value="${esc(st.rpm)}"></label>
         <label>Hit force (N)<input id="mf-force" type="number" min="0" step="10" value="${esc(st.force)}" placeholder="from battle or 60"></label>

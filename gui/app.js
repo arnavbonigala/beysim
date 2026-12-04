@@ -956,7 +956,10 @@ function showOverlayMesh(mesh, colors) {
   V.world.add(V.overlayMesh);
   if (V.beyGroup) V.beyGroup.visible = false;
   V.overlayMesh.castShadow = V.overlayMesh.receiveShadow = true; V.dirty = true;
-  if (!had && !V.replay) { V.overlayMesh.updateMatrixWorld(true); frame(new THREE.Box3().setFromObject(V.overlayMesh)); }
+  V.overlayMesh.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(V.overlayMesh), size = box.getSize(new THREE.Vector3()).length(), last = V.overlaySize;
+  V.overlaySize = size;
+  if (!V.replay && (!had || !last || Math.abs(Math.log(size / last)) > .2)) frame(box);
   return V.overlayMesh;
 }
 function clearOverlayMesh() { if (V.overlayMesh) { V.world.remove(V.overlayMesh); V.overlayMesh.geometry.dispose(); V.overlayMesh = null; } if (V.beyGroup) V.beyGroup.visible = true; V.dirty = true; }
