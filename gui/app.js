@@ -1616,7 +1616,7 @@ function hitsHTML() {
   const B = S.battle, x = B?.watch != null ? B.result.results[B.watch] : null;
   if (!x?.impacts?.length) return '';
   const name = i => esc(x.beys[i]);
-  return `<h3 style="margin-top:14px">Hits, battle ${B.watch + 1}</h3><div class="table-scroll"><table class="sortable"><thead><tr>${th('Time s')}${th('Between', '', false)}${th('Peak N', 'Peak contact force')}${th('r mm', 'Distance from the stadium center')}${th('z mm', 'Height above the floor')}</tr></thead><tbody>
+  return `<h3 style="margin-top:14px">Hits, battle ${B.watch + 1}</h3><div class="table-scroll"><table class="sortable fit"><thead><tr>${th('Time s')}${th('Between', '', false)}${th('Peak N', 'Peak contact force')}${th('r mm', 'Distance from the stadium center')}${th('z mm', 'Height above the floor')}</tr></thead><tbody>
   ${x.impacts.slice(0, 300).map(h => `<tr class="click" tabindex="0" data-act="hit" data-t="${h.t_peak ?? h.t}" title="Jump to this hit"><td class="n">${(h.t_peak ?? h.t).toFixed(3)}</td><td>${name(h.a)} / ${name(h.b)}</td><td class="n">${fmt(h.peak, 1)}</td><td class="n">${h.pos ? fmt(Math.hypot(h.pos[0], h.pos[1]), 1) : '–'}</td><td class="n">${h.pos ? fmt(h.pos[2], 1) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -1656,7 +1656,7 @@ function renderBattleResults() {
   ${s.beys.map((b, i) => `<tr><td><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${S.lib.colors[i % 6]};margin-right:6px"></span>${esc(b.name)}<div class="bar" style="margin-top:4px"><i style="width:${100 * b.win_rate}%;background:${S.lib.colors[i % 6]}"></i></div></td><td class="n">${b.wins} (${Math.round(100 * b.win_rate)}%)</td><td class="n">${b.points}</td><td>${Object.entries(b.finishes).map(([k, v]) => `${esc(k)} ${v}`).join(', ') || '–'}</td></tr>`).join('')}
   </tbody></table>
   <h3 style="margin-top:14px">Battles</h3>
-  <div class="table-scroll"><table class="sortable"><thead><tr>${th('#')}${th('Winner', '', false)}${th('Finish', '', false)}${th('Time s')}${th('Hits')}</tr></thead><tbody>
+  <div class="table-scroll"><table class="sortable fit"><thead><tr>${th('#')}${th('Winner', '', false)}${th('Finish', '', false)}${th('Time s')}${th('Hits')}</tr></thead><tbody>
   ${r.results.map((x, k) => `<tr class="click ${S.battle.watch === k ? 'sel' : ''}" tabindex="0" data-act="watch" data-k="${k}" title="Watch battle ${k + 1}"><td class="n">${k + 1}</td><td>${x.winner == null ? 'Draw' : esc(x.beys[x.winner])}</td><td>${x.finish.startsWith('time') || x.winner == null ? esc(x.finish) : x.eliminations.map(e => esc(e.name) + ' ' + esc(e.how)).join(', ')}</td><td class="n">${x.time}</td><td class="n">${x.hits}</td></tr>`).join('')}
   </tbody></table></div>${burstHTML(r)}${xdashHTML(r)}${modeEventsHTML()}<div id="hits-table">${hitsHTML()}</div>`;
 }
