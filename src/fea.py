@@ -51,11 +51,20 @@ def fuse(mesh):
     return trimesh.boolean.union(ps, engine='manifold')
 
 
-TETGEN = ("import sys, ctypes, signal; c = ctypes.CDLL(None); c.signal.restype = ctypes.c_void_p; c.signal.argtypes = [ctypes.c_int, ctypes.c_void_p]; "
-          "[c.signal(s, ctypes.cast(c._exit, ctypes.c_void_p)) for s in (signal.SIGSEGV, signal.SIGBUS, signal.SIGILL, signal.SIGFPE, signal.SIGABRT)]; "
-          "import numpy as np, tetgen; d = np.load(sys.argv[1]); "
-          "n, t = tetgen.TetGen(d['v'], d['f']).tetrahedralize(order=1, minratio=float(d['r']), fixedvolume=True, maxvolume=float(d['m']), quiet=True)[:2]; "
-          "np.savez(sys.argv[2], n=n, t=t)")
+TETGEN = """
+import sys, signal
+if sys.platform != 'win32':
+    import ctypes
+    c = ctypes.CDLL(None)
+    c.signal.restype = ctypes.c_void_p
+    c.signal.argtypes = [ctypes.c_int, ctypes.c_void_p]
+    for s in (signal.SIGSEGV, signal.SIGBUS, signal.SIGILL, signal.SIGFPE, signal.SIGABRT):
+        c.signal(s, ctypes.cast(c._exit, ctypes.c_void_p))
+import numpy as np, tetgen
+d = np.load(sys.argv[1])
+n, t = tetgen.TetGen(d['v'], d['f']).tetrahedralize(order=1, minratio=float(d['r']), fixedvolume=True, maxvolume=float(d['m']), quiet=True)[:2]
+np.savez(sys.argv[2], n=n, t=t)
+"""
 
 
 def _tetgen(m, ratio, maxvol):
