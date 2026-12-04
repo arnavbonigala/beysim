@@ -1,0 +1,53 @@
+<main id="main">
+<section class="hero">
+  <h1>Design, battle and 3D print Beyblades.</h1>
+  <p class="lede">beysim is a desktop design suite for Beyblades. Start from any of 1,484 stock beys or your own CAD, battle it in a MuJoCo physics simulation, tune it against real launches, and export files ready for metal printing.</p>
+  <p class="cta"><a class="btn primary" href="install.html">Install beysim</a><a class="btn" href="guide-first.html">Your first bey</a><a class="btn" href="https://github.com/arnavbonigala/beysim">GitHub</a></p>
+  <figure class="shot hero-shot"><img src="img/battle.jpg" alt="beysim's Simulate workspace replaying a battle between two beys, with the timeline, spin and tilt graphs and a results table" width="1600" height="960"><figcaption>A battle replay in the Simulate workspace: per-bey rpm, every hit with its force, and spin and tilt over time.</figcaption></figure>
+</section>
+
+<section class="highlights" aria-labelledby="h-hl">
+  <h2 id="h-hl">Highlights</h2>
+  <ul>
+    <li><a href="design-catalog.html">Every stock bey</a>: 277 Metal Saga, 911 Burst and 296 Beyblade X beys with their published weights, gimmicks and modes.</li>
+    <li><a href="guide-cad.html">Your own CAD</a>: STL, STEP, 3MF, OBJ and GLB from Fusion 360, Onshape or SolidWorks, plus a live link that re-imports on every save.</li>
+    <li><a href="design-cad.html">CAD built in</a>: constrained sketches, extrude, revolve, fillet, patterns and booleans, driven by variables.</li>
+    <li><a href="guide-battles.html">Physics battles</a> of 2 to 6 beys in MuJoCo, with replays, recorded channels and every impact in newtons.</li>
+    <li><a href="design-burst.html">Burst locks and Xtreme Dash</a> simulated from torque at the layer and the gear rail.</li>
+    <li><a href="guide-optimize.html">An optimizer</a> that searches your design's numbers for spin time or win rate while every candidate stays legal.</li>
+    <li><a href="guide-calibrate.html">Calibration</a> from stopwatch times, a phone recording, an overhead video or a log of real match results.</li>
+    <li><a href="guide-make.html">FEA and print planning</a>: stress and fatigue life per part, shrink compensation, orientation, supports and a traveler.</li>
+    <li><a href="guide-compete.html">Competitive play</a> on real WBO rulesets: deck legality, meta ratings, tier lists and a deck builder.</li>
+    <li><a href="guide-agents.html">Agents and scripts</a>: a 72-tool MCP server, a command line with JSON output and a Python console.</li>
+  </ul>
+</section>
+
+<section class="tour" aria-label="Workspaces">
+  <article class="row">
+    <div><h2>Design</h2><p>A bey is a stack of parts. Each part is a library template driven by numbers, a feature-history model, or a mesh from your CAD, with a material, a print process and an optional mechanism: free spin, bearing, sliding, toggling on one of 16 channels, or a mode change triggered by spin, tilt or a hard hit.</p><p><a href="design.html">Design reference</a></p></div>
+    <figure class="shot"><img src="img/design.jpg" alt="The Design workspace with the outliner, 3D view and properties of a selected part" loading="lazy" width="1600" height="960"></figure>
+  </article>
+  <article class="row">
+    <div><h2>Analyze</h2><p>Run many simulations to answer one question: stamina tests with spin decay curves, robustness over sampled launches with a 95% interval and a launch window, sweeps, a combo finder and the optimizer.</p><p><a href="analyze.html">Analyze reference</a></p></div>
+    <figure class="shot"><img src="img/analyze.jpg" alt="A stamina test comparing spin over time for four beys" loading="lazy" width="1600" height="960"></figure>
+  </article>
+  <article class="row">
+    <div><h2>Make</h2><p>Check class rules, printability and durability, solve stress with quadratic tetrahedral FEA under a real battle hit, balance with computed counterweights, and export a manufacturing package for binder jet, LPBF, MIM, resin, SLS or FDM.</p><p><a href="make.html">Make reference</a></p></div>
+    <figure class="shot"><img src="img/fea.jpg" alt="Von Mises stress painted on maraging steel blades, with a table of peak stress, yield and safety factor per part" loading="lazy" width="1600" height="960"></figure>
+  </article>
+  <article class="row">
+    <div><h2>Compete</h2><p>Rate the field with Bradley-Terry ratings and a win-rate heatmap, check decks against WBO bans, and rank decks by their exact chance to win a full match under the ruleset's battle type.</p><p><a href="compete.html">Compete reference</a></p></div>
+    <figure class="shot"><img src="img/compete.jpg" alt="Meta ratings with a tier list and a win-rate heatmap" loading="lazy" width="1600" height="960"></figure>
+  </article>
+</section>
+
+<section class="get" aria-labelledby="h-get">
+  <h2 id="h-get">Get started</h2>
+  <p>beysim needs Python 3.11 or newer. Clone it and double-click <code>beysim.command</code> on macOS or <code>beysim.bat</code> on Windows. The first launch installs everything it needs. From a terminal:</p>
+<pre class="code">$ git clone https://github.com/arnavbonigala/beysim.git
+$ cd beysim
+$ python3 -m pip install -r requirements.txt
+$ python3 beysim.py gui</pre>
+  <p>Then follow <a href="guide-first.html">Your first bey</a>.</p>
+</section>
+</main>

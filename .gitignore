@@ -7,3 +7,4 @@ print/
 .DS_Store
 *.log
 _skipped.*
+docs/_site/
