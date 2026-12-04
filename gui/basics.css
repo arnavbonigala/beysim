@@ -46,7 +46,8 @@ dialog:has(.pf), dialog:has(.hp) { width: min(980px, calc(100vw - 32px)); paddin
 .pf-alert { border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; }
 .pf-alert p { margin: 0; }
 
-.hp-new { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); margin-left: 4px; }
+.hp-art .table-scroll { margin: 8px 0 12px; }
+.hp-art .table-scroll table { min-width: 0; }
 .hp-crumbs { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .hp-art h2 { margin-bottom: 8px; }
 .hp-art h3 { margin: 16px 0 6px; }

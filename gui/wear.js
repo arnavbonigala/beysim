@@ -70,7 +70,7 @@ export function renderWear(el, ctx) {
       ${row('Opponent', `<select id="${ids.opp}" name="opponent">${opt('', 'None (stamina spins)', st.opponent || '')}${beys.map(b => opt(b.id, b.name || b.id, st.opponent || '')).join('')}</select>`, ids.opp, 'Wear from battles against this bey, and track win rate')}
       ${row('Quality', `<select id="${ids.q}" name="quality">${['fast', 'normal', 'fine'].map(q => opt(q, q, st.quality || 'fast')).join('')}</select>`, ids.q)}
       <div class="wr-actions"><button type="submit" class="btn primary">Run wear</button>
-        <button type="button" class="btn" data-w="apply"${st.result ? '' : ' disabled'}>Save worn copy</button>${hlp('new-wear', 'wear')}</div>
+        <button type="button" class="btn" data-w="apply"${st.result ? '' : ' disabled'}>Save worn copy</button>${hlp('make-wear', 'wear')}</div>
     </form>
     <div class="wr-prog" aria-live="polite"></div>
     <div class="wr-out" aria-live="polite"></div>

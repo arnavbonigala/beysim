@@ -9,7 +9,7 @@ export function renderCalibrate(el, ctx) {
   M.rows ??= [{ bey: ctx.bey || ctx.beys?.[0]?.id || '', rpm: 7000, seconds: '' }];
   el.innerHTML = `<div class="calm">
   <section class="calm-sec" aria-labelledby="calm-h-rpm">
-    <h3 id="calm-h-rpm">Spin from sound${tip('Phone recording of a launch near the stadium. rpm comes from the spin tone.')}${hlp('new-av-calibration', 'video and sound calibration')}</h3>
+    <h3 id="calm-h-rpm">Spin from sound${tip('Phone recording of a launch near the stadium. rpm comes from the spin tone.')}${hlp('analyze-media', 'spin from sound')}</h3>
     <label class="calm-drop" data-drop="audio" tabindex="0"><input type="file" accept="audio/*,video/*,.wav,.m4a,.mp3,.aac,.mp4,.mov,.webm" data-file="audio" class="sr" tabindex="-1">
       <span>${M.audioName ? esc(M.audioName) : 'Drop audio or click to choose'}</span></label>
     <div class="calm-fields">

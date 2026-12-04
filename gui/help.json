@@ -1,11 +1,11 @@
 {
- "version": 1,
+ "version": 2,
  "topics": [
   {
    "id": "start",
    "title": "Getting started",
    "parent": null,
-   "body": "beysim is a complete workshop for Beyblades. You design a bey part by part, battle it in a MuJoCo physics simulation, tune it with analysis tools, and export files ready for metal 3D printing. Everything runs on this computer, and your designs live in your workspace folder.\n\n### Your first ten minutes\n\n1. Open a sample bey from the [Outliner](#design-outliner), or start from one of the 277 stock Metal Saga beys with **File › New Bey**.\n2. Pick a part in the outliner or the 3D view and change its numbers in [Properties](#design-properties). Every change saves on its own.\n3. Switch to the **Simulate** workspace, choose an opponent in [Battle Setup](#sim-battle) and press {{Mod+Enter}} to run battles.\n4. Scrub the replay on the [Timeline](#sim-timeline) and read the [Graphs](#sim-graphs) to see why a bey won.\n5. Open **Make** to check the rules, printability and durability, then download print files.\n\n### Find anything\n\nPress {{F3}} or {{Mod+Shift+P}} to search every command, bey, part and material. Press {{?}} for the full list of keyboard shortcuts. Right-click parts and the 3D view for quick actions.",
+   "body": "beysim is a complete workshop for Beyblades. You design a bey part by part, battle it in a MuJoCo physics simulation, tune it with analysis tools, and export files ready for metal 3D printing. Everything runs on this computer, and your designs live in your workspace folder.\n\n### Your first ten minutes\n\n1. Open a sample bey from the [Outliner](#design-outliner), or start from any of the 1,484 stock Metal Saga, Burst and X beys with **File › New Bey**.\n2. Pick a part in the outliner or the 3D view and change its numbers in [Properties](#design-properties). Every change saves on its own.\n3. Switch to the **Simulate** workspace, choose an opponent in [Battle Setup](#sim-battle) and press {{Mod+Enter}} to run battles.\n4. Scrub the replay on the [Timeline](#sim-timeline) and read the [Graphs](#sim-graphs) to see why a bey won.\n5. Open **Make** to check the rules, printability and durability, then download print files.\n\n### Find anything\n\nPress {{F3}} or {{Mod+Shift+P}} to search every command, bey, part and material. Press {{?}} for the full list of keyboard shortcuts. Right-click parts and the 3D view for quick actions.",
    "show": [
     {
      "label": "Open the welcome screen",
@@ -21,7 +21,7 @@
    "id": "workspaces",
    "title": "Workspaces and panels",
    "parent": "start",
-   "body": "The tabs along the top switch workspaces. Each workspace is a layout of panels tuned for one job.\n\n- **Design** ({{Mod+1}}): outliner, library, 3D view, properties and console.\n- **Simulate** ({{Mod+2}}): battle setup, stadium designer, 3D replay, timeline, graphs and results.\n- **Analyze** ({{Mod+3}}): the analysis lab with its chart and compare view.\n- **Make** ({{Mod+4}}): checks, printability, durability, balance and export.\n- **Library** ({{Mod+5}}): Printables search, the part library and agent setup.\n\nDrag any panel tab to dock it somewhere else, split a panel, or stack panels as tabs. Every workspace remembers its own layout. **Window › Reset Workspace Layout** brings back the original. Hold the pointer over a panel and press {{Ctrl+Space}} to maximize it, and press it again to restore. **Window › Panels** opens or closes any panel in the current workspace.\n\nOn a narrow window the panels stack in one column with the most useful panel first.",
+   "body": "The tabs along the top switch workspaces. Each workspace is a layout of panels tuned for one job.\n\n- **Design** ({{Mod+1}}): outliner, Feature Tree, library, 3D view, properties and consoles.\n- **Simulate** ({{Mod+2}}): battle setup, stadium designer, 3D replay, timeline, graphs and results.\n- **Analyze** ({{Mod+3}}): the analysis lab, calibration, the chart and the compare view.\n- **Make** ({{Mod+4}}): checks, printability, durability, balance, FEA and manufacturing, tip wear and export.\n- **Compete** ({{Mod+5}}): rulesets, deck legality, meta ratings, the deck builder and the match simulator.\n- **Library** ({{Mod+6}}): Printables search, the part library and agent setup.\n\nDrag any panel tab to dock it somewhere else, split a panel, or stack panels as tabs. Every workspace remembers its own layout. **Window › Reset Workspace Layout** brings back the original. Hold the pointer over a panel and press {{Ctrl+Space}} to maximize it, and press it again to restore. **Window › Panels** opens or closes any panel in the current workspace.",
    "show": [
     {
      "label": "Design workspace",
@@ -38,10 +38,18 @@
    ]
   },
   {
+   "id": "accuracy",
+   "title": "How accurate it is",
+   "parent": "start",
+   "body": "Mass and inertia come from exact geometry and published or measured weights. Contact uses rigid-body physics (MuJoCo) at a 50 to 100 µs step. Each part collides as a set of convex pieces cut by angle, height and radius, which stays within 15 percent of the true volume for every library part. Point tips use contact mechanics for spin friction, and air drag uses the laminar spinning disc model.\n\nTwo inputs are approximate:\n\n- **Stock part shapes** are built from each part's type and dimensions. Weights are the published ones.\n- **Flat tip friction** depends on how much of the flat touches the floor.\n\n[Calibrate](#analyze-calibrate) closes both gaps against your own beys: stopwatch spin times, a phone recording, a video of a battle or a log of real match results.",
+   "show": null,
+   "keywords": "accuracy physics mujoco validation real"
+  },
+  {
    "id": "design",
    "title": "Design",
    "parent": null,
-   "body": "The Design workspace is where a bey takes shape. A bey is a stack of parts. Each part is either a library template driven by numbers or a mesh file you imported, plus a material, a print process and an optional mechanism.\n\n- [Outliner](#design-outliner): every bey and its parts\n- [Properties](#design-properties): the numbers behind the selected part or bey\n- [Library parts](#design-parts): templates, materials and processes\n- [Variables and expressions](#design-variables): one number drives many\n- [Profile sketcher](#design-profile): draw a cross-section\n- [CAD import](#design-import): STL, STEP, 3MF, OBJ, GLB, ZIP and links\n- [Stock catalog](#design-catalog): 277 Metal Saga beys and their parts\n- [Measure, section, explode, dimensions](#design-view-tools)\n- [Mass properties](#design-mass)\n- [Collision view](#design-collision)\n- [Mechanisms](#design-mechanisms): free, sliding, toggling and locking parts",
+   "body": "The Design workspace is where a bey takes shape. A bey is a stack of parts. Each part is either a library template driven by numbers or a mesh file you imported, plus a material, a print process and an optional mechanism.\n\n- [Outliner](#design-outliner): every bey and its parts\n- [Properties](#design-properties): the numbers behind the selected part or bey\n- [Library parts](#design-parts): templates, materials and processes\n- [Variables and expressions](#design-variables): one number drives many\n- [Profile sketcher](#design-profile): draw a cross-section\n- [CAD import](#design-import): STL, STEP, 3MF, OBJ, GLB, ZIP and links\n- [Feature history CAD](#design-cad): sketches, constraints and features\n- [Stock catalog](#design-catalog): 1,484 stock beys across Metal Saga, Burst and X\n- [Burst beys](#design-burst) and [Beyblade X beys](#design-x)\n- [Measure, section, explode, dimensions](#design-view-tools)\n- [Mass properties](#design-mass)\n- [Collision view](#design-collision)\n- [Mechanisms](#design-mechanisms): free, sliding, toggling and locking parts",
    "show": [
     {
      "label": "Go to Design",
@@ -122,6 +130,19 @@
    "keywords": "sketch revolve cross-section"
   },
   {
+   "id": "design-cad",
+   "title": "Feature history CAD",
+   "parent": "design",
+   "body": "Any part can carry a feature history, the way a Fusion 360 timeline works. Features run top to bottom on top of the part's template or imported file (or from nothing), and the result feeds mass, physics, collision pieces and print export like any other part. Open the **Feature Tree** panel in the Design workspace.\n\n- **Sketches** on the XY, XZ or YZ plane at any offset: lines, arcs, circles, rectangles, regular polygons and points, with construction geometry.\n- **Constraints**: coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, distance, radius, diameter, angle, fix, concentric, point on curve and symmetric. A least-squares solver places the geometry and reports the degrees of freedom left, constraints that repeat others and constraints that conflict.\n- **Features**: extrude (distance, symmetric, through all, draft taper), revolve, cut, hole, fillet and chamfer (top, bottom, all, outer or concave edges, or edges inside a height or radius band), shell, circular pattern, mirror, and booleans with another part or an imported STL or STEP file.\n- **Variables everywhere**: every number takes `=expressions`, so `distance = \"=H\"` rebuilds the part when `H` changes.\n- **Timeline**: add, reorder, suppress, edit and delete features, drag the rollback marker to see the part at any step, and read errors on the feature that caused them.\n- **Tessellation tolerance** per part, 0.01 mm chord error by default.\n\nThe kernel is manifold3d, an exact mesh boolean engine.\n\n### Starter parts\n\n**Feature Tree** with no part selected offers **New modeled part from** a starter. Each starter is a short feature history driven by variables, so its sliders work straight away:\n\n| Starter | Variables |\n| --- | --- |\n| Disc | disc_r, disc_h |\n| Wheel with blades | wheel_r, wheel_bore, wheel_h, blade_len, blade_w, blades |\n| Tip | tip_r, tip_h, tip_point |\n| Ring with wings | ring_in, ring_out, ring_h, wing_len, wing_w, wings |\n| Layer with contacts | layer_r, layer_bore, layer_h, hub_h, contact_len, contact_w, contacts |\n\n### Components\n\n**Save features** stores the part's features up to the rollback marker, with the variables they use, as a component in your workspace. **Insert component** adds a starter or saved component to the end of the current part. Feature names that clash get a number, references between the inserted features follow the new names, and variables the bey lacks are added with the component's values.\n\n### Fit checks and STEP\n\n**Interference** measures the overlap volume and minimum clearance between every pair of parts, with the location of each, and flags overlaps and gaps tighter than the print tolerance in Preferences (0.15 mm by default). Parts that sit face to face in the stack report as contact.\n\n**STEP export** writes an AP214 file with one named solid per part. Coplanar triangles merge into planar faces, so Fusion 360, SolidWorks, Onshape and FreeCAD open each part as a solid body.\n\n```\nbeysim step my-bey -o my-bey.step\nbeysim interference my-bey --tolerance 0.2\n```",
+   "show": [
+    {
+     "label": "Show the Feature Tree",
+     "run": "panel-features"
+    }
+   ],
+   "keywords": "cad sketch constraint extrude revolve fillet step interference feature tree"
+  },
+  {
    "id": "design-import",
    "title": "CAD import",
    "parent": "design",
@@ -142,14 +163,14 @@
    "id": "design-catalog",
    "title": "Stock catalog",
    "parent": "design",
-   "body": "The catalog holds 277 stock Metal Saga beys from Metal Fusion, Metal Masters, Metal Fury, 4D and Hasbro releases. Every part uses its published weight, and shapes are built from each part's type and dimensions.\n\n- **File › New Bey** and choose a stock bey as the starting point.\n- Swap any stock tip, track, fusion or 4D wheel, or energy ring into any bey. Gimmicks and modes come along with the part.\n- Search by name, part or series.\n\nFrom the command line: `beysim catalog \"storm pegasus\"` and `beysim swap my-bey track C145`.",
+   "body": "The catalog holds 1,484 stock beys with their published weights:\n\n| System | Beys | Covers |\n| --- | --- | --- |\n| Metal Saga | 277 | Metal Fusion, Metal Masters, Metal Fury, 4D and Hasbro releases |\n| Burst | 911 | Burst through BU and Pro Series. See [Burst beys](#design-burst) |\n| Beyblade X | 296 | Basic, Unique and Custom Line. See [Beyblade X beys](#design-x) |\n\nShapes are built from each part's type and dimensions, and gimmicks and modes are modeled from each part's description.\n\n- **File › New Bey**, choose **Stock bey**, pick the system and search by name, part or series.\n- Swap any stock part into any bey of the same system. Gimmicks and modes come along with the part.\n\nFrom the command line: `beysim catalog \"storm pegasus\"` and `beysim swap my-bey track C145`.",
    "show": [
     {
      "label": "New bey",
      "run": "new"
     }
    ],
-   "keywords": "metal saga stock beys parts swap"
+   "keywords": "metal saga burst x stock beys parts swap catalog"
   },
   {
    "id": "design-burst",
@@ -250,7 +271,7 @@
    "id": "sim-launchers",
    "title": "Launchers and launch control",
    "parent": "simulate",
-   "body": "beysim models the Metal Saga launchers: Light Launcher, Light Launcher 2, the Hasbro ripcord, the String Launcher and Beylauncher LR, plus the Launcher Grip and Angle Compass.\n\n- Launch rpm comes from the pull: hand speed through the gearing, pull energy and the launcher's ceiling. A heavy wheel with high spin inertia launches slower from the same pull.\n- A person profile is a launcher, a pull (weak, normal, strong or a force in newtons), a technique (flat, bank, sliding or angled), a consistency from 0 to 1 and a grip. Each run draws its rpm, tilt, sideways speed, aim and starting spot from that person.\n- Numbers you set yourself, such as rpm, override the sampled ones.\n\nSee [Robustness](#analyze-robustness) for win rates across many sampled launches.",
+   "body": "beysim models the Metal Saga launchers: Light Launcher, Light Launcher 2, the Hasbro ripcord, the String Launcher and Beylauncher LR, plus the Launcher Grip and Angle Compass.\n\n- Launch rpm comes from the pull: hand speed through the gearing, pull energy and the launcher's ceiling. A heavy wheel with high spin inertia launches slower from the same pull.\n- A person profile is a launcher, a pull (weak, normal, strong or a force in newtons), a technique (flat, bank, sliding or angled), a consistency from 0 to 1 and a grip. Each run draws its rpm, tilt, sideways speed, aim and starting spot from that person.\n- Use `\"launcher\": \"string_launcher\"` or `\"profile\": {...}` in any launch from the CLI or an agent.\n- Numbers you set yourself, such as rpm, override the sampled ones.\n\nBurst and X launchers are listed in [Burst beys](#design-burst) and [Beyblade X beys](#design-x).\n\nSee [Robustness](#analyze-robustness) for win rates across many sampled launches.",
    "keywords": "ripcord string launcher pull technique"
   },
   {
@@ -309,7 +330,7 @@
    "id": "analyze",
    "title": "Analyze",
    "parent": null,
-   "body": "The Analyze workspace runs many simulations to answer one question. Each tool runs as a background job with a progress bar, and the chart panel plots the result.\n\n- [Optimizer](#analyze-optimizer)\n- [Robustness](#analyze-robustness)\n- [Stamina test](#analyze-stamina)\n- [Sweep a setting](#analyze-sweep)\n- [Combo finder](#analyze-combos)\n- [Calibrate](#analyze-calibrate)\n- [Compare](#analyze-compare)",
+   "body": "The Analyze workspace runs many simulations to answer one question. Each tool runs as a background job with a progress bar, and the chart panel plots the result.\n\n- [Optimizer](#analyze-optimizer)\n- [Robustness](#analyze-robustness)\n- [Stamina test](#analyze-stamina)\n- [Sweep a setting](#analyze-sweep)\n- [Combo finder](#analyze-combos)\n- [Calibrate](#analyze-calibrate)\n- [Spin from sound and paths from video](#analyze-media)\n- [Compare](#analyze-compare)",
    "show": [
     {
      "label": "Go to Analyze",
@@ -408,6 +429,19 @@
    "keywords": "stopwatch friction real matches real results log tune win rate"
   },
   {
+   "id": "analyze-media",
+   "title": "Spin from sound and paths from video",
+   "parent": "analyze",
+   "body": "Film a real launch and beysim tunes its physics to match it. Open **Simulate › Calibrate…**.\n\n- **Spin from sound.** Drop in a phone recording (wav, m4a, mp3, aac, or a video's audio). beysim follows the spin tone through the whole spin and plots rpm over time, with the launch rpm, the spin time and a fitted spin-loss curve. Give the number of sound pulses one turn makes (blades or attack-ring points that rub), or a rough launch rpm and it works that out.\n- **Paths from video.** Film the stadium from straight above. beysim finds the stadium edge (or you drag the circle onto it), tracks one or two beys and draws their paths over the video: positions in millimetres, speed, distance from center, collision times, ring-outs and when each bey stopped moving.\n- **Fit.** beysim simulates the same beys with the same launch and tunes tip friction, air drag, stadium grip and bounciness until the simulated spin decay, spin time, radius over time and hit count match the clip. **Apply** saves tip friction to your calibration, grip and bounciness to a stadium named `calibrated`, and drag to each bey.\n\nReading media needs PyAV, which the launcher installs. If a bey rests in one spot for most of the clip, track with `--background start` and start filming before the launch.\n\n```\nbeysim rpm-from-audio launch.m4a --contacts 3\nbeysim track-video clash.mp4 --radius-mm 200\nbeysim fit-media stock-attack --audio launch.m4a --video clash.mp4 --apply\n```",
+   "show": [
+    {
+     "label": "Open calibration",
+     "run": "panel-calibrate"
+    }
+   ],
+   "keywords": "audio video sound rpm tracking phone recording"
+  },
+  {
    "id": "analyze-compare",
    "title": "Compare",
    "parent": "analyze",
@@ -424,7 +458,7 @@
    "id": "make",
    "title": "Make",
    "parent": null,
-   "body": "The Make workspace gets a design ready to manufacture.\n\n- [Rules](#make-rules)\n- [Printability](#make-print)\n- [Durability](#make-durability)\n- [Balance](#make-balance)\n- [Print export](#make-export)\n- [Design report](#make-report)\n- [Sharing .bey files](#make-share)",
+   "body": "The Make workspace gets a design ready to manufacture.\n\n- [Rules](#make-rules)\n- [Printability](#make-print)\n- [Durability](#make-durability)\n- [Balance](#make-balance)\n- [FEA and manufacturing](#make-fea)\n- [Tip wear and moving parts](#make-wear)\n- [Print export](#make-export)\n- [Design report](#make-report)\n- [Sharing .bey files](#make-share)",
    "show": [
     {
      "label": "Go to Make",
@@ -456,7 +490,7 @@
    "id": "make-durability",
    "title": "Durability",
    "parent": "make",
-   "body": "Durability estimates stress in each part that reaches the outer edge, for a 60 N reference hit, a force you type, or the hardest hit from your battles.\n\n- **Contact MPa**: Hertz line contact between the outermost edge and a steel opponent, with half the edge height touching. The edge radius comes from a fit to the outer rim.\n- **Dent MPa**: 1.6 × yield, the contact pressure where the surface starts to yield.\n- **Bending MPa**: the outermost feature as a cantilever loaded at its tip, with the section modulus measured at the blade root.\n- **SF contact** = dent / contact. **SF bending** = yield / bending. **SF** is the lower of the two.\n\nNot included: stress concentrations, fatigue and print layer weakness. [FEA](#new-fea) solves the full stress field.",
+   "body": "Durability estimates stress in each part that reaches the outer edge, for a 60 N reference hit, a force you type, or the hardest hit from your battles.\n\n- **Contact MPa**: Hertz line contact between the outermost edge and a steel opponent, with half the edge height touching. The edge radius comes from a fit to the outer rim.\n- **Dent MPa**: 1.6 × yield, the contact pressure where the surface starts to yield.\n- **Bending MPa**: the outermost feature as a cantilever loaded at its tip, with the section modulus measured at the blade root.\n- **SF contact** = dent / contact. **SF bending** = yield / bending. **SF** is the lower of the two.\n\nNot included: stress concentrations, fatigue and print layer weakness. [FEA](#make-fea) solves the full stress field.",
    "keywords": "strength stress safety factor"
   },
   {
@@ -467,10 +501,36 @@
    "keywords": "counterweight imbalance tilt"
   },
   {
+   "id": "make-fea",
+   "title": "FEA and manufacturing",
+   "parent": "make",
+   "body": "### Stress analysis\n\nbeysim meshes each part into quadratic tetrahedra and solves linear elasticity on it.\n\n- The part is clamped where it seats on the shaft and against its neighbors in the stack.\n- The load is the hardest hit from a battle, at the real contact point and direction from the simulation, spread over a 1.5 mm patch, plus the centrifugal pull at your launch rpm.\n- Local contact pressure inside the hit patch is kept apart from structural stress. The Hertz estimate in [durability](#make-durability) covers it.\n- Not modeled: print porosity, layer bonding and residual stress.\n\nColumns: peak von Mises stress, yield, SF = yield / peak, the five worst hot spots, displacement, the fatigue endurance limit and fatigue life in battles from Goodman, a Basquin S-N curve and Miner damage summed over every hit in the battle. Fatigue constants carry their source. The 3D view colors the part by stress, displacement or safety factor. The solver matches beam theory and spinning-ring hoop stress within a few percent in the test suite.\n\n### Print planning\n\nPick a process and beysim plans every part for it:\n\n- **Shrink compensation** per process with separate X/Y and Z factors and their sources: binder-jet steel, BASF Ultrafuse 316L, Markforged Metal X, MIM feedstock, LPBF, resin, FDM and SLS.\n- **Orientation search** over 160+ directions plus the flat faces of the hull, scored on overhang area, support volume, build height, plate contact and whether supports land on the tip's contact surface or the attack faces.\n- **Column supports** under every overhang, as a mesh you can preview and print.\n- **Machining stock** on the shaft bore, the tip contact and the flat mating faces, with a shop list: ream the bore to H7, turn and polish the tip, face the mating surfaces flat.\n\n**Export** writes one zip with a folder per part: the compensated, oriented print STL, the supports, a build 3MF with both, the finished STL, and a traveler in JSON and Markdown with process, shrink factors, orientation, support volume, machining steps and FEA safety factors.\n\n```\nbeysim fea my-bey --part wheel --force 120 --rpm 9000\nbeysim orient my-bey --process lpbf\nbeysim manufacture my-bey --process binder_jet -o my-bey.zip\n```",
+   "show": [
+    {
+     "label": "Go to Make",
+     "run": "tab-check"
+    }
+   ],
+   "keywords": "fea stress fatigue von mises shrink orientation supports machining manufacture"
+  },
+  {
+   "id": "make-wear",
+   "title": "Tip wear and moving parts",
+   "parent": "make",
+   "body": "### Tip wear\n\nTips wear by Archard's law: worn volume = k × force × sliding distance / hardness. Every run records the sliding distance and normal force each tip sees, including the spinning contact patch. The **Tip Wear** panel plays a tournament, cuts the tip down battle by battle and re-runs stamina at each worn state: sharp tips flatten, flat tips lose height, rubber loses grip. Charts show worn volume, tip shape and stamina against battle number, and **Save worn copy** saves the worn bey as a new design. Material wear rates and hardness live in the library with their sources.\n\n### Free-spinning parts\n\nGive a part `joint = \"free_spin\"` (a plastic bushing) or `joint = \"bearing\"` (ball bearings) and it becomes its own body on a hinge about the spin axis, with its own mass and inertia. Hits on a free ring spin the ring while the body keeps its spin, and a bearing tip stops on the floor while the body spins on. Tune the bushing with `joint = { type = \"free_spin\", damping = 1e-8, friction = 2e-5 }` (N·m·s/rad and N·m). Stock bearing and free-spin parts get these joints automatically.\n\n### Mode changes mid-battle\n\n`triggers = [{ when = \"rpm_below\", value = 3000, mode = \"flat\" }]` swaps the bey to that mode during a battle. `when` is `rpm_below`, `rpm_above`, `time`, `impact_above` (N) or `spin_ratio_below`. Every mode's geometry is built up front and switched on the fly, and each switch lands in the result with its time and reason.\n\n### Spin steal\n\nEvery battle reports how much spin each bey gained or lost per contact (`spin_transfer`), so a free ring shrugging off an opposite-spin grind shows up in numbers.\n\n```\nbeysim wear my-bey --battles 20\n```",
+   "show": [
+    {
+     "label": "Go to Make",
+     "run": "tab-check"
+    }
+   ],
+   "keywords": "wear archard bearing free spin trigger mode spin steal"
+  },
+  {
    "id": "make-export",
    "title": "Print export",
    "parent": "make",
-   "body": "**File › Export › Print Files** ({{Mod+E}}) writes one STL per part in its best print orientation, plus `REPORT.md` and `bey.toml`, as a ZIP. Send a print vendor the STEP files from your CAD along with the report.",
+   "body": "**File › Export › Print Files** ({{Mod+E}}) writes one STL per part in its best print orientation, plus `REPORT.md` and `bey.toml`, as a ZIP. Send a print vendor the STEP files from your CAD along with the report. For a full manufacturing package with shrink compensation, supports and a traveler, see [FEA and manufacturing](#make-fea).",
    "show": [
     {
      "label": "Download print files",
@@ -504,6 +564,32 @@
     }
    ],
    "keywords": "package export import"
+  },
+  {
+   "id": "compete",
+   "title": "Compete",
+   "parent": null,
+   "body": "The Compete workspace turns the catalog into a tournament lab built on real World Beyblade Organization rules.\n\n- **Rulesets**: WBO Metal Fight Standard, Limited and 4D from the current WBO Metal Fight Rulebook; Burst Standard, GT, Limited and Classic with part legality per format; and WBO Beyblade X with Xtreme finishes. House formats cover No 4D, Takara Tomy only and Hasbro only, 2 point knock outs, and an Open format for your own designs. Every ban carries its reason, source and date.\n- **Custom rulesets**: points per finish, match length, sets, battle type, deck size, duplicate rule, banned parts, beys and combinations, allowed series, systems and releases, stadium and launcher notes.\n- **Legality**: each deck slot shows a live badge naming every banned part, banned combination and repeated part. Hasbro retools such as Cosmic (Hasbro) count as different parts from their 4D originals, the way the WBO rules them.\n- [Meta ratings](#compete-meta): a round robin over any pool with ratings, tiers and counters.\n- **Deck builder**: ranks legal 3-bey decks by the chance to win a full match against the field, computed exactly over every score state for the ruleset's battle type: 3on3 deck order, Pick 3 Choose 1, or the WBO Counter Battle with rematch or counter after each loss. Rank by expected result or by the worst case against counter-picks.\n- **Match simulator**: plays a complete match in the physics engine with the real flow of the rules: deck order, points by finish, replayed draws, first to 3 or 5, and best of three sets, with a battle-by-battle log.\n\n```\nbeysim rulesets\nbeysim legal BEY1 BEY2 BEY3 --ruleset wbo\nbeysim meta --pool top30 -n 4 --budget 400\nbeysim deck --ruleset wbo --pool top12\nbeysim match A1,A2,A3 B1,B2,B3\n```",
+   "show": [
+    {
+     "label": "Go to Compete",
+     "run": "tab-compete"
+    }
+   ],
+   "keywords": "wbo tournament ruleset legal deck meta tier match competitive"
+  },
+  {
+   "id": "compete-meta",
+   "title": "Meta ratings",
+   "parent": "compete",
+   "body": "The meta runs a round robin over a pool: the whole legal catalog, the top N, tags such as `attack` or `Metal Fury`, or beys you pick, within a battle budget. It fits Bradley-Terry Elo ratings with a 95% interval from the results. The table lists rating, interval, tier (S to D), win rate and battles per bey and sorts by any column. Click a row to see its counters: opponents with a win rate above 50% against it. The heatmap shows the win rate of each row bey against each column bey, and finish breakdowns show how the wins came.\n\nResults are cached per bey and engine version, so a rerun only simulates new matchups.",
+   "show": [
+    {
+     "label": "Go to Compete",
+     "run": "tab-compete"
+    }
+   ],
+   "keywords": "elo bradley terry tier heatmap counters round robin"
   },
   {
    "id": "library",
@@ -554,7 +640,7 @@
    "id": "shortcuts",
    "title": "Keyboard shortcuts",
    "parent": "workflow",
-   "body": "Press {{?}} for the complete list. The essentials:\n\n- {{Mod+N}} new bey, {{Mod+O}} import, {{Mod+E}} print files, {{Mod+Shift+R}} design report\n- {{Mod+Z}} undo, {{Mod+Shift+Z}} redo, {{F2}} rename part, {{Mod+D}} duplicate part\n- {{Mod+1}} to {{Mod+5}} workspaces, {{Mod+B}} outliner, {{Mod+Alt+B}} properties\n- {{Mod+Enter}} run battle, {{Mod+K}} run checks\n- {{F3}} command palette\n\nMod is ⌘ on Mac and Ctrl on Windows. Change any shortcut in **Preferences › Keyboard**; beysim warns you when a combo is already taken.",
+   "body": "Press {{?}} for the complete list. The essentials:\n\n- {{Mod+N}} new bey, {{Mod+O}} import, {{Mod+E}} print files, {{Mod+Shift+R}} design report\n- {{Mod+Z}} undo, {{Mod+Shift+Z}} redo, {{F2}} rename part, {{Mod+D}} duplicate part\n- {{Mod+1}} to {{Mod+6}} workspaces, {{Mod+B}} outliner, {{Mod+Alt+B}} properties\n- {{Mod+Enter}} run battle, {{Mod+K}} run checks\n- {{F3}} command palette\n\nMod is ⌘ on Mac and Ctrl on Windows. Change any shortcut in **Preferences › Keyboard**; beysim warns you when a combo is already taken.",
    "show": [
     {
      "label": "Show all shortcuts",
@@ -616,7 +702,7 @@
    "id": "agents-mcp",
    "title": "MCP server",
    "parent": "agents",
-   "body": "Add beysim to Claude Code or any MCP client:\n\n```\nclaude mcp add beysim -- python3 /path/to/beysim/beysim.py mcp\n```\n\nTools cover everything: listing and editing beys, the stock catalog, Printables import, checks, mass properties, durability, balance, versions, compare, reports, .bey packages, stadiums, preferences, logs and every simulation (`run_battle`, `run_stamina`, `run_tournament`, `run_sweep`, `run_combos`, `run_calibrate`, `run_optimize`, `run_robustness`). Simulations wait up to `wait` seconds, then return a job id for `get_job`.\n\nThe scripting console is left out of MCP on purpose: agents already reach every function as a tool, and a code runner would let text inside an imported design steer an agent into running arbitrary code.",
+   "body": "Add beysim to Claude Code or any MCP client:\n\n```\nclaude mcp add beysim -- python3 /path/to/beysim/beysim.py mcp\n```\n\n72 tools cover the whole app: beys, the stock catalog, Printables import, checks, mass properties, durability, balance, versions and version battles, the CAD live link, compare, reports, .bey packages, stadiums, preferences, logs, every simulation (`run_battle`, `run_stamina`, `run_tournament`, `run_sweep`, `run_combos`, `run_optimize`, `run_robustness`, `run_wear`), calibration from stopwatch times, media and real matches, competitive play (`list_rulesets`, `check_legality`, `run_meta`, `build_deck`, `simulate_match`), and CAD and manufacturing (`cad_build`, `export_step`, `interference`, `fea_analysis`, `orient_part`, `manufacture_pack`). Simulations wait up to `wait` seconds, then return a job id for `get_job`.\n\nThe scripting console is left out of MCP on purpose: agents already reach every function as a tool, and a code runner would let text inside an imported design steer an agent into running arbitrary code.",
    "keywords": "claude agent tools"
   },
   {
@@ -646,60 +732,6 @@
    "parent": null,
    "body": "**The app will not start.** Run `python3 beysim.py gui` in a terminal to see the error. beysim needs Python 3.11 or newer. The first launch installs packages, which takes a few minutes.\n\n**A change will not save.** A red box under Properties explains which value is invalid. Fix it or undo. Imported meshes that are not closed solids can fail to load; check the outliner for errors.\n\n**An imported part sits in the wrong place.** Export parts in assembly position with the spin axis on Z, or set the file up axis to Y. Use Move ({{G}}) to shift a part without leaving the stack.\n\n**Battles are slow.** Use fast quality while exploring, fewer runs, or a shorter time limit. Set worker processes in **Preferences › Simulation**.\n\n**Spin times look wrong.** [Calibrate](#analyze-calibrate) with a stopwatch and a few real beys.\n\n**Something crashed.** Restart beysim and accept the recovery offer, see [crash recovery](#recovery). `beysim logs` shows the error with its traceback.",
    "keywords": "problems errors help fix"
-  },
-  {
-   "id": "new",
-   "title": "New and in progress",
-   "parent": null,
-   "body": "These features are arriving in this release. Each page describes what the feature does; details may still change.\n\n- [Video and sound calibration](#new-av-calibration)\n- [Feature history CAD](#new-cad)\n- [Moving parts and tip wear](#new-wear)\n- [FEA and manufacturing](#new-fea)\n- [Competitive play](#new-competitive)",
-   "status": "new"
-  },
-  {
-   "id": "new-av-calibration",
-   "title": "Video and sound calibration",
-   "parent": "new",
-   "body": "Measure a real bey without a stopwatch. Record a launch with your phone and beysim reads spin speed from the video frames or from the pitch of the spinning bey in the audio track. The measured rpm curve over time feeds [calibration](#analyze-calibrate), so the friction model fits the whole decay curve.",
-   "status": "new",
-   "keywords": "video audio sound camera rpm measure"
-  },
-  {
-   "id": "new-cad",
-   "title": "Feature history CAD",
-   "parent": "new",
-   "body": "Build parts as a history of features with sketch constraints: dimensions, coincident, tangent and symmetric constraints drive the sketch, and later features update when an earlier one changes. Parts export as STEP for your CAD and print vendor. Fit checks test how mating parts go together at the print tolerance from Preferences and flag interference or loose fits.\n\n### Starter parts\n\n**Feature Tree** with no part selected offers **New modeled part from** a starter. Each starter is a short feature history driven by variables, so its sliders work straight away:\n\n| Starter | Variables |\n| --- | --- |\n| Disc | disc_r, disc_h |\n| Wheel with blades | wheel_r, wheel_bore, wheel_h, blade_len, blade_w, blades |\n| Tip | tip_r, tip_h, tip_point |\n| Ring with wings | ring_in, ring_out, ring_h, wing_len, wing_w, wings |\n| Layer with contacts | layer_r, layer_bore, layer_h, hub_h, contact_len, contact_w, contacts |\n\n### Components\n\n**Save features** stores the part's features up to the rollback marker, with the variables they use, as a component in your workspace. **Insert component** adds a starter or saved component to the end of the current part. Feature names that clash get a number, references between the inserted features follow the new names, and variables the bey lacks are added with the component's values.",
-   "status": "new",
-   "keywords": "constraints sketch step fit tolerance parametric"
-  },
-  {
-   "id": "new-wear",
-   "title": "Moving parts and tip wear",
-   "parent": "new",
-   "body": "Moving parts get richer physics during battles, and tips wear over many battles: contact time and pressure wear down the tip, which changes its contact shape and the bey's stamina over a tournament.",
-   "status": "new",
-   "keywords": "wear tip degradation"
-  },
-  {
-   "id": "new-fea",
-   "title": "FEA and manufacturing",
-   "parent": "new",
-   "body": "Finite element analysis solves stress in each part under a battle hit plus spin.\n\n- Linear-elastic, quadratic tetrahedra.\n- The part is clamped where it seats on the shaft or the next part.\n- The hit is spread over a 1.5 mm patch; spin adds a centrifugal body force.\n- Local contact pressure inside the hit patch is kept apart from structural stress. The Hertz estimate in [durability](#make-durability) covers it.\n- Not modeled: print porosity, layer weakness, residual stress.\n\nColumns: peak von Mises stress, yield, SF = yield / peak, the fatigue endurance limit and fatigue life in battles from Goodman + Basquin S-N + Miner damage summed over the battle's hits. The 3D view colors the part by stress, displacement or safety factor.",
-   "status": "new",
-   "keywords": "stress finite element cost"
-  },
-  {
-   "id": "new-competitive",
-   "title": "Competitive play: rule sets, meta and decks",
-   "parent": "new",
-   "body": "Tournament rule sets from real organized play, a meta view of which combos win against the field, and a deck builder for three-bey formats that checks part conflicts across a deck and simulates deck against deck.",
-   "status": "new",
-   "keywords": "deck meta tournament rules format"
-  },
-  {
-   "id": "new-competitive-meta",
-   "title": "Meta ratings",
-   "parent": "new-competitive",
-   "body": "The meta runs a round robin over the pool and fits Elo ratings with a 95% interval from the battle results. The table lists rating, interval, win rate and battles per bey and sorts by any column. Click a row to see its counters: opponents with a win rate above 50% against it. The heatmap shows the win rate of each row bey against each column bey.",
-   "keywords": "elo rating round robin counters"
   }
  ]
 }

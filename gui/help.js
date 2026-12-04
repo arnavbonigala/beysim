@@ -4,14 +4,15 @@ let DATA = null;
 const load = async () => DATA || (DATA = await fetch('help.json').then(r => { if (!r.ok) throw new Error('help.json missing'); return r.json(); }));
 
 export async function helpTopics() {
-  return (await load()).topics.map(({ id, title, parent, status }) => ({ id, title, parent, status }));
+  return (await load()).topics.map(({ id, title, parent }) => ({ id, title, parent }));
 }
 
 const PANEL_TOPICS = {
   outliner: 'design-outliner', properties: 'design-properties', props: 'design-properties', viewport: 'design-view-tools', library: 'design-parts',
   battle: 'sim-battle', timeline: 'sim-timeline', graphs: 'sim-graphs', hits: 'sim-hits', lab: 'analyze', chart: 'analyze', make: 'make', check: 'make',
   compare: 'analyze-compare', stadium: 'sim-stadium', console: 'console', history: 'history', discover: 'library', agents: 'agents',
-  prefs: 'preferences', preferences: 'preferences', palette: 'palette', recovery: 'recovery',
+  prefs: 'preferences', preferences: 'preferences', palette: 'palette', recovery: 'recovery', features: 'design-cad', calibrate: 'analyze-calibrate',
+  wear: 'make-wear', fab: 'make-fea', compete: 'compete', pyconsole: 'console',
 };
 
 export function helpFor(panelId) {
@@ -27,8 +28,10 @@ function keyName(k, mac) {
 function inline(s, mac) {
   return s.split('`').map((seg, i) => i % 2 ? `<code>${ESC(seg)}</code>` : ESC(seg)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/!\[([^\]]*)\]\(([\w./-]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
     .replace(/\{\{(.+?)\}\}/g, (_, k) => `<kbd>${keyName(k, mac)}</kbd>`)
     .replace(/\[([^\]]+)\]\(#([\w-]+)\)/g, '<a href="#$2" data-topic="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\[([^\]]+)\]\(run:([\w:-]+)\)/g, '<button type="button" class="btn hp-show" data-run="$2">$1</button>')).join('');
 }
 
@@ -43,6 +46,12 @@ export function renderMarkdown(md, mac = detectPlatform() === 'mac') {
       if (h) { out.push(`<h${h[1].length + 1}>${inline(h[2], mac)}</h${h[1].length + 1}>`); continue; }
       const lines = b.split('\n');
       if (lines.every(l => /^\s*-\s/.test(l))) { out.push(`<ul>${lines.map(l => `<li>${inline(l.replace(/^\s*-\s/, ''), mac)}</li>`).join('')}</ul>`); continue; }
+      if (lines.length > 1 && lines.every(l => /^\s*\|.*\|\s*$/.test(l))) {
+        const cells = l => l.trim().slice(1, -1).split('|').map(c => c.trim());
+        const sep = /^[\s|:-]+$/.test(lines[1]), head = sep ? cells(lines[0]) : null, body = lines.slice(sep ? 2 : 0).map(cells);
+        out.push(`<div class="table-scroll"><table>${head ? `<thead><tr>${head.map(c => `<th scope="col">${inline(c, mac)}</th>`).join('')}</tr></thead>` : ''}<tbody>${body.map(r => `<tr>${r.map(c => `<td>${inline(c, mac)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+        continue;
+      }
       if (lines.every(l => /^\s*\d+\.\s/.test(l))) { out.push(`<ol>${lines.map(l => `<li>${inline(l.replace(/^\s*\d+\.\s/, ''), mac)}</li>`).join('')}</ol>`); continue; }
       out.push(`<p>${inline(b.replace(/\n/g, ' '), mac)}</p>`);
     }
@@ -74,11 +83,10 @@ export async function openHelp(ctx, topic) {
   </div>`, true);
   const root = document.getElementById('hp-root'), nav = root.querySelector('#hp-nav'), art = root.querySelector('#hp-art'), q = root.querySelector('#hp-q');
   root.closest('dialog')?.setAttribute('aria-labelledby', 'hp-title');
-  const badge = t => t.status === 'new' ? ' <span class="badge hp-new">New</span>' : '';
 
   function tree(parent = null) {
     const list = kids(parent);
-    return list.length ? `<ul class="hp-tree">${list.map(t => `<li><button type="button" class="hp-t" data-topic="${esc(t.id)}" ${t.id === cur ? 'aria-current="page"' : ''}>${esc(t.title)}${badge(t)}</button>${tree(t.id)}</li>`).join('')}</ul>` : '';
+    return list.length ? `<ul class="hp-tree">${list.map(t => `<li><button type="button" class="hp-t" data-topic="${esc(t.id)}" ${t.id === cur ? 'aria-current="page"' : ''}>${esc(t.title)}</button>${tree(t.id)}</li>`).join('')}</ul>` : '';
   }
 
   function search(term) {
@@ -89,7 +97,7 @@ export async function openHelp(ctx, topic) {
       return [t, w.reduce((s, x) => s + (title.includes(x) ? 10 : 0) + ((t.keywords || '').includes(x) ? 4 : 0) + 1, 0)];
     }).filter(Boolean).sort((a, b) => b[1] - a[1]);
     const snip = t => { const plain = t.body.replace(/[`*#{}[\]]|\(#[\w-]+\)|\(run:[\w:-]+\)/g, ''), i = plain.toLowerCase().indexOf(w[0]); return plain.slice(Math.max(0, i - 40), i + 90).replace(/\s+/g, ' ').trim(); };
-    nav.innerHTML = scored.length ? `<ul class="hp-results">${scored.map(([t]) => `<li><button type="button" class="hp-t" data-topic="${esc(t.id)}"><b>${esc(t.title)}</b>${badge(t)}<span class="hp-snip">${esc(snip(t))}</span></button></li>`).join('')}</ul>`
+    nav.innerHTML = scored.length ? `<ul class="hp-results">${scored.map(([t]) => `<li><button type="button" class="hp-t" data-topic="${esc(t.id)}"><b>${esc(t.title)}</b><span class="hp-snip">${esc(snip(t))}</span></button></li>`).join('')}</ul>`
       : `<p class="muted hp-none">No topics match “${esc(term)}”.</p>`;
     root.querySelector('#hp-live').textContent = `${scored.length} topic${scored.length === 1 ? '' : 's'} found`;
   }
@@ -102,8 +110,7 @@ export async function openHelp(ctx, topic) {
     for (let p = t.parent; p && T[p]; p = T[p].parent) chain.unshift(T[p]);
     const sub = kids(id).filter(k => !t.body.includes(`(#${k.id})`));
     art.innerHTML = `${chain.length ? `<nav class="hp-crumbs" aria-label="Breadcrumb">${chain.map(c => `<a href="#${esc(c.id)}" data-topic="${esc(c.id)}">${esc(c.title)}</a>`).join(' › ')}</nav>` : ''}
-      <h2 id="hp-h">${esc(t.title)}${badge(t)}</h2>
-      ${t.status === 'new' ? '<p class="note">This feature is new in this release.</p>' : ''}
+      <h2 id="hp-h">${esc(t.title)}</h2>
       ${renderMarkdown(t.body, mac)}
       ${sub.length ? `<h3>In this section</h3><ul>${sub.map(k => `<li><a href="#${esc(k.id)}" data-topic="${esc(k.id)}">${esc(k.title)}</a></li>`).join('')}</ul>` : ''}
       ${t.show?.length ? `<div class="hp-showme"><h3>Show me</h3><div class="actions">${t.show.map(s => `<button type="button" class="btn" data-run="${esc(s.run)}">${esc(s.label)}</button>`).join('')}</div></div>` : ''}`;

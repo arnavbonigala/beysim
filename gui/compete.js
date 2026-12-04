@@ -76,11 +76,11 @@ export async function renderCompete(el, ctx) {
   st.charts.forEach(c => c.destroy?.()); st.charts = [];
   el.innerHTML = `<div class="cp">${st.err ? `<div class="error-box cp-wide" role="alert">${esc(st.err)}</div>` : ''}
     <datalist id="cp-beys">${opts()}</datalist>
-    <section class="cp-card" aria-labelledby="cp-h-rules"><h3 id="cp-h-rules">Ruleset${hlp('new-competitive', 'competitive play')}</h3>
+    <section class="cp-card" aria-labelledby="cp-h-rules"><h3 id="cp-h-rules">Ruleset${hlp('compete', 'competitive play')}</h3>
       <div class="cp-row"><label for="cp-rid" class="sr">Ruleset</label><select id="cp-rid">${st.rulesets.map(r => `<option value="${esc(r.id)}"${r.id === st.rid ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
       <button type="button" class="btn" data-act="edit">${st.editor ? 'Reset editor' : 'Custom'}</button></div>${summary}${editor}</section>
     <section class="cp-card" aria-labelledby="cp-h-deck"><h3 id="cp-h-deck">My deck</h3>${slots('deck', st.legal, 'Deck A')}</section>
-    <section class="cp-card cp-wide" aria-labelledby="cp-h-meta"><h3 id="cp-h-meta">Meta${hlp('new-competitive-meta', 'meta')}</h3>
+    <section class="cp-card cp-wide" aria-labelledby="cp-h-meta"><h3 id="cp-h-meta">Meta${hlp('compete-meta', 'meta')}</h3>
       <div class="cp-form">
         <div class="field"><label for="cp-pool">Pool</label><select id="cp-pool">${POOLS.map(([v, l]) => `<option value="${v}"${st.pool === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="field"><label for="cp-n">Battles per pair</label><input id="cp-n" type="number" min="1" max="20" value="${st.n}"></div>
